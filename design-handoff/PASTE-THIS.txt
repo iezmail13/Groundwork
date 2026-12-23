@@ -1,0 +1,1 @@
+Read design-handoff/PROMPT.md and follow it. Look at every screenshot it lists in design-handoff/screenshots/. Use the fonts in design-handoff/fonts/. Record the decisions it lists in docs/decisions.md before you build.
