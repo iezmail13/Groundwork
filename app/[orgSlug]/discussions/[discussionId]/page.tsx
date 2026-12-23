@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 import { getOrgContext } from "@/lib/org";
 import { getDiscussion } from "@/lib/discussions";
 import { getChatPeople } from "@/lib/chat";

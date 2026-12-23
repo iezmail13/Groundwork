@@ -785,3 +785,108 @@ The owner reported that a weekly repeat showed up every day, more each week; tha
   - **Program items.** These still come only from the programs the person is on, so an owner's feed isn't everything they can see. Creators join their programs automatically.
   - **Format.** Checked against a standard iCalendar parser (Python `icalendar`, outside the app).
   - **Updates.** Calendar apps refresh subscriptions on their own schedule: about an hour for Apple, and up to a day in Google and Outlook.
+
+## D119: The design handoff (new look, tab strip, whiteboards, chat workspace, viewer role)
+
+The owner supplied a design handoff (`design-handoff/PROMPT.md` and eight reference screenshots, light and dark). It restyles the app, adds a browser-style tab strip, Whiteboards, and a full-screen Chat workspace, and adds a read-only viewer role. Several of its points override standing rules. Each is recorded here before building, as the handoff asks. Nothing for a separate Finance app or an app Hub is built. The Finances sidebar group and its pages are untouched.
+
+- **Colour (replaces D83 and D110; D84 and D85 stay).** The navy and bone base gives way to the handoff's token set.
+  - **Light.** bg #FFFFFF, panel #FFFFFF, alt #F6F7FC (the sidebar and tab strip), rule #E1E5F0, ink #1F1E1D, muted #5B6178.
+  - **Dark.** A warm near-black charcoal, never navy: bg #1E1D1B, panel #262624, alt #2B2A27, rule #3A3936, ink #F3F1EC, muted #A8A59D.
+  - **Brand.** Cobalt #3B5BDB in light and #8EA2F5 in dark, with tints #EEF1FD and #2B3150. Cobalt is the new default accent. An org's or person's chosen accent (D84) still replaces it for buttons, links, active states and focus, and is still lightness-adjusted to pass 4.5:1 (D85).
+  - **Sidebar.** The accent no longer colours the sidebar (D110 is withdrawn). The sidebar is the quiet alt surface in both modes. The current item is a brand tint with a filled brand icon and a bold label.
+  - **Meaning colours, fixed and never themeable.** ok #1F7A4D / #4CC38A (green), warn #C2410C / #FFA94D, bad #DC2626 / #FF6B6B (red), risk #FF922B / #FFA94D (orange). Charts default to blue (the brand). Priority colours stay as D83 set them.
+  - **Cursor colours.** One per editor on a whiteboard: #3B5BDB, #C2328F, #0B7A7C, #7048E8, #8A5A2B, #4B5563, each with a lighter dark-mode variant. These and presence are the only coloured rings. Avatars and tab icons keep a plain 1px rule border.
+  - **Contrast.** `lib/theme/theme.ts` keeps rejecting anything under 4.5:1 for text (3:1 for marks), in both modes, and its unit tests cover the new tokens. Filled badges carry dark text on orange and in dark mode, and white text on light-mode red.
+  - **Shape.** No drop shadows, 1px rules, 12px panel corners, pill badges. Interaction shows through border and translate, as before.
+- **Fonts (replaces the Archivo rule).** Headings and chrome use IBM Plex Sans Condensed (Regular, Medium, SemiBold, Bold), loaded locally with `next/font/local` from the supplied files, which are under the SIL Open Font License. Body text and tables stay Source Sans 3. Archivo is dropped.
+- **Icons: `@phosphor-icons/react` replaces `lucide-react`.** Written reason for the package: the handoff specifies Phosphor because it has the weights the design relies on. Active nav and tab icons use the fill weight, badges use bold, and everything else uses regular. Lucide has a single stroke weight and no filled forms. Phosphor is MIT-licensed, tree-shakes per icon, and has no runtime dependencies. `lucide-react` is removed in the same change, so the app ships one icon set.
+- **Status and progress.**
+  - **Progress bars.** Always brand cobalt, outlined, with the percentage as text. A bar never changes colour.
+  - **Status.** A separate badge, each with its own icon and word:
+    - On track: outlined green with a check.
+    - At risk: filled orange with a warning.
+    - Overdue: filled red with a warning octagon and the word "Overdue".
+    - Planning: outlined blue with a compass.
+  - **Filled means a problem.** Filled badges are reserved for problems. Overdue and at-risk rows also get a 3px left edge in the matching colour. Status is never colour alone.
+- **Shell and tab strip.**
+  - **Tab strip.** A browser-style strip sits above the top bar. Each tab is a page the person has open, with an icon, a name and a close button. Dashboard is pinned and can't be closed. Going to a page from the sidebar opens or focuses its tab, and closing a tab moves focus to its neighbour. Open tabs persist per user and organization in `localStorage`, so the server stores nothing. It is a `tablist` with arrow-key navigation, a visible focus ring and 44px touch targets.
+  - **Top bar.** Search (Ctrl K), "Quick add", help, the notification bell with its count, and the avatar.
+  - **One filled primary.** Each page has a single filled primary action.
+- **Viewer role (extends the role ladder).** `viewer` is added below staff: owner (4) > manager (3) > admin (2) > staff (1) > viewer (0). The handoff's "admin, member, viewer" maps onto this ladder: owners and managers are its admins, and admins and staff are its members.
+  - **Read-only everywhere, in the database.** Every org-scoped table gets restrictive insert, update and delete policies that refuse viewers, so no permissive policy can let one write.
+  - **What a viewer may still write.** Only what is personal to them and changes nobody's work: reading notifications, their chat read marks, their dashboard layout, presence, and their own profile.
+  - **Grants and projects.** Viewers can be invited and granted like any other role. On a project, a viewer's ceiling is staff, but they still can't write.
+  - **Chat and whiteboards.** Viewers read chat but can't post, and see whiteboards but can't edit them.
+- **Whiteboards (new scope).**
+  - **Tables.** `whiteboards`, `whiteboard_objects` (sticky notes, shapes, text, connectors and drawn strokes, one row each) and `whiteboard_sessions`. All are org-scoped, with RLS in the same migration and pgTAP coverage.
+  - **Who can see a board.** A board may belong to a program, and visibility follows the program (`can_view_project`). A board on no program is visible to the whole organization.
+  - **Access.** Edit or view, by role: staff and above edit, viewers view. A board's owner may make it view-only for everyone below manager.
+  - **Join by code or link.** Each board has a six-digit join code. The code only finds a board the person could already see. It grants nothing, and only members of the org can join.
+  - **Scheduling.** A board can be scheduled as an ordinary event linked to it, so it appears on the calendar, in reminders and in the ICS feed with no new calendar path.
+  - **Realtime.** Cursors and presence travel over Supabase Realtime broadcast and presence, which are not stored. Objects are persisted rows, and changes arrive through Realtime `postgres_changes`, filtered by RLS. Boards can be pinned to the dashboard.
+- **Whiteboards, as built.** Three things differ from the plan above.
+  - **No `whiteboard_sessions` table.** Who is on a board is Realtime presence, which is never stored, so there is nothing to keep.
+  - **Changes travel over a private broadcast topic.** A trigger sends each object change to `whiteboard:{id}:changes`. Cursors and presence use `whiteboard:{id}:live`. `can_use_realtime_topic()` lets in only people who can see the board, so `postgres_changes` isn't used.
+  - **No per-board view-only switch.** A board is read-only for viewers and when its program is archived. Owners and managers can still delete any board.
+  - **The rest is as planned.** Scheduling a board adds an ordinary event that links back to it, and pinning is a flag on the board that the dashboard lists.
+- **Chat workspace (replaces the slide-out chat; extends D90 and D106).**
+  - **Layout.** Chat becomes a full-screen workspace: an icon rail, a chat sidebar (Everyone, Teams, Programs, Direct messages), the conversation, and a members panel. It has its own tab strip of open conversations.
+  - **Teams.** A new channel kind for named private groups with a member list. People see the teams they belong to, and owners and managers see all teams. Direct messages keep D90: only their two people, with no owner exception.
+  - **Attachments.** These were out of scope and are now in (the owner's decision). Files go to the private `documents` bucket, under the same `{organization_id}/{uuid}-{filename}` path, 25 MB limit and allow-list, downloaded through signed URLs. Each attachment is a `documents` row linked to the message, so `can_view_channel()` and the documents policies both apply. Without a document, nothing is reachable.
+  - **Viewers.** Viewers read but can't post.
+  - **Presence dots.** Filled green means online, and a hollow ring means offline, with the word available to screen readers.
+
+## D120: Owner's corrections to the handoff look
+
+The owner reviewed the restyled Programs page and asked for four changes, which override the matching parts of D119.
+
+- **Plain wording.** Labels should suit any group that runs programs, not only businesses. Programs no longer says "lead": the column is "In charge", the pills are "Everyone's", "I'm in charge" and "Needs attention", and the Filter button picks a person in charge. The sidebar shows the viewer's role without the word "Work". The org's own project-role labels (terminology) are unchanged and still used where people's project roles are managed.
+- **No coloured row edge.** The 3px orange or red left edge on at-risk and overdue rows is gone. The status badge already says it in words and icon.
+- **Colour-coded icons.** Each section's icon has its own fixed colour in the sidebar, the tab strip and its page picker, taken from the cursor palette (the one non-meaning set that passes 3:1 in both modes; settings is grey). The label still names the section, so colour never carries meaning alone. The accent still never colours the sidebar surface; the current page keeps the tint, filled icon and bold label.
+- **No tabs.** The owner chose to drop both kinds. The browser-style strip of open pages above the top bar is gone (the sidebar and search get people around), and the underlined views under a page title (All / Active / Planning / Closed, Board / List and the like) are now pills with their counts, on one row with any of the page's own filters. The search shortcut (Ctrl K) stays.
+
+## D121: The cube logo, and form controls after the owner's references
+
+- **Logo (replaces the mascot from D114).** The owner supplied a new mark: a blue cube whose side is four layers, deepening like ground, with a white "G" cut into its dark face. Next to it is the "groundwork" wordmark, "ground" in ink and "work" in blue.
+  - **How it's drawn.** The cube is SVG in `components/logo.tsx`, in a 92 × 100 box. The wordmark is cut from the owner's artwork with a transparent background, so its letterforms are exactly theirs. The favicon, app icons and `public/logo.svg` are rendered from the same SVG.
+  - **Light and dark.** "ground" follows the mode: ink on light, white on dark. The cube itself never changes, since the logo keeps its own colours.
+  - **Illustrations.** The empty-state illustrations (D99) stay as they are. An org can still switch them off.
+- **Form controls (the owner's shadcn references).** The owner pasted shadcn's Tabs, Textarea, Button and Label to be fitted to the platform.
+  - **Tabs aren't built.** D120 removed tabs; page views stay as pills.
+  - **The rest restyle Groundwork's own controls instead of adding shadcn.** That would have meant four packages: Radix Slot, Radix Label, class-variance-authority and a class-merging helper, plus lucide icons, which D119 replaced. Groundwork's controls already had the same variants, helper text and errors.
+  - **What changed:**
+    - a textarea minimum of 80px, resizing vertically only;
+    - a focus ring set 2px off the border, on inputs and buttons;
+    - a disabled look (dimmed, not-allowed cursor) that the label shares;
+    - a standalone `Label`;
+    - `lg`, `icon` and `icon-sm` button sizes, and a `link` button variant.
+  - **Colours.** All of it uses theme tokens.
+
+## D122: Chat, as built (the workspace from D119)
+
+- **Where it lives.** Chat is a full-screen page at /chat. The app sidebar stays as the rail, and the old slide-out panel is gone. Its list of conversations comes first, then the open conversation, then its people (a toggle on screens narrower than xl). On a phone, the list and the conversation take turns, with a back button. The open conversation is in the address (`?c=`), so links, reloads and notifications land on it; `?chat=` on any page still opens it. There are no tabs (D120).
+- **Teams.** A team is a fourth conversation kind beside Everyone, programs and direct messages. It is a private group with a name, and is listed under Teams.
+  - Anyone at staff rank or above can start one. Its people are in `chat_team_members`.
+  - A team is visible to its people, plus owners and managers. That follows the D90 rule that owners can see anything that isn't a direct message.
+  - Its starter, and owners and managers, can rename it, add or remove people, or delete it. Anyone can leave.
+  - Team history is complete from the start, unlike program channels, whose history starts when you joined.
+- **Files.** Messages can carry up to 10 files, with the same 25 MB limit and allow-list as documents.
+  - Files sit in the private documents bucket under `{org}/chat/{conversation}/`. Restrictive storage policies let only people who can see the conversation upload there, so they never become documents rows or appear on the Documents page.
+  - `chat_attachments` records each file. The server action takes its size and type from storage, not from the browser. Links are signed for an hour.
+  - Images show inline. A message that is only files takes their names as its text, so notifications and search still read sensibly.
+- **Reading.** Messages are split by day ("Today", "Yesterday", then the date). A "New messages" line marks where you stopped reading, and stays put for the whole visit. Emoji come from a small fixed picker, inserted as text; there are no reactions.
+- **Viewers** (D119) can read every conversation they can see, but have no composer and can't start teams. The database refuses their writes anyway.
+
+## D123: The colour scheme follows the logo (replaces D119's cobalt and warm charcoal)
+
+The owner asked that the colour scheme follow the cube logo (D121).
+
+- **Accent.** The default accent is the logo's blue. #2F6BFF itself reaches 4.5:1 on white but only 4.19:1 on the off-white alt surface. Light mode therefore uses #2560EB, the same hue a step deeper, which passes on every surface and carries white text at 5.3:1. Dark mode uses #7DA2FF, at 7.1:1 on the dark canvas. Tints are #EBF1FD (light) and #2A3449 (dark).
+- **Light surfaces.**
+  - Canvas and panels stay white.
+  - The alt surface (sidebar, columns) is the app icon's off-white, #F5F7FA.
+  - Hairlines are its border, #E3E6EA.
+  - Text is the logo's ink, #15191C, with muted text #5A6470.
+- **Dark surfaces.** The canvas is the logo's near-black face, #15191C, replacing the warm charcoal. Panels are #1B2024, the alt surface #1F2428, hairlines #30363C, text #F2F4F6, and muted text #A3ABB3. It is still never navy. The unit test now checks that by channel spread (under 13 of 255 levels; a navy like #163260 spreads 74), because HSL saturation overstates colour in shades this dark.
+- **What stays.** Meaning, priority and other cursor colours are unchanged, and the sidebar remains the quiet alt surface. Orgs and people can still choose their own accent; the "Cobalt" preset becomes "Groundwork blue".

@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "@/components/ui/icons";
 import { useChat } from "@/components/chat/chat";
 
 /** "Send a message" on someone's profile: opens the chat panel on your direct conversation. */

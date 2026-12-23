@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Hand, LogOut } from "lucide-react";
+import { Hand, LogOut } from "@/components/ui/icons";
 import { claimTask } from "@/app/[orgSlug]/tasks/actions";
 import { canClaim } from "@/lib/task-filters";
 import { useViewer } from "@/lib/viewer";

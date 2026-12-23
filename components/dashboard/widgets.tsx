@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Check, Clock, Flag, ListChecks, TriangleAlert } from "lucide-react";
+import { CalendarDays, Check, Clock, Flag, ListChecks, TriangleAlert } from "@/components/ui/icons";
 import { BarList, BigNumber, Donut, StackedBars, TrendLine } from "@/components/charts/charts";
 import { SplitBar } from "@/components/funds/split-bar";
 import { formatMoney, formatShare } from "@/lib/money";
@@ -138,7 +138,7 @@ export function ComingUpWidget({ model, t }: { model: DashboardModel["comingUp"]
                   <li key={i.key}>
                     <Link
                       href={i.href}
-                      className={`flex items-start gap-1 rounded px-0.5 text-xs hover:bg-panel ${i.overdue ? "text-bad-ink" : ""}`}
+                      className={`flex items-start gap-1 rounded px-0.5 text-xs hover:bg-alt ${i.overdue ? "text-bad-ink" : ""}`}
                       aria-label={`${i.overdue ? "Overdue: " : ""}${i.title}${i.time ? `, ${i.time}` : ""}, ${i.kind === "work" ? `open the ${lower(t("task"))}` : "open the calendar"}`}
                     >
                       {i.kind === "work" ? <ListChecks aria-hidden className="mt-0.5 size-3 shrink-0" /> : <CalendarDays aria-hidden className="mt-0.5 size-3 shrink-0 text-accent" />}
@@ -293,7 +293,7 @@ export function DashboardCard({
   const id = `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <li className={className}>
-      <section aria-labelledby={id} className="flex h-full flex-col rounded-lg border border-rule bg-canvas">
+      <section aria-labelledby={id} className="flex h-full flex-col rounded-xl border border-rule bg-panel">
         <h3 id={id} className="flex items-center gap-2 border-b border-rule px-4 py-2.5 font-heading text-base font-bold">
           {icon}
           {title}

@@ -8,8 +8,8 @@ export function AuthFrame({ title, subtitle, children }: { title: ReactNode; sub
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="flex items-center gap-3 bg-rail px-4 py-3 text-rail-ink sm:px-6">
         <Link href="/" aria-label="Groundwork home" className="logo-link inline-flex items-center gap-2 rounded-md">
-          <Logo size={48} dark />
-          <Wordmark dark height={22} />
+          <Logo size={28} />
+          <Wordmark height={22} />
         </Link>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 py-12 sm:py-20">

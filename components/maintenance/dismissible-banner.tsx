@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 
 // Session storage can throw (private windows, blocked storage), so every
 // access is guarded and the banner simply shows again if it can't remember.
@@ -21,7 +21,7 @@ export function DismissibleBanner({ id, children }: { id: string; children: Reac
   const [dismissed, setDismissed] = useState(false);
   if (stored || dismissed) return null;
   return (
-    <div role="status" className="flex items-center gap-2 border-b border-accent bg-panel px-4 py-1.5 text-sm font-semibold sm:px-8">
+    <div role="status" className="flex items-center gap-2 border-b border-accent bg-alt px-4 py-1.5 text-sm font-semibold sm:px-8">
       {children}
       <button
         type="button"

@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, FileSearch, MessageSquareMore, UserRoundPlus, UsersRound, FolderPlus, Rocket } from "lucide-react";
+import { ArrowRight, CalendarClock, FileSearch, MessageSquareMore, UserRoundPlus, UsersRound, FolderPlus, Rocket } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { lower, type Translate } from "@/lib/terminology/t";
 

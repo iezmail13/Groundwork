@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { contrastRatio, fromHsl, mix, parseHex, toHex, toHsl } from "@/lib/theme/color";
 import {
   ACCENT_PRESETS,
-  BONE_50,
   CSS_NAMES,
+  CURSOR_COLORS,
+  DARK,
+  LIGHT,
   DEFAULT_ACCENT,
-  NAVY_900,
   accentStyleSheet,
   checkContrast,
   deriveAccent,
-  deriveRail,
   deriveTokens,
   resolveAccent,
   type Mode,
@@ -31,7 +31,7 @@ describe("colour maths", () => {
 
   it("mixes as a solid colour", () => {
     expect(mix("#000000", "#FFFFFF", 0.5)).toBe("#808080");
-    expect(mix(NAVY_900, BONE_50, 1)).toBe(NAVY_900);
+    expect(mix(LIGHT.ink, LIGHT.bg, 1)).toBe(LIGHT.ink);
   });
 
   it("round-trips HSL", () => {
@@ -44,27 +44,47 @@ describe("colour maths", () => {
 describe("tokens", () => {
   const modes: Mode[] = ["light", "dark"];
 
-  it("keeps navy #163260 for text and the sidebar, and #0006BF as the default accent", () => {
+  it("uses the logo's light surfaces, ink and blue as the default accent (D123)", () => {
     const light = deriveTokens("light");
-    expect(light.ink).toBe(NAVY_900);
-    expect(light.rail).toBe(NAVY_900);
+    expect([light.canvas, light.panel, light.alt, light.rule, light.ink, light.inkMuted]).toEqual([
+      "#FFFFFF",
+      "#FFFFFF",
+      "#F5F7FA",
+      "#E3E6EA",
+      "#15191C",
+      "#5A6470",
+    ]);
     expect(light.accent).toBe(DEFAULT_ACCENT);
+    expect(DEFAULT_ACCENT).toBe("#2560EB");
+    expect(light.accentTint).toBe("#EBF1FD");
   });
 
-  it("uses the starting status and priority colours (D83)", () => {
+  it("gives dark mode the logo's near-black face, never navy, with the light blue pair (D123)", () => {
+    const dark = deriveTokens("dark");
+    expect([dark.canvas, dark.panel, dark.alt, dark.rule, dark.ink, dark.inkMuted]).toEqual([
+      DARK.bg,
+      DARK.panel,
+      DARK.alt,
+      DARK.rule,
+      DARK.ink,
+      DARK.muted,
+    ]);
+    expect(dark.canvas).toBe("#15191C");
+    // a near-black, not a navy: its channels barely differ (navy #163260 spreads 74 of 255;
+    // HSL saturation isn't used because it inflates for colours this dark)
+    const channels = [1, 3, 5].map((i) => parseInt(dark.canvas.slice(i, i + 2), 16));
+    expect(Math.max(...channels) - Math.min(...channels)).toBeLessThan(13);
+    expect([dark.accent, dark.accentTint]).toEqual(["#7DA2FF", "#2A3449"]);
+  });
+
+  it("uses the fixed meaning, priority and cursor colours (D119)", () => {
     const light = deriveTokens("light");
-    expect([light.good, light.warn, light.bad]).toEqual(["#16A34A", "#D97706", "#DC2626"]);
+    expect([light.good, light.warn, light.bad, light.risk]).toEqual(["#1F7A4D", "#C2410C", "#DC2626", "#FF922B"]);
     expect([light.prioCritical, light.prioHigh, light.prioMedium, light.prioLow]).toEqual(["#DC2626", "#EA580C", "#CA8A04", "#2563EB"]);
     const dark = deriveTokens("dark");
-    expect([dark.good, dark.warn, dark.bad]).toEqual(["#4ADE80", "#FBBF24", "#F87171"]);
-  });
-
-  it("gives dark mode a deep navy canvas derived from #163260 and a lightened accent", () => {
-    const dark = deriveTokens("dark");
-    expect(dark.canvas).toBe(mix(NAVY_900, "#000000", 0.55));
-    const hsl = toHsl(dark.accent);
-    expect(Math.round(hsl.h)).toBe(Math.round(toHsl(DEFAULT_ACCENT).h));
-    expect(hsl.l).toBeGreaterThan(0.7);
+    expect([dark.good, dark.warn, dark.bad, dark.risk]).toEqual(["#4CC38A", "#FFA94D", "#FF6B6B", "#FFA94D"]);
+    expect([light.cursor1, light.cursor2, light.cursor3, light.cursor4, light.cursor5, light.cursor6]).toEqual([...CURSOR_COLORS.light]);
+    expect([dark.cursor1, dark.cursor6]).toEqual([CURSOR_COLORS.dark[0], CURSOR_COLORS.dark[5]]);
   });
 
   it.each(modes)("passes every contrast check in %s mode", (mode) => {
@@ -82,36 +102,32 @@ describe("tokens", () => {
     }
   });
 
-  it("colours the sidebar with a chosen accent in both modes, keeping navy for the default (D110)", () => {
-    expect(deriveRail(DEFAULT_ACCENT, "light").rail).toBe(NAVY_900);
+  it("keeps the sidebar on the alt surface whatever the accent, with the accent's tint on the current item (D119)", () => {
     for (const mode of modes) {
-      const teal = deriveRail("#0F7B6C", mode);
-      expect(teal.rail).not.toBe(deriveRail(DEFAULT_ACCENT, mode).rail);
-      expect(Math.abs(toHsl(teal.rail).h - toHsl("#0F7B6C").h)).toBeLessThan(2);
-      expect(deriveTokens(mode, "#0F7B6C").rail).toBe(teal.rail);
+      for (const choice of [DEFAULT_ACCENT, "#0F7B6C", "#FFFF00"]) {
+        const t = deriveTokens(mode, choice);
+        expect(t.rail).toBe(t.alt);
+        expect(t.railActive).toBe(t.accentTint);
+        expect(contrastRatio(t.railInk, t.rail)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(t.accent, t.railActive)).toBeGreaterThanOrEqual(3);
+      }
     }
-    // dark mode keeps it deep; light mode keeps the colour as chosen when its text already reads
-    expect(toHsl(deriveRail("#0F7B6C", "dark").rail).l).toBeLessThanOrEqual(0.3);
-    expect(deriveRail("#334155", "light").rail).toBe("#334155");
-    // a light choice is deepened until the sidebar's text reads on it
-    const yellow = deriveRail("#FFFF00", "light");
-    expect(contrastRatio(yellow.railInk, yellow.rail)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(yellow.railInkMuted, yellow.rail)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("only changes an accent's lightness, never its hue", () => {
     const yellow = deriveAccent("#FFD000", "light").accent;
-    expect(contrastRatio(yellow, BONE_50)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(yellow, LIGHT.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(yellow, LIGHT.alt)).toBeGreaterThanOrEqual(4.5);
     expect(Math.abs(toHsl(yellow).h - toHsl("#FFD000").h)).toBeLessThan(2);
   });
 
   it("never lets an org or person theme status or priority colours", () => {
     const a = deriveTokens("light", "#7C3AED");
     const b = deriveTokens("light");
-    for (const key of ["good", "goodInk", "warn", "bad", "prioCritical", "prioHigh", "prioMedium", "prioLow"] as const) {
+    for (const key of ["good", "goodInk", "warn", "bad", "onBad", "risk", "onRisk", "prioCritical", "prioHigh", "prioMedium", "prioLow", "cursor1", "cursor6"] as const) {
       expect(a[key]).toBe(b[key]);
     }
-    expect(accentStyleSheet("#7C3AED")).not.toMatch(/--(good|warn|bad|prio)/);
+    expect(accentStyleSheet("#7C3AED")).not.toMatch(/--(good|warn|bad|risk|on-bad|on-risk|prio|cursor)/);
   });
 });
 

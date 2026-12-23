@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
-import { Check, ImageUp, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Check, ImageUp, Monitor, Moon, Sun, Trash2 } from "@/components/ui/icons";
 import {
   finishLogoUpload,
   removeLogo,
@@ -321,7 +321,7 @@ export function LogoUploader({
             </span>
           ) : (
             <span className="flex items-center gap-2 text-sm text-rail">
-              <Logo size={40} />
+              <Logo size={28} />
               Groundwork logo
             </span>
           )}

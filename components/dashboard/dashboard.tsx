@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
-import { Check, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from "lucide-react";
+import { Check, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from "@/components/ui/icons";
 import { saveDashboardLayout } from "@/app/[orgSlug]/dashboard/actions";
 import { DEFAULT_LAYOUT, SIZE_CLASSES, type DashboardLayout, type WidgetId, type WidgetLayout, type WidgetSize } from "@/lib/dashboard-layout";
 import { Button } from "@/components/ui/button";
@@ -226,7 +226,7 @@ function SortableWidget({
             <button
               ref={setActivatorNodeRef}
               type="button"
-              className="-ml-1 inline-flex size-7 cursor-grab touch-none items-center justify-center rounded hover:bg-panel active:cursor-grabbing"
+              className="-ml-1 inline-flex size-7 cursor-grab touch-none items-center justify-center rounded hover:bg-alt active:cursor-grabbing"
               aria-label={`Move ${def.title}`}
               {...attributes}
               {...listeners}

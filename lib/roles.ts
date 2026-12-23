@@ -7,12 +7,17 @@ import type { Database } from "@/lib/supabase/database.types";
 export type Role = Database["public"]["Enums"]["member_role"];
 
 /** Highest first, the order role pickers list them in. */
-export const ROLES = ["owner", "manager", "admin", "staff"] as const satisfies readonly Role[];
+export const ROLES = ["owner", "manager", "admin", "staff", "viewer"] as const satisfies readonly Role[];
 
-const RANKS: Record<Role, number> = { owner: 4, manager: 3, admin: 2, staff: 1 };
+const RANKS: Record<Role, number> = { owner: 4, manager: 3, admin: 2, staff: 1, viewer: 0 };
 
 export function rankOf(role: Role): number {
   return RANKS[role];
+}
+
+/** Viewers are read-only everywhere (D119); everyone else can add and change work. */
+export function canWrite(viewer: Role): boolean {
+  return viewer !== "viewer";
 }
 
 /** Owners and managers handle settings, members and invitations. */
@@ -52,7 +57,8 @@ export function projectRankOf(role: ProjectRole): number {
 
 /** The highest project role an org role allows: managers and owners lead, admins administer, staff stay staff. */
 export function projectCeiling(orgRole: Role): number {
-  return Math.min(rankOf(orgRole), 3);
+  // viewers sit on a project as staff so they can see it; the database keeps them read-only
+  return Math.max(1, Math.min(rankOf(orgRole), 3));
 }
 
 /**

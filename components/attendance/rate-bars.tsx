@@ -27,7 +27,7 @@ export function RateBars({ rows, caption, marks }: { rows: RateBar[]; caption: s
             <span className="truncate font-semibold" title={r.label}>
               {r.label}
             </span>
-            <span className="relative h-4 rounded-sm border border-rule bg-panel" aria-hidden>
+            <span className="relative h-4 rounded-sm border border-rule bg-alt" aria-hidden>
               {r.rate !== null ? (
                 <span className="absolute inset-y-0 left-0 rounded-sm" style={{ width: `${Math.round(r.rate * 100)}%`, background: band(r.rate).color }} />
               ) : null}

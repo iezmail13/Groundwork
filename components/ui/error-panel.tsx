@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert, RotateCcw } from "lucide-react";
+import { TriangleAlert, RotateCcw } from "@/components/ui/icons";
 import { Button } from "./button";
 
 export function ErrorPanel({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

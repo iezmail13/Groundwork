@@ -1,4 +1,4 @@
-import { Wrench } from "lucide-react";
+import { Wrench } from "@/components/ui/icons";
 import { formatWindow, upcomingWindow, type MaintenanceSetting } from "@/lib/maintenance";
 import { DismissibleBanner } from "./dismissible-banner";
 

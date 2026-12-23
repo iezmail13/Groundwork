@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ArrowDownWideNarrow, X } from "lucide-react";
+import { ArrowDownWideNarrow, X } from "@/components/ui/icons";
 import { inputClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";
@@ -133,7 +133,7 @@ export function FilterBar({
           type="button"
           aria-pressed={urgentFirst}
           onClick={() => set("order", urgentFirst ? "" : "priority")}
-          className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-panel ${
+          className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-alt ${
             urgentFirst ? "border-accent text-accent" : "border-rule"
           }`}
         >

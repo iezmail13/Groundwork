@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Circle, CircleCheck, CircleDot, Clock, Flag, TriangleAlert, UserRoundX } from "lucide-react";
+import { CalendarClock, Circle, CircleCheck, CircleDot, Clock, Flag, TriangleAlert, UserRoundX } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/people/avatar";
 import { dueState, formatRelativeDate } from "@/lib/dates";
@@ -79,11 +79,11 @@ export function ProjectDot({ color }: { color: string | null }) {
  * yellow flag with a dark outline, low an outlined blue one. The label is
  * always there, so it never rests on colour.
  */
-const FLAG: Record<TaskPriority, { className: string; fill: string }> = {
-  critical: { className: "text-prio-critical", fill: "currentColor" },
-  high: { className: "text-prio-high", fill: "none" },
-  medium: { className: "text-prio-medium-ink", fill: "var(--prio-medium)" },
-  low: { className: "text-prio-low", fill: "none" },
+const FLAG: Record<TaskPriority, { className: string; filled: boolean }> = {
+  critical: { className: "text-prio-critical", filled: true },
+  high: { className: "text-prio-high", filled: false },
+  medium: { className: "text-prio-medium-ink", filled: true },
+  low: { className: "text-prio-low", filled: false },
 };
 
 export function PriorityFlag({ priority, label, compact = false }: { priority: TaskPriority; label: string; compact?: boolean }) {
@@ -93,7 +93,15 @@ export function PriorityFlag({ priority, label, compact = false }: { priority: T
       className={`inline-flex items-center gap-1 font-heading text-xs text-ink ${priority === "critical" ? "font-bold" : "font-semibold"}`}
       data-priority={priority}
     >
-      <Flag aria-hidden className={`size-3.5 shrink-0 ${flag.className}`} fill={flag.fill} strokeWidth={2.25} />
+      {priority === "medium" ? (
+        // yellow fill under a dark outline, so the flag stands out on any surface
+        <span aria-hidden className="relative inline-flex size-3.5 shrink-0">
+          <Flag weight="fill" className="absolute inset-0 size-3.5 text-prio-medium" />
+          <Flag weight="bold" className={`absolute inset-0 size-3.5 ${flag.className}`} />
+        </span>
+      ) : (
+        <Flag aria-hidden weight={flag.filled ? "fill" : "bold"} className={`size-3.5 shrink-0 ${flag.className}`} />
+      )}
       <span className={compact ? "sr-only" : undefined}>{label}</span>
       <span className="sr-only"> priority</span>
     </span>
@@ -125,7 +133,7 @@ export function AssigneeStack({ people }: { people: StackPerson[] }) {
         );
       })}
       {extra > 0 ? (
-        <span aria-hidden className="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-ink bg-panel px-1 font-heading text-[0.6rem] font-bold">
+        <span aria-hidden className="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-ink bg-alt px-1 font-heading text-[0.6rem] font-bold">
           +{extra}
         </span>
       ) : null}

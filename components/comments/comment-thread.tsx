@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "@/components/ui/icons";
 import { Avatar } from "@/components/people/avatar";
 import { Composer, MessageBody } from "@/components/chat/chat";
 import { fromTokens } from "@/lib/chat-text";

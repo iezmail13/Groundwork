@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useActionState, useState } from "react";
-import { Copy, Crown, Trash2, X } from "lucide-react";
+import { Copy, Crown, Trash2, X } from "@/components/ui/icons";
 import { changeRole, removeMember, revokeInvitation, transferOwnership } from "@/app/[orgSlug]/settings/actions";
 import { idle } from "@/lib/action-state";
 import { canManageMember, canManageOrg, grantableRoles, type Role } from "@/lib/roles";
@@ -44,11 +44,11 @@ export type InviteRow = {
 export function MembersTable({ members, viewerRole, orgSlug }: { members: MemberRow[]; viewerRole: Role; orgSlug: string }) {
   const t = useT();
   return (
-    <div className="overflow-x-auto">
+    <div className="ruled-panel overflow-x-auto">
       <table className="w-full min-w-[620px] border-collapse text-left">
         <caption className="sr-only">{t("member", "other")}</caption>
         <thead>
-          <tr className="border-b border-ink font-heading text-sm">
+          <tr className="border-b border-rule font-heading text-ink-muted text-sm">
             <th scope="col" className="py-2 pr-4 font-semibold">Name</th>
             <th scope="col" className="py-2 pr-4 font-semibold">Role</th>
             <th scope="col" className="py-2 font-semibold">

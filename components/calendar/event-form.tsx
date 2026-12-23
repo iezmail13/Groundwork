@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Lock, Trash2 } from "lucide-react";
+import { Lock, Trash2 } from "@/components/ui/icons";
 import { deleteEvent, saveEvent } from "@/app/[orgSlug]/calendar/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

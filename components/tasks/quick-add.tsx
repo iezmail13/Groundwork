@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { createTask } from "@/app/[orgSlug]/tasks/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

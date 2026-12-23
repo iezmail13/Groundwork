@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Archive, ArchiveRestore, Plus } from "lucide-react";
+import { Archive, ArchiveRestore, Plus } from "@/components/ui/icons";
 import { enrollParticipant, setParticipantsArchived } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

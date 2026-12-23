@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CalendarX, CircleCheck, Download, Lock, Search, UsersRound } from "lucide-react";
+import { CalendarX, CircleCheck, Download, Lock, Search, UsersRound } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -358,11 +358,11 @@ function ReportTable({ caption, heading, rows, t }: { caption: string; heading: 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-xl font-bold">{caption}</h2>
-      <div className="overflow-x-auto">
+      <div className="ruled-panel overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-ink font-heading text-sm">
+            <tr className="border-b border-rule font-heading text-ink-muted text-sm">
               <th scope="col" className="py-2 pr-4 font-semibold">
                 {heading}
               </th>

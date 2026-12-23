@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createTranslator, resolveAll, toLabelMap, type Translate } from "@/lib/terminology/t";
 import { DEFAULT_TZ, isValidTimeZone, todayIn } from "@/lib/dates";
-import { canManageOrg, type Role } from "@/lib/roles";
+import { canManageOrg, canWrite, type Role } from "@/lib/roles";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type Organization = Database["public"]["Tables"]["organizations"]["Row"];
@@ -40,6 +40,8 @@ export type OrgContext = {
   role: Role;
   /** Owners and managers: settings, members, and deleting anyone's work. */
   canManage: boolean;
+  /** false for viewers, who are read-only everywhere (D119) */
+  canWrite: boolean;
   userId: string;
   userEmail: string;
   t: Translate;
@@ -79,6 +81,7 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext> => 
     membershipId: membership.id,
     role: membership.role,
     canManage: canManageOrg(membership.role),
+    canWrite: canWrite(membership.role),
     userId: user.id,
     userEmail: user.email ?? "",
     t,

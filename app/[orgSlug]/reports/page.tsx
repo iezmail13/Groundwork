@@ -115,7 +115,7 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
                 href={`${base}/reports?${qs}${key === "screen" ? "" : `&preview=${key}`}`}
                 aria-current={preview === key ? "page" : undefined}
                 className={`rounded-md border px-3 py-1.5 font-heading text-sm font-semibold ${
-                  preview === key ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-panel"
+                  preview === key ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-alt"
                 }`}
               >
                 {label}
@@ -125,7 +125,7 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
           {preview === "csv" ? (
             <CsvPreview rows={reportCsvRows(report)} />
           ) : preview === "pdf" ? (
-            <div className="overflow-x-auto bg-panel p-4 sm:p-8 print:bg-transparent print:p-0">
+            <div className="overflow-x-auto bg-alt p-4 sm:p-8 print:bg-transparent print:p-0">
               <div className="report-paper mx-auto w-[210mm] max-w-none border border-rule p-[15mm] print:w-auto print:border-0 print:p-0">
                 <ReportView report={report} />
               </div>
@@ -171,7 +171,7 @@ function CsvPreview({ rows }: { rows: (string | number | null)[][] }) {
       <div className="max-h-[70vh] overflow-auto border border-rule">
         <table className="border-collapse font-mono text-xs">
           <caption className="sr-only">CSV preview</caption>
-          <thead className="sticky top-0 bg-panel">
+          <thead className="sticky top-0 bg-alt">
             <tr>
               <th scope="col" className="border border-rule px-2 py-1">
                 <span className="sr-only">Row</span>
@@ -186,7 +186,7 @@ function CsvPreview({ rows }: { rows: (string | number | null)[][] }) {
           <tbody>
             {rows.map((r, i) => (
               <tr key={i}>
-                <th scope="row" className="border border-rule bg-panel px-2 py-1 text-right font-normal text-ink-muted">
+                <th scope="row" className="border border-rule bg-alt px-2 py-1 text-right font-normal text-ink-muted">
                   {i + 1}
                 </th>
                 {letters.map((_, j) => (

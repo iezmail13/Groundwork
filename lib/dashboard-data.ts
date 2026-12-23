@@ -203,7 +203,9 @@ export async function buildMainDashboard(ctx: Ctx, scope: Scope, detailKey: stri
       const overdue = pending.filter((x) => x.due_date && x.due_date < today).length;
       const behind = pending.filter((x) => x.status === "todo" && x.due_date && x.due_date <= addDays(today, 3)).length;
       const pct = list.length ? Math.round((done / list.length) * 100) : 0;
-      const tone: Tone = overdue ? "bad" : behind ? "warn" : "good";
+      // progress bars are always the brand colour (D119); the note says how it's going
+      const tone: Tone = "accent";
+      const onPace = !overdue && !behind;
       const note = overdue ? `${overdue} overdue` : behind ? "behind" : "on pace";
       const key = `progress:${p.id}`;
       const can = canEdit({ kind: "project", projectId: p.id }, inputs.viewer);
@@ -216,6 +218,7 @@ export async function buildMainDashboard(ctx: Ctx, scope: Scope, detailKey: stri
         label: p.name,
         value: pct,
         tone,
+        onPace,
         note,
         href: can ? `${base}/projects/${p.id}` : detailHref(key),
         ariaLabel: `${p.name}: ${pct}% ${lower(t("status.done"))}, ${note}, ${can ? `open the ${lower(t("project"))}` : "view details"}`,
@@ -263,7 +266,7 @@ export async function buildMainDashboard(ctx: Ctx, scope: Scope, detailKey: stri
     tasks: { open: open.length, marks: taskMarks },
     deadlines: { overdue: dated.filter((x) => x.due_date! < today).length, rows: deadlineRows },
     priority: { urgent: open.filter((x) => x.priority === "critical" || x.priority === "high").length, rows: priorityRows },
-    progress: { onTrack: progressRows.filter((r) => r.tone === "good").length, rows: progressRows },
+    progress: { onTrack: progressRows.filter((r) => r.onPace).length, rows: progressRows },
     comingUp: { count: days.reduce((s, d) => s + d.items.length, 0), overdue: overdueItems, days },
     attendance,
     workload,

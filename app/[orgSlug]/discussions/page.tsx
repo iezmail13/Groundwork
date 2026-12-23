@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { StartDiscussionForm } from "@/components/discussions/discussion-forms";
 import { getOrgContext } from "@/lib/org";
@@ -47,7 +47,7 @@ export default async function DiscussionsPage({ params, searchParams }: PageProp
             href={b.id === "all" ? `${base}/discussions` : `${base}/discussions?board=${b.id}`}
             aria-current={board === b.id ? "page" : undefined}
             className={`rounded-md border px-3 py-1.5 font-heading text-sm font-semibold ${
-              board === b.id ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-panel"
+              board === b.id ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-alt"
             }`}
           >
             {b.name}
@@ -78,7 +78,7 @@ export default async function DiscussionsPage({ params, searchParams }: PageProp
         <table className="w-full text-left">
           <caption className="sr-only">Discussions, latest activity first</caption>
           <thead>
-            <tr className="border-b border-ink font-heading text-sm">
+            <tr className="border-b border-rule font-heading text-ink-muted text-sm">
               <th scope="col" className="py-2 pr-3">Title</th>
               <th scope="col" className="hidden py-2 pr-3 sm:table-cell">Board</th>
               <th scope="col" className="hidden py-2 pr-3 md:table-cell">Started by</th>

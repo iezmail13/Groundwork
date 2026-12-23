@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "@/components/ui/icons";
 
 /**
  * A page's filters behind one "Filters" button (D110). The panel stays in the
@@ -45,7 +45,7 @@ export function FilterMenu({ count, children, label = "Filters" }: { count: numb
         aria-controls={panelId}
         aria-label={count ? `${label}, ${count} on` : label}
         onClick={() => setOpen(!open)}
-        className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-panel ${
+        className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-alt ${
           count ? "border-accent text-accent" : "border-rule"
         }`}
       >

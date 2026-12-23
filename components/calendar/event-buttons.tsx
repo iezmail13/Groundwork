@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, MapPin } from "lucide-react";
+import { CalendarPlus, MapPin } from "@/components/ui/icons";
 import { DialogButton } from "@/components/ui/modal";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";

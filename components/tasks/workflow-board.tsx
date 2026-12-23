@@ -30,7 +30,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CircleCheck, CircleDot, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleDot, TriangleAlert } from "@/components/ui/icons";
 import { moveTaskToStep } from "@/app/[orgSlug]/tasks/workflow-actions";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";
@@ -389,7 +389,7 @@ function StepColumn({
       ref={setNodeRef}
       aria-labelledby={headingId}
       data-step={step.name}
-      className={`flex w-72 shrink-0 flex-col gap-3 rounded-lg border bg-panel/60 p-3 ${isOver ? "border-ink" : "border-rule"} ${
+      className={`flex w-72 shrink-0 flex-col gap-3 rounded-lg border bg-alt/60 p-3 ${isOver ? "border-ink" : "border-rule"} ${
         over ? "border-t-4 border-t-warn" : ""
       }`}
     >

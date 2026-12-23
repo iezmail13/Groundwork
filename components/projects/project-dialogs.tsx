@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "@/components/ui/icons";
 import { DialogButton } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -12,12 +12,13 @@ import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";
 import { ProjectForm, type ProjectFormValues } from "./project-form";
 
-export function NewProjectButton({ organizationId }: { organizationId: string }) {
+export function NewProjectButton({ organizationId, defaultOpen = false }: { organizationId: string; defaultOpen?: boolean }) {
   const t = useT();
   return (
     <DialogButton
-      label={`New ${lower(t("project"))}`}
-      icon={<Plus aria-hidden className="size-4" />}
+      defaultOpen={defaultOpen}
+      label={`Add ${lower(t("project"))}`}
+      icon={<Plus aria-hidden weight="bold" className="size-5" />}
       title={`New ${lower(t("project"))}`}
     >
       {(close) => <ProjectForm organizationId={organizationId} onDone={close} />}

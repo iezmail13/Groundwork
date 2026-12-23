@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Mail, UserRound } from "lucide-react";
+import { Mail, UserRound } from "@/components/ui/icons";
 import { Avatar } from "@/components/people/avatar";
 import { PresenceBadge } from "@/components/people/presence";
 import { MessageButton } from "@/components/chat/message-button";
@@ -43,7 +43,14 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onMove = () => setOpen(false);
+    // close when the name moves away from the card, but not for a scroll event
+    // that was already on its way when the card opened (momentum scrolling,
+    // or a scroll into view just before the click)
+    const placedAt = buttonRef.current?.getBoundingClientRect();
+    const onMove = () => {
+      const now = buttonRef.current?.getBoundingClientRect();
+      if (!placedAt || !now || Math.abs(now.top - placedAt.top) > 2 || Math.abs(now.left - placedAt.left) > 2) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     window.addEventListener("resize", onMove);
@@ -108,7 +115,7 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
           </span>
           <span className="flex flex-wrap gap-2">
             {isYou ? null : <MessageButton userId={person.userId} name={person.name} />}
-            <Link href={href} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel">
+            <Link href={href} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt">
               <UserRound aria-hidden className="size-4" />
               Full profile
             </Link>

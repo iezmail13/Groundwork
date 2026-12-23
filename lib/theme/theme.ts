@@ -1,19 +1,50 @@
 import { contrastRatio, isHex, mix, normalizeHex, toHsl, withLightness } from "./color";
 
-// Semantic colour tokens (D83–D85, D99, D110). Navy #163260 is the text
-// colour and the default sidebar; white/bone is the background; the accent
-// (#0006BF unless an org or person picks another) is for buttons, links,
-// active states and focus, and a chosen accent also colours the sidebar.
-// Status and priority colours are fixed for everyone. Every token has a light
-// and a dark value: app/globals.css holds them as custom properties, and a
-// unit test keeps the two in step and checks contrast in both modes.
+// Semantic colour tokens (D123, after D119, with D84 and D85). The palette
+// follows the logo: white with the app icon's off-white "alt" surface and the
+// logo's ink in light mode; the logo's near-black face (#15191C) in dark mode.
+// The logo's blue is the brand and default accent (buttons, links, active
+// states and focus), and an org's or person's chosen accent
+// still replaces it. Meaning colours (ok, warn, bad, risk), priority colours
+// and whiteboard cursor colours are fixed for everyone. Every token has a
+// light and a dark value: app/globals.css holds them as custom properties,
+// and a unit test keeps the two in step and checks contrast in both modes.
 
+export const LIGHT = {
+  bg: "#FFFFFF",
+  panel: "#FFFFFF",
+  alt: "#F5F7FA",
+  rule: "#E3E6EA",
+  ink: "#15191C",
+  muted: "#5A6470",
+  // the logo's #2F6BFF, a step deeper so it passes 4.5:1 on the alt surface too
+  brand: "#2560EB",
+  brandTint: "#EBF1FD",
+} as const;
+export const DARK = {
+  bg: "#15191C",
+  panel: "#1B2024",
+  alt: "#1F2428",
+  rule: "#30363C",
+  ink: "#F2F4F6",
+  muted: "#A3ABB3",
+  // the logo's blue, lightened for the dark face
+  brand: "#7DA2FF",
+  brandTint: "#2A3449",
+} as const;
+export const WHITE = "#FFFFFF";
+/** The navy and bone that project colours (lib/palette.ts) are still drawn from. */
 export const NAVY_900 = "#163260";
 export const BONE_50 = "#FBF9F4";
-export const BONE_100 = "#F5F1E8";
 export const BONE_300 = "#DDD6C8";
-export const WHITE = "#FFFFFF";
-export const DEFAULT_ACCENT = "#0006BF";
+/** The logo blue (D123). Its dark-mode pair is #7DA2FF on the #2A3449 tint. */
+export const DEFAULT_ACCENT = LIGHT.brand;
+
+/** One colour per editor on a whiteboard (D119), light and dark. */
+export const CURSOR_COLORS: Record<Mode, readonly string[]> = {
+  light: ["#2560EB", "#C2328F", "#0B7A7C", "#7048E8", "#8A5A2B", "#4B5563"],
+  dark: ["#7DA2FF", "#E77BBF", "#3FC1C3", "#A98EF7", "#D29A63", "#A3AAB5"],
+};
 
 /** Text must reach 4.5:1; chart marks, dots and icons 3:1 (D85). */
 export const MIN_CONTRAST = 4.5;
@@ -28,15 +59,19 @@ export type AccentTokens = {
 };
 
 export type StatusTokens = {
-  good: string; // marks: dots, icons, bars
+  good: string; // ok: marks, outlines and text
   goodInk: string; // text
-  goodTint: string; // badge backgrounds
+  goodTint: string; // quiet backgrounds
   warn: string;
   warnInk: string;
   warnTint: string;
-  bad: string;
+  bad: string; // filled Overdue badges, row edges
   badInk: string;
   badTint: string;
+  onBad: string; // text on a filled bad badge
+  risk: string; // filled At risk badges, row edges
+  riskInk: string; // risk as text
+  onRisk: string; // text on a filled risk badge
 };
 
 export type PriorityTokens = {
@@ -48,11 +83,22 @@ export type PriorityTokens = {
   prioMediumInk: string;
 };
 
+export type CursorTokens = {
+  cursor1: string;
+  cursor2: string;
+  cursor3: string;
+  cursor4: string;
+  cursor5: string;
+  cursor6: string;
+};
+
 export type ThemeTokens = AccentTokens &
   StatusTokens &
-  PriorityTokens & {
+  PriorityTokens &
+  CursorTokens & {
     canvas: string; // main work area
-    panel: string; // panels and hover
+    panel: string; // bordered panels
+    alt: string; // the sidebar, the tab strip and quiet fills
     rule: string; // borders and rules
     ink: string; // body text
     inkMuted: string; // secondary text
@@ -60,105 +106,100 @@ export type ThemeTokens = AccentTokens &
     railInk: string;
     railInkMuted: string;
     railHover: string;
-    railActive: string; // the current sidebar item
+    railActive: string; // the current sidebar item: the brand tint
     railActiveInk: string;
     tint: string; // a quiet wash for drop targets and selected rows
-    chart1: string; // neutral chart series: the accent and its tints and shades
+    chart1: string; // neutral chart series: blue, from the accent
     chart2: string;
     chart3: string;
     chart4: string;
     chart5: string;
   };
 
-/** Status and priority colours, never themeable (D84). */
+/** Meaning and priority colours, never themeable (D84, D119). */
 const FIXED: Record<Mode, StatusTokens & PriorityTokens> = {
   light: {
-    good: "#16A34A",
-    goodInk: "#147A3A",
-    goodTint: "#E8F5EC",
-    warn: "#D97706",
-    warnInk: "#A35A04",
-    warnTint: "#FBEFD9",
+    good: "#1F7A4D",
+    goodInk: "#1F7A4D",
+    goodTint: mix("#1F7A4D", LIGHT.bg, 0.08),
+    warn: "#C2410C",
+    warnInk: "#C2410C",
+    warnTint: mix("#C2410C", LIGHT.bg, 0.08),
     bad: "#DC2626",
-    badInk: "#B91C1C",
-    badTint: "#FBE5E2",
+    badInk: "#C81E1E",
+    badTint: mix("#DC2626", LIGHT.bg, 0.08),
+    onBad: WHITE,
+    risk: "#FF922B",
+    riskInk: "#C2410C",
+    onRisk: LIGHT.ink,
     prioCritical: "#DC2626",
     prioHigh: "#EA580C",
     prioMedium: "#CA8A04",
     prioLow: "#2563EB",
-    prioMediumInk: NAVY_900,
+    prioMediumInk: LIGHT.ink,
   },
   dark: {
-    good: "#4ADE80",
-    goodInk: "#4ADE80",
-    goodTint: "#143A35",
-    warn: "#FBBF24",
-    warnInk: "#FBBF24",
-    warnTint: "#3A3424",
-    bad: "#F87171",
-    badInk: "#F87171",
-    badTint: "#3F2738",
-    prioCritical: "#F87171",
+    good: "#4CC38A",
+    goodInk: "#4CC38A",
+    goodTint: mix("#4CC38A", DARK.bg, 0.12),
+    warn: "#FFA94D",
+    warnInk: "#FFA94D",
+    warnTint: mix("#FFA94D", DARK.bg, 0.12),
+    bad: "#FF6B6B",
+    badInk: "#FF6B6B",
+    badTint: mix("#FF6B6B", DARK.bg, 0.12),
+    onBad: DARK.bg,
+    risk: "#FFA94D",
+    riskInk: "#FFA94D",
+    onRisk: DARK.bg,
+    prioCritical: "#FF6B6B",
     prioHigh: "#FB923C",
     prioMedium: "#FACC15",
     prioLow: "#60A5FA",
-    prioMediumInk: "#F1EEE7",
+    prioMediumInk: DARK.ink,
   },
 };
 
-/** Surfaces and text for each mode. The dark canvas is a deep navy derived from #163260. */
+function cursors(mode: Mode): CursorTokens {
+  const [cursor1, cursor2, cursor3, cursor4, cursor5, cursor6] = CURSOR_COLORS[mode] as [string, string, string, string, string, string];
+  return { cursor1, cursor2, cursor3, cursor4, cursor5, cursor6 };
+}
+
+/** Surfaces and text for each mode. */
 function surfaces(mode: Mode) {
-  if (mode === "light") {
-    const inkMuted = mix(NAVY_900, BONE_50, 0.8);
-    return {
-      canvas: BONE_50,
-      panel: BONE_100,
-      rule: BONE_300,
-      ink: NAVY_900,
-      inkMuted,
-      rail: NAVY_900,
-      railInk: BONE_50,
-      railInkMuted: mix(BONE_50, NAVY_900, 0.78),
-      railHover: mix(BONE_50, NAVY_900, 0.12),
-      railActive: BONE_50,
-      railActiveInk: NAVY_900,
-      tint: mix(NAVY_900, BONE_50, 0.06),
-    };
-  }
-  const canvas = mix(NAVY_900, "#000000", 0.55);
-  const rail = mix(NAVY_900, "#000000", 0.42);
-  const ink = "#F1EEE7";
+  const s = mode === "light" ? LIGHT : DARK;
   return {
-    canvas,
-    panel: mix(NAVY_900, "#000000", 0.75),
-    rule: mix(BONE_300, canvas, 0.2),
-    ink,
-    inkMuted: "#B6C1D8",
-    rail,
-    railInk: ink,
-    railInkMuted: "#AEB9D0",
-    railHover: mix(ink, rail, 0.08),
-    railActive: mix(ink, rail, 0.16),
-    railActiveInk: ink,
-    tint: mix(BONE_50, canvas, 0.05),
+    canvas: s.bg,
+    panel: s.panel,
+    alt: s.alt,
+    rule: s.rule,
+    ink: s.ink,
+    inkMuted: s.muted,
+    tint: mix(s.ink, s.bg, mode === "light" ? 0.035 : 0.06),
   };
 }
 
 /**
- * The accent for one mode, lightness-adjusted until it passes (D85): 4.5:1 as
- * text on the canvas and its tint, with 4.5:1 text on it. Light mode darkens
- * an accent that's too light; dark mode lightens the choice, starting no
- * darker than 71% lightness (so #0006BF becomes about #6B70FF).
+ * The accent for one mode (D85). The logo blue keeps its exact pairs; any
+ * other choice is lightness-adjusted until it passes 4.5:1 as text on the
+ * canvas, the alt surface and its tint, with 4.5:1 text on it. Light mode
+ * darkens an accent that's too light; dark mode lightens it, starting no
+ * darker than 71% lightness.
  */
 export function deriveAccent(choice: string = DEFAULT_ACCENT, mode: Mode = "light"): AccentTokens {
   const base = isHex(choice) ? normalizeHex(choice) : DEFAULT_ACCENT;
-  const { canvas, ink } = surfaces(mode);
+  const { canvas, alt, ink } = surfaces(mode);
+  if (base === DEFAULT_ACCENT) {
+    const s = mode === "light" ? LIGHT : DARK;
+    return { accent: s.brand, onAccent: pickOn(s.brand, mode), accentTint: s.brandTint };
+  }
+  const tintOf = (accent: string) => mix(accent, canvas, mode === "light" ? 0.09 : 0.2);
   const passes = (accent: string) => {
-    const tint = mix(accent, canvas, 0.12);
     const onAccent = pickOn(accent, mode);
     return (
       contrastRatio(accent, canvas) >= MIN_CONTRAST &&
-      contrastRatio(accent, tint) >= MIN_CONTRAST &&
+      contrastRatio(accent, alt) >= MIN_CONTRAST &&
+      contrastRatio(accent, tintOf(accent)) >= MIN_CONTRAST &&
       contrastRatio(onAccent, accent) >= MIN_CONTRAST
     );
   };
@@ -171,66 +212,32 @@ export function deriveAccent(choice: string = DEFAULT_ACCENT, mode: Mode = "ligh
   }
   // a hue that can't pass at any lightness falls back to the text colour
   if (!passes(accent)) accent = ink;
-  return { accent, onAccent: pickOn(accent, mode), accentTint: mix(accent, canvas, 0.12) };
+  return { accent, onAccent: pickOn(accent, mode), accentTint: tintOf(accent) };
 }
 
 type RailTokens = Pick<ThemeTokens, "rail" | "railInk" | "railInkMuted" | "railHover" | "railActive" | "railActiveInk">;
 
 /**
- * The sidebar for an accent choice (D110). The default accent keeps the navy
- * sidebar; any other accent colours it, in both modes: the chosen colour, with
- * its lightness lowered until the sidebar's text, secondary text and hover
- * state read at 4.5:1 and the current item's accent icon at 3:1. Dark mode
- * starts no lighter than 30%, so the sidebar stays a deep version of it.
+ * The sidebar (D119). It is the quiet alt surface in both modes, whatever the
+ * accent; only the current item takes the accent's tint, with the accent's
+ * filled icon on it.
  */
 export function deriveRail(choice: string = DEFAULT_ACCENT, mode: Mode = "light"): RailTokens {
-  const base = isHex(choice) ? normalizeHex(choice) : DEFAULT_ACCENT;
   const s = surfaces(mode);
-  if (base === DEFAULT_ACCENT) {
-    const { rail, railInk, railInkMuted, railHover, railActive, railActiveInk } = s;
-    return { rail, railInk, railInkMuted, railHover, railActive, railActiveInk };
-  }
-  const on = mode === "light" ? BONE_50 : s.ink;
-  const tokens = (rail: string): RailTokens =>
-    mode === "light"
-      ? {
-          rail,
-          railInk: on,
-          railInkMuted: mix(on, rail, 0.78),
-          railHover: mix(on, rail, 0.12),
-          railActive: on,
-          railActiveInk: NAVY_900,
-        }
-      : {
-          rail,
-          railInk: on,
-          railInkMuted: mix(on, rail, 0.74),
-          railHover: mix(on, rail, 0.08),
-          railActive: mix(on, rail, 0.16),
-          railActiveInk: on,
-        };
-  const accent = deriveAccent(base, mode).accent;
-  const passes = (t: RailTokens) =>
-    contrastRatio(t.railInk, t.rail) >= MIN_CONTRAST &&
-    contrastRatio(t.railInkMuted, t.rail) >= MIN_CONTRAST &&
-    contrastRatio(t.railInk, t.railHover) >= MIN_CONTRAST &&
-    contrastRatio(t.railActiveInk, t.railActive) >= MIN_CONTRAST &&
-    contrastRatio(accent, t.railActive) >= MIN_MARK_CONTRAST;
-  let l = toHsl(base).l;
-  if (mode === "dark") l = Math.min(l, 0.3);
-  let t = tokens(withLightness(base, l));
-  for (let i = 0; i < 100 && !passes(t) && l > 0; i++) {
-    l = Math.max(0, l - 0.01);
-    t = tokens(withLightness(base, l));
-  }
-  // a colour that can't pass at any lightness keeps the default sidebar
-  return passes(t) ? t : deriveRail(DEFAULT_ACCENT, mode);
+  return {
+    rail: s.alt,
+    railInk: s.ink,
+    railInkMuted: s.inkMuted,
+    railHover: mix(s.ink, s.alt, mode === "light" ? 0.05 : 0.07),
+    railActive: deriveAccent(choice, mode).accentTint,
+    railActiveInk: s.ink,
+  };
 }
 
 /** White on dark accents, the dark canvas on light ones: whichever reads better. */
 function pickOn(accent: string, mode: Mode): string {
-  const dark = surfaces("dark").canvas;
-  const light = mode === "light" ? WHITE : surfaces("dark").ink;
+  const dark = mode === "light" ? LIGHT.ink : DARK.bg;
+  const light = mode === "light" ? WHITE : DARK.ink;
   return contrastRatio(light, accent) >= contrastRatio(dark, accent) ? light : dark;
 }
 
@@ -250,10 +257,21 @@ function chartSeries(accent: string, mode: Mode): string[] {
 export function deriveTokens(mode: Mode = "light", accentChoice: string = DEFAULT_ACCENT): ThemeTokens {
   const accent = deriveAccent(accentChoice, mode);
   const [chart1, chart2, chart3, chart4, chart5] = chartSeries(accent.accent, mode) as [string, string, string, string, string];
-  return { ...surfaces(mode), ...deriveRail(accentChoice, mode), ...accent, ...FIXED[mode], chart1, chart2, chart3, chart4, chart5 };
+  return {
+    ...surfaces(mode),
+    ...deriveRail(accentChoice, mode),
+    ...accent,
+    ...FIXED[mode],
+    ...cursors(mode),
+    chart1,
+    chart2,
+    chart3,
+    chart4,
+    chart5,
+  };
 }
 
-/** The accent in force (D84): personal (if the org allows it) → org → #0006BF. */
+/** The accent in force (D84): personal (if the org allows it) → org → cobalt. */
 export function resolveAccent(org: { accent: string | null; allowPersonalAccent: boolean }, personal: string | null): string {
   if (org.allowPersonalAccent && personal && isHex(personal)) return normalizeHex(personal);
   if (org.accent && isHex(org.accent)) return normalizeHex(org.accent);
@@ -262,7 +280,7 @@ export function resolveAccent(org: { accent: string | null; allowPersonalAccent:
 
 /** The accent presets offered in Settings → Branding and Profile. */
 export const ACCENT_PRESETS: { value: string; name: string }[] = [
-  { value: "#0006BF", name: "Groundwork blue" },
+  { value: "#2560EB", name: "Groundwork blue" },
   { value: "#163260", name: "Navy" },
   { value: "#0F766E", name: "Teal" },
   { value: "#15803D", name: "Forest" },
@@ -294,6 +312,12 @@ const TEXT: { pair: string; fg: Key; bg: Key }[] = [
   { pair: "Warning text on its tint", fg: "warnInk", bg: "warnTint" },
   { pair: "Bad text", fg: "badInk", bg: "canvas" },
   { pair: "Bad text on its tint", fg: "badInk", bg: "badTint" },
+  { pair: "Overdue badge text", fg: "onBad", bg: "bad" },
+  { pair: "At risk badge text", fg: "onRisk", bg: "risk" },
+  { pair: "Risk text", fg: "riskInk", bg: "canvas" },
+  { pair: "Text on the alt surface", fg: "ink", bg: "alt" },
+  { pair: "Secondary text on the alt surface", fg: "inkMuted", bg: "alt" },
+  { pair: "Links on the alt surface", fg: "accent", bg: "alt" },
   { pair: "Medium priority label", fg: "prioMediumInk", bg: "canvas" },
 ];
 const MARKS: { pair: string; fg: Key; bg: Key }[] = [
@@ -312,6 +336,12 @@ const MARKS: { pair: string; fg: Key; bg: Key }[] = [
   { pair: "Chart series 5", fg: "chart5", bg: "canvas" },
   { pair: "Focus ring", fg: "accent", bg: "canvas" },
   { pair: "Accent icon on the current sidebar item", fg: "accent", bg: "railActive" },
+  { pair: "Cursor colour 1", fg: "cursor1", bg: "canvas" },
+  { pair: "Cursor colour 2", fg: "cursor2", bg: "canvas" },
+  { pair: "Cursor colour 3", fg: "cursor3", bg: "canvas" },
+  { pair: "Cursor colour 4", fg: "cursor4", bg: "canvas" },
+  { pair: "Cursor colour 5", fg: "cursor5", bg: "canvas" },
+  { pair: "Cursor colour 6", fg: "cursor6", bg: "canvas" },
 ];
 
 export function checkContrast(tokens: ThemeTokens): ContrastCheck[] {
@@ -327,6 +357,7 @@ export function checkContrast(tokens: ThemeTokens): ContrastCheck[] {
 export const CSS_NAMES: Record<Key, string> = {
   canvas: "canvas",
   panel: "panel",
+  alt: "alt",
   rule: "rule",
   ink: "ink",
   inkMuted: "ink-muted",
@@ -349,6 +380,10 @@ export const CSS_NAMES: Record<Key, string> = {
   bad: "bad",
   badInk: "bad-ink",
   badTint: "bad-tint",
+  onBad: "on-bad",
+  risk: "risk",
+  riskInk: "risk-ink",
+  onRisk: "on-risk",
   prioCritical: "prio-critical",
   prioHigh: "prio-high",
   prioMedium: "prio-medium",
@@ -359,6 +394,12 @@ export const CSS_NAMES: Record<Key, string> = {
   chart3: "chart-3",
   chart4: "chart-4",
   chart5: "chart-5",
+  cursor1: "cursor-1",
+  cursor2: "cursor-2",
+  cursor3: "cursor-3",
+  cursor4: "cursor-4",
+  cursor5: "cursor-5",
+  cursor6: "cursor-6",
 };
 
 /** The accent-dependent declarations for one mode, e.g. for an org's or person's accent. */

@@ -1,15 +1,87 @@
 import Image from "next/image";
-import mascot from "@/components/brand/mascot.png";
-import mascotDark from "@/components/brand/mascot-dark.png";
 import wordmark from "@/components/brand/wordmark.png";
 import wordmarkWhite from "@/components/brand/wordmark-white.png";
-import iconLight from "@/components/brand/icon-light.png";
-import iconDark from "@/components/brand/icon-dark.png";
 
-// The Groundwork logo (D86, D114): the groundhog mascot peeking from its
-// burrow and the "groundwork" wordmark, from the owner's brand files. The logo
-// keeps its own colours. The empty-state illustrations (D99) below are drawn
-// separately as SVG.
+// The Groundwork logo (D86, D121): a blue cube, its side in four layers like
+// ground, with a white "G" cut into its dark face, and the "groundwork"
+// wordmark ("ground" in ink, "work" in blue). The logo keeps its own colours.
+// The empty-state illustrations (D99) below are drawn separately.
+
+export const BRAND = {
+  top: "#2F6BFF",
+  layers: ["#2457DA", "#1C45B0", "#163689", "#0F2766"],
+  face: "#15191C",
+  g: "#FFFFFF",
+  paper: "#F5F7FA",
+} as const;
+
+/** The cube, drawn in a 92 × 100 box. */
+function Cube() {
+  // the dark face, skewed so the "G" can be drawn square: x along the face, y down it
+  const face = "matrix(1 -0.5435 0 1 46 50)";
+  return (
+    <>
+      <path d="M46 0 92 25 46 50 0 25Z" fill={BRAND.top} />
+      {BRAND.layers.map((c, i) => (
+        <path key={c} d={`M0 ${25 + 12.5 * i} 46 ${50 + 12.5 * i} 46 ${62.5 + 12.5 * i} 0 ${37.5 + 12.5 * i}Z`} fill={c} />
+      ))}
+      <path d="M46 50 92 25 92 75 46 100Z" fill={BRAND.face} />
+      <path transform={face} d="M9.5 8H46V17.5H20.5V32.5H33V28H25V21H43V42H9.5Z" fill={BRAND.g} />
+    </>
+  );
+}
+
+/** The cube on its own, sized by width. */
+export function Logo({ size = 32, className }: { size?: number; dark?: boolean; className?: string }) {
+  return (
+    <svg
+      width={size}
+      height={Math.round((size * 100) / 92)}
+      viewBox="-2 -2 96 104"
+      aria-hidden="true"
+      focusable="false"
+      className={`shrink-0 ${className ?? ""}`}
+      strokeLinejoin="round"
+    >
+      <Cube />
+    </svg>
+  );
+}
+
+/** The app icon: the cube on a rounded square, light (default) or dark. */
+export function LogoBadge({ size = 36, dark = false }: { size?: number; dark?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 128 128" aria-hidden="true" focusable="false" className="shrink-0">
+      <rect x="0.5" y="0.5" width="127" height="127" rx="28" fill={dark ? BRAND.face : BRAND.paper} stroke={dark ? BRAND.face : "#E3E6EA"} />
+      <g transform="translate(27.2 24) scale(0.8)">
+        <Cube />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The wordmark, sized by height. By default "ground" follows the mode (ink on
+ * light, white on dark); `dark` keeps it white for a surface that is always dark.
+ */
+export function Wordmark({ dark = false, height = 22, className = "" }: { dark?: boolean; height?: number; className?: string }) {
+  const image = (src: typeof wordmark, extra = "") => (
+    <Image
+      src={src}
+      alt="groundwork"
+      height={height}
+      width={Math.round((height * src.width) / src.height)}
+      className={`min-w-0 shrink object-contain object-left ${extra} ${className}`}
+    />
+  );
+  if (dark) return image(wordmarkWhite);
+  return (
+    <>
+      {image(wordmark, "only-light")}
+      {image(wordmarkWhite, "only-dark")}
+    </>
+  );
+}
 
 const NAVY = "#15223D";
 const YELLOW = "#F6B533";
@@ -54,40 +126,8 @@ function Briefcase() {
   );
 }
 
-/** The mascot on its own, sized by width. `dark` gives the white-ringed version for navy backgrounds. */
-export function Logo({ size = 32, dark = false, className }: { size?: number; dark?: boolean; className?: string }) {
-  const src = dark ? mascotDark : mascot;
-  return (
-    <Image
-      src={src}
-      alt=""
-      width={size}
-      height={Math.round((size * src.height) / src.width)}
-      className={`shrink-0 ${className ?? ""}`}
-      aria-hidden="true"
-    />
-  );
-}
 
-/** The app icon: the mascot on a rounded square, white (default) or navy. */
-export function LogoBadge({ size = 36, dark = false }: { size?: number; dark?: boolean }) {
-  const src = dark ? iconDark : iconLight;
-  return <Image src={src} alt="" width={size} height={Math.round((size * src.height) / src.width)} className="shrink-0" aria-hidden="true" />;
-}
 
-/** The wordmark: "ground" in navy and "work" in blue, or all white on navy. Sized by height. */
-export function Wordmark({ dark = false, height = 22, className = "" }: { dark?: boolean; height?: number; className?: string }) {
-  const src = dark ? wordmarkWhite : wordmark;
-  return (
-    <Image
-      src={src}
-      alt="groundwork"
-      height={height}
-      width={Math.round((height * src.width) / src.height)}
-      className={`min-w-0 shrink object-contain object-left ${className}`}
-    />
-  );
-}
 
 export type IllustrationKind = "projects" | "tasks" | "schedule" | "documents" | "team" | "settings";
 
@@ -162,27 +202,12 @@ export function Illustration({ kind, size = 96, className }: { kind: Illustratio
   );
 }
 
-/**
- * The mascot and wordmark for the canvas, drawn for whichever mode is in force:
- * navy on light, white on dark.
- */
+/** The cube and wordmark together, for whichever mode is in force. */
 export function Brand({ size = 36 }: { size?: number }) {
-  const mark = Math.round(size * 1.4);
-  const word = Math.round(size * 0.6);
   return (
-    <>
-      <span className="only-light">
-        <span className="flex items-center gap-2">
-          <Logo size={mark} />
-          <Wordmark height={word} />
-        </span>
-      </span>
-      <span className="only-dark">
-        <span className="flex items-center gap-2">
-          <Logo size={mark} dark />
-          <Wordmark dark height={word} />
-        </span>
-      </span>
-    </>
+    <span className="flex items-center gap-2">
+      <Logo size={Math.round(size * 0.9)} />
+      <Wordmark height={Math.round(size * 0.6)} />
+    </span>
   );
 }

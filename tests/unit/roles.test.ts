@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { canGrant, canManageMember, canManageOrg, canMoveTask, grantableRoles, outrankedByCreator, rankOf, ROLES, type Viewer } from "@/lib/roles";
+import { canGrant, canManageMember, canManageOrg, canMoveTask, canWrite, grantableRoles, outrankedByCreator, rankOf, ROLES, type Viewer } from "@/lib/roles";
 
 describe("role ladder", () => {
-  it("ranks owner > manager > admin > staff", () => {
-    expect(ROLES.map(rankOf)).toEqual([4, 3, 2, 1]);
+  it("ranks owner > manager > admin > staff > viewer", () => {
+    expect(ROLES.map(rankOf)).toEqual([4, 3, 2, 1, 0]);
+  });
+
+  it("leaves viewers read-only and everyone else able to write (D119)", () => {
+    expect(ROLES.filter(canWrite)).toEqual(["owner", "manager", "admin", "staff"]);
   });
 
   it("lets owners and managers manage the organization", () => {
@@ -11,10 +15,11 @@ describe("role ladder", () => {
   });
 
   it("lets owners grant every role and managers only roles below theirs", () => {
-    expect(grantableRoles("owner")).toEqual(["owner", "manager", "admin", "staff"]);
-    expect(grantableRoles("manager")).toEqual(["admin", "staff"]);
+    expect(grantableRoles("owner")).toEqual(["owner", "manager", "admin", "staff", "viewer"]);
+    expect(grantableRoles("manager")).toEqual(["admin", "staff", "viewer"]);
     expect(grantableRoles("admin")).toEqual([]);
     expect(grantableRoles("staff")).toEqual([]);
+    expect(grantableRoles("viewer")).toEqual([]);
   });
 
   it("never lets a manager change a peer or an owner", () => {

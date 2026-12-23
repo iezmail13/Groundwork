@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, X } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { AddAllocationForm, DeleteFundButton, EditAllocationButton, FundButton } from "@/components/funds/fund-forms";
@@ -168,7 +168,7 @@ export default async function FundPage({ params }: PageProps<"/[orgSlug]/funds/[
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Latest spending against {fund.name}</caption>
             <thead>
-              <tr className="border-b border-ink font-heading">
+              <tr className="border-b border-rule font-heading text-ink-muted">
                 <th scope="col" className="py-2 pr-3">Date</th>
                 <th scope="col" className="py-2 pr-3">What</th>
                 <th scope="col" className="py-2 pr-3">{t("project")}</th>

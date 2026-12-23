@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, LogOut } from "lucide-react";
+import { Clock, LogOut } from "@/components/ui/icons";
 import { endDemo } from "@/app/demo/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -31,7 +31,7 @@ export function DemoBanner({ expiresAt }: { expiresAt: string }) {
   return (
     <section
       aria-label="Demo"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-panel px-4 py-2 text-sm sm:px-8"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-alt px-4 py-2 text-sm sm:px-8"
     >
       <p className="flex min-w-0 flex-1 items-center gap-2">
         <Clock aria-hidden className="size-4 shrink-0" />

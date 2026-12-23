@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ListChecks, Plus, SearchX } from "lucide-react";
+import { ListChecks, Plus, SearchX } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -76,10 +76,12 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[o
       <PageHeader
         title={plural}
         actions={
-          <ButtonLink href={`${base}/tasks/new`}>
-            <Plus aria-hidden className="size-4" />
-            New {lower(t("task"))}
-          </ButtonLink>
+          ctx.canWrite ? (
+            <ButtonLink href={`${base}/tasks/new`}>
+              <Plus aria-hidden className="size-4" />
+              New {lower(t("task"))}
+            </ButtonLink>
+          ) : null
         }
         tabsLabel={`${plural} views`}
         tabs={[

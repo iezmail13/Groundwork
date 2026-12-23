@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Link2, Printer } from "lucide-react";
+import { Copy, Download, Link2, Printer } from "@/components/ui/icons";
 import { createShareLink, recordPrint, revokeShareLink } from "@/app/[orgSlug]/reports/actions";
 
 type Params = { orgSlug: string; template: string; projectId: string; from: string; to: string };
@@ -17,12 +17,12 @@ export function ReportExports({ params, csvHref }: { params: Params; csvHref: st
           void recordPrint({ orgSlug: params.orgSlug, template: params.template, from: params.from, to: params.to });
           window.print();
         }}
-        className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel"
+        className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt"
       >
         <Printer aria-hidden className="size-4" />
         Print or save as PDF
       </button>
-      <a href={csvHref} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel">
+      <a href={csvHref} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt">
         <Download aria-hidden className="size-4" />
         Download CSV
       </a>
@@ -93,7 +93,7 @@ export function SharePanel({
             Your link (shown once: copy it now)
           </label>
           <div className="flex flex-wrap gap-2">
-            <input id="share-url" readOnly value={result.url} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-md border border-rule bg-panel px-3 py-2 text-sm" />
+            <input id="share-url" readOnly value={result.url} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-md border border-rule bg-alt px-3 py-2 text-sm" />
             <button
               type="button"
               onClick={async () => {
@@ -104,7 +104,7 @@ export function SharePanel({
                   setCopied(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt"
             >
               <Copy aria-hidden className="size-4" />
               {copied ? "Copied" : "Copy"}
@@ -116,7 +116,7 @@ export function SharePanel({
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Share links, newest first</caption>
           <thead>
-            <tr className="border-b border-ink font-heading">
+            <tr className="border-b border-rule font-heading text-ink-muted">
               <th scope="col" className="py-2 pr-3">Report</th>
               <th scope="col" className="py-2 pr-3">Shared by</th>
               <th scope="col" className="py-2 pr-3">Expires</th>

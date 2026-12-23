@@ -1,9 +1,9 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 
-// Communication (D106): chat in a side panel (program channels, the
-// organization channel, direct messages), typing, edit and delete, mentions,
-// muting; comments on work; discussion boards; and notifications when work
-// changes. Seeded Northside: Priya leads Homework Club, Marcus is on it,
+// Communication (D106, D119, D122): the full-screen chat workspace (program
+// channels, the organization channel, teams, direct messages, files), typing,
+// edit and delete, mentions, muting, viewers reading only; comments on work;
+// discussion boards; and notifications when work changes. Seeded Northside: Priya leads Homework Club, Marcus is on it,
 // Sofia isn't, Jordan owns the organization.
 
 const ORG = "/northside-youth-collective";
@@ -19,19 +19,22 @@ async function signIn(browser: Browser, name: string, viewport?: { width: number
   return page;
 }
 
-const panel = (page: Page) => page.locator("[data-chat-panel]");
+const panel = (page: Page) => page.locator("main");
+const list = (page: Page) => page.getByRole("navigation", { name: "Conversations" });
+const chatLink = (page: Page) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Chat/ });
 
 async function openChat(page: Page) {
-  await page.getByRole("toolbar", { name: "Your controls" }).getByRole("button", { name: /^Chat/ }).click();
-  await expect(panel(page).getByRole("heading", { name: "Chat" })).toBeVisible();
+  await chatLink(page).click();
+  await page.waitForURL(/\/chat/);
+  await expect(list(page)).toBeVisible();
 }
 
 async function openConversation(page: Page, title: string) {
-  await panel(page).getByRole("button", { name: new RegExp(`^#?\\s*${title}`) }).first().click();
+  await list(page).getByRole("button", { name: new RegExp(`^${title}`) }).first().click();
   await expect(panel(page).getByRole("log", { name: `Messages in ${title}` })).toBeVisible();
 }
 
-test("program channels follow program membership; history and the panel work", async ({ browser }) => {
+test("program channels follow program membership; history and the workspace work", async ({ browser }) => {
   const priya = await signIn(browser, "Priya Shah");
   await openChat(priya);
   await expect(panel(priya).getByRole("button", { name: /Homework Club/ })).toBeVisible();
@@ -44,19 +47,13 @@ test("program channels follow program membership; history and the panel work", a
   // Sofia isn't on Homework Club: no channel for her
   const sofia = await signIn(browser, "Sofia Alvarez");
   await openChat(sofia);
-  await expect(panel(sofia).getByRole("button", { name: "Everyone" })).toBeVisible();
-  await expect(panel(sofia).getByRole("button", { name: /Homework Club/ })).toHaveCount(0);
+  await expect(list(sofia).getByRole("button", { name: "Everyone" })).toBeVisible();
+  await expect(list(sofia).getByRole("button", { name: /Homework Club/ })).toHaveCount(0);
 
-  // the panel resizes from its handle, with the keyboard too, and remembers the width
-  const handle = panel(priya).getByRole("separator", { name: "Resize chat" });
-  const before = Number(await handle.getAttribute("aria-valuenow"));
-  await handle.focus();
-  await priya.keyboard.press("ArrowLeft");
-  await expect(handle).toHaveAttribute("aria-valuenow", String(before + 32));
-  expect(await priya.evaluate(() => localStorage.getItem("groundwork:chat-width"))).toBe(String(before + 32));
-  // Escape closes it
-  await priya.keyboard.press("Escape");
-  await expect(panel(priya)).toHaveCount(0);
+  // the open conversation is in the address, so a reload keeps it
+  await expect(priya).toHaveURL(/\/chat\?c=[0-9a-f-]{36}$/);
+  await priya.reload();
+  await expect(panel(priya).getByRole("log", { name: "Messages in Homework Club" })).toBeVisible();
   for (const p of [priya, sofia]) await p.context().close();
 });
 
@@ -120,9 +117,9 @@ test("direct messages are private to their two people, even from an owner", asyn
   // Jordan owns the organization but can't see their conversation
   const jordan = await signIn(browser, "Jordan Ellis");
   await openChat(jordan);
-  await expect(panel(jordan).locator('[data-channel="direct"]')).toHaveCount(0);
+  await expect(list(jordan).locator('[data-channel="direct"]')).toHaveCount(0);
   // owners do see every program's channel
-  await expect(panel(jordan).getByRole("button", { name: /Homework Club/ })).toBeVisible();
+  await expect(list(jordan).getByRole("button", { name: /Homework Club/ })).toBeVisible();
 
   // a direct message from a profile
   await jordan.goto(`${ORG}/settings?view=members`);
@@ -134,9 +131,9 @@ test("direct messages are private to their two people, even from an owner", asyn
   await box.press("Enter");
   await expect(panel(jordan).getByRole("log").getByText("Can we talk budgets on Friday?")).toBeVisible();
 
-  // Sofia gets a notification that opens the panel on it, and the chat badge counts it
+  // Sofia gets a notification that opens chat on it, and the sidebar counts it
   const sofia = await signIn(browser, "Sofia Alvarez");
-  await expect(sofia.getByRole("toolbar", { name: "Your controls" }).getByRole("button", { name: /^Chat, \d+ unread/ })).toBeVisible();
+  await expect(sofia.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Chat, \d+$/ })).toBeVisible();
   await sofia.goto(`${ORG}/notifications`);
   await sofia.getByRole("link", { name: /Jordan Ellis sent you a message/ }).click();
   await expect(panel(sofia).getByRole("log", { name: "Messages in Jordan Ellis" }).getByText("Can we talk budgets on Friday?")).toBeVisible();
@@ -147,10 +144,9 @@ test("muting a conversation stops its notifications but keeps its unread count",
   const sofia = await signIn(browser, "Sofia Alvarez");
   await openChat(sofia);
   await openConversation(sofia, "Everyone");
-  const mute = panel(sofia).getByRole("button", { name: "Mute" });
+  const mute = panel(sofia).getByRole("button", { name: "Mute", exact: true });
   await mute.click();
-  await expect(panel(sofia).getByRole("button", { name: "Muted" })).toHaveAttribute("aria-pressed", "true");
-  await sofia.keyboard.press("Escape");
+  await expect(panel(sofia).getByRole("button", { name: "Muted", exact: true })).toHaveAttribute("aria-pressed", "true");
   await sofia.goto(`${ORG}/notifications`);
   const before = await sofia.getByRole("link", { name: /in #Everyone/ }).count();
 
@@ -164,8 +160,8 @@ test("muting a conversation stops its notifications but keeps its unread count",
 
   await sofia.reload();
   expect(await sofia.getByRole("link", { name: /in #Everyone/ }).count()).toBe(before);
-  await openChat(sofia);
-  const row = panel(sofia).getByRole("button", { name: /^Everyone/ });
+  await sofia.goto(`${ORG}/chat`);
+  const row = list(sofia).getByRole("button", { name: /^Everyone/ });
   await expect(row.getByText("Muted")).toBeAttached();
   await expect(row).toContainText(/\d+ unread/);
   for (const p of [sofia, jordan]) await p.context().close();
@@ -238,12 +234,81 @@ test("discussion boards: a program's threads are for its people", async ({ brows
   for (const p of [marcus, priya, sofia]) await p.context().close();
 });
 
-test("on a phone the chat panel is full screen", async ({ browser }) => {
+test("teams are private to their people; files go along with messages", async ({ browser }) => {
+  const priya = await signIn(browser, "Priya Shah");
+  await openChat(priya);
+  // the seeded team, with its people beside the conversation
+  await openConversation(priya, "Tutors");
+  const people = priya.getByRole("complementary", { name: /^People/ });
+  await expect(people.getByRole("link", { name: /Marcus Chen/ })).toBeVisible();
+
+  // a new team with Marcus on it
+  await list(priya).getByRole("button", { name: "New team" }).click();
+  const dialog = priya.getByRole("dialog", { name: "New team" });
+  await dialog.getByLabel("Name").fill("Reading buddies");
+  await dialog.getByRole("checkbox", { name: /Marcus Chen/ }).check();
+  await dialog.getByRole("button", { name: "Start team" }).click();
+  const log = panel(priya).getByRole("log", { name: "Messages in Reading buddies" });
+  await expect(log).toBeVisible();
+
+  // a message with a file; the file alone is enough to send
+  const box = panel(priya).getByRole("combobox", { name: "Message #Reading buddies" });
+  await box.fill("The pairing list for Tuesday.");
+  await priya.locator('input[type="file"]').setInputFiles({ name: "pairs.csv", mimeType: "text/csv", buffer: Buffer.from("reader,buddy\nAmir,Marcus\n") });
+  await expect(priya.getByRole("list", { name: "Files to send" }).getByText("pairs.csv")).toBeVisible();
+  await panel(priya).getByRole("button", { name: "Send message" }).click();
+  const sent = log.locator("li").filter({ hasText: "The pairing list for Tuesday." });
+  const file = sent.getByRole("link", { name: /pairs\.csv/ });
+  await expect(file).toBeVisible({ timeout: 15_000 });
+  await expect(file).toHaveAttribute("href", /\/storage\/v1\/object\/sign\/documents\//);
+
+  // Marcus is on it and sees the file; Sofia isn't and doesn't see the team at all
+  const marcus = await signIn(browser, "Marcus Chen");
+  await openChat(marcus);
+  await openConversation(marcus, "Reading buddies");
+  await expect(panel(marcus).getByRole("log").getByRole("link", { name: /pairs\.csv/ })).toBeVisible();
+  const sofia = await signIn(browser, "Sofia Alvarez");
+  await openChat(sofia);
+  await expect(list(sofia).getByRole("button", { name: /Reading buddies|Tutors/ })).toHaveCount(0);
+
+  // Priya started it, so she can take it down
+  priya.once("dialog", (d) => d.accept());
+  await people.getByRole("button", { name: "Delete team" }).click();
+  await expect(list(priya).getByRole("button", { name: /Reading buddies/ })).toHaveCount(0);
+  for (const p of [priya, marcus, sofia]) await p.context().close();
+});
+
+test("a viewer reads chat but can't post or start a team", async ({ browser }) => {
+  const jordan = await signIn(browser, "Jordan Ellis");
+  const setRole = async (role: string) => {
+    await jordan.goto(`${ORG}/settings?view=members`);
+    const form = jordan.locator("form").filter({ has: jordan.getByLabel("Role for Sofia Alvarez") });
+    await form.getByLabel("Role for Sofia Alvarez").selectOption(role);
+    await form.getByRole("button", { name: "Update" }).click();
+    await expect(form.getByLabel("Role for Sofia Alvarez")).toHaveValue(role);
+  };
+  await setRole("viewer");
+  try {
+    const sofia = await signIn(browser, "Sofia Alvarez");
+    await openChat(sofia);
+    await openConversation(sofia, "Everyone");
+    await expect(panel(sofia).getByText("Viewers can't post.")).toBeVisible();
+    await expect(panel(sofia).getByRole("combobox", { name: /^Message/ })).toHaveCount(0);
+    await expect(list(sofia).getByRole("button", { name: "New team" })).toHaveCount(0);
+    await sofia.context().close();
+  } finally {
+    await setRole("staff");
+    await jordan.context().close();
+  }
+});
+
+test("on a phone the list and the conversation take turns", async ({ browser }) => {
   const priya = await signIn(browser, "Priya Shah", { width: 390, height: 844 });
-  await priya.getByRole("button", { name: /^Chat/ }).first().click();
-  const box = await panel(priya).boundingBox();
-  expect(box?.width).toBe(390);
-  expect(box?.height).toBe(844);
-  await expect(panel(priya).getByRole("separator", { name: "Resize chat" })).toBeHidden();
+  await priya.goto(`${ORG}/chat`);
+  await list(priya).getByRole("button", { name: /^Homework Club/ }).click();
+  await expect(panel(priya).getByRole("log", { name: "Messages in Homework Club" })).toBeVisible();
+  await expect(list(priya)).toBeHidden();
+  await priya.getByRole("button", { name: "All conversations" }).click();
+  await expect(list(priya)).toBeVisible();
   await priya.context().close();
 });

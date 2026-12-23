@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Download, FileText, Lock, Pin, PinOff, Search, SearchX, X } from "lucide-react";
+import { Download, FileText, Lock, Pin, PinOff, Search, SearchX, X } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -68,7 +68,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={plural} actions={<UploadButton organizationId={org.id} projects={projects} />} />
+      <PageHeader title={plural} actions={ctx.canWrite ? <UploadButton organizationId={org.id} projects={projects} defaultOpen={sp.new === "1"} /> : null} />
 
       <form role="search" aria-label={`Search ${lower(plural)}`} className="flex flex-wrap items-end gap-3 border-b border-rule pb-4">
         <div className="flex min-w-60 flex-[2] flex-col gap-1">
@@ -126,7 +126,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
             icon={<FileText />}
             illustration="documents"
             title={`No ${lower(plural)} yet`}
-            action={<UploadButton organizationId={org.id} projects={projects} />}
+            action={ctx.canWrite ? <UploadButton organizationId={org.id} projects={projects} /> : null}
           >
             Upload handbooks, forms, schedules and photos so everyone works from the same files.
           </EmptyState>
@@ -136,11 +136,11 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
           <p className="text-sm text-ink-muted" role="status">
             {filtering ? `${docs.length} of ${total ?? docs.length} ${lower(plural)}` : `${docs.length} ${lower(docs.length === 1 ? t("document") : plural)}`}
           </p>
-          <div className="overflow-x-auto">
+          <div className="ruled-panel overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left">
               <caption className="sr-only">{plural}</caption>
               <thead>
-                <tr className="border-b border-ink font-heading text-sm">
+                <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                   <th scope="col" className="py-2 pr-4 font-semibold">Name</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">Tags</th>

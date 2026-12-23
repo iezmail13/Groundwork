@@ -1,4 +1,4 @@
-import { Check, Clock, Minus, X } from "lucide-react";
+import { Check, Clock, Minus, X } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import type { MarkStatus } from "@/lib/attendance-report";
 

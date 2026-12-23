@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { DataGridHero } from "@/components/ui/data-grid-hero";
 
@@ -8,7 +8,7 @@ const guard =
   "[text-shadow:0_0_6px_var(--color-canvas),0_0_14px_var(--color-canvas),0_0_30px_var(--color-canvas),0_0_52px_var(--color-canvas)]";
 
 const shot = "block h-auto w-full rounded-lg border border-rule";
-const frame = "rounded-xl border border-rule bg-panel p-1.5 sm:p-2";
+const frame = "rounded-xl border border-rule bg-alt p-1.5 sm:p-2";
 
 /** One screenshot per colour scheme: the app really has both, so neither is faked. */
 function Shot({ name, alt, priority = false, sizes }: { name: string; alt: string; priority?: boolean; sizes: string }) {
@@ -33,7 +33,7 @@ export function Hero({ imageAlt }: { imageAlt: string }) {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden border-b border-rule bg-canvas">
       {/* the band the preview overlaps into */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[22%] border-t border-rule bg-panel sm:h-[30%]" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[22%] border-t border-rule bg-alt sm:h-[30%]" />
       {/* The grid fades behind the words (so they keep their contrast) and
           towards the preview, which sits on the plain page. */}
       <DataGridHero gridClassName="[mask-composite:intersect] [mask-image:radial-gradient(ellipse_44%_32%_at_50%_26%,rgb(0_0_0/0.12)_55%,#000_100%),linear-gradient(to_bottom,#000_30%,transparent_66%)] max-sm:[mask-image:radial-gradient(ellipse_70%_36%_at_50%_24%,rgb(0_0_0/0.12)_60%,#000_100%),linear-gradient(to_bottom,#000_30%,transparent_60%)]">

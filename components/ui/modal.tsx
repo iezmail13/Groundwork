@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "./button";
 
@@ -89,6 +89,7 @@ export function DialogButton({
   className,
   ariaLabel,
   wide = false,
+  defaultOpen = false,
   children,
 }: {
   label: ReactNode;
@@ -100,9 +101,11 @@ export function DialogButton({
   className?: string;
   ariaLabel?: string;
   wide?: boolean;
+  /** Open on arrival, as when Quick add links to the page with ?new=1. */
+  defaultOpen?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const close = () => setOpen(false);
   return (
     <>

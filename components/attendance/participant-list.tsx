@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Archive, ArchiveRestore } from "lucide-react";
+import { Archive, ArchiveRestore } from "@/components/ui/icons";
 import { setParticipantsArchived } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";
@@ -57,11 +57,11 @@ export function ParticipantList({
         </div>
       ) : null}
       <FormMessage state={state} />
-      <div className="overflow-x-auto">
+      <div className="ruled-panel overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-ink font-heading text-sm">
+            <tr className="border-b border-rule font-heading text-ink-muted text-sm">
               {selectable ? (
                 <th scope="col" className="w-10 py-2">
                   <input

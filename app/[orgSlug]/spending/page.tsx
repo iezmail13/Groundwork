@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CircleCheck, Clock, XCircle } from "lucide-react";
+import { CircleCheck, Clock, XCircle } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { DecisionButtons, ReceiptButton, SpendingForm, WithdrawButton } from "@/components/spending/spending-form";
@@ -150,7 +150,7 @@ export default async function SpendingPage({ params, searchParams }: PageProps<"
               </button>
             </FilterMenu>
             {fundFilter || statusFilter ? (
-              <Link href={`${base}/spending`} className="rounded-md px-3 py-2 font-heading text-sm font-semibold hover:bg-panel">
+              <Link href={`${base}/spending`} className="rounded-md px-3 py-2 font-heading text-sm font-semibold hover:bg-alt">
                 Clear
               </Link>
             ) : null}
@@ -215,11 +215,11 @@ function EntryTable({
   caption: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="ruled-panel overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-ink font-heading">
+          <tr className="border-b border-rule font-heading text-ink-muted">
             <th scope="col" className="py-2 pr-3">Date</th>
             <th scope="col" className="py-2 pr-3">What</th>
             <th scope="col" className="py-2 pr-3">{programLabel} · Fund</th>

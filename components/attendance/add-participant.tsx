@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ClipboardPaste, Plus, Trash2, UserPlus } from "lucide-react";
+import { ClipboardPaste, Plus, Trash2, UserPlus } from "@/components/ui/icons";
 import { addParticipants } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";
@@ -119,7 +119,7 @@ function AddPeopleForm({
         <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <caption className="sr-only">New {lower(t("participant", "other"))}, one per row</caption>
           <thead className="sticky top-0 bg-canvas">
-            <tr className="border-b border-ink font-heading">
+            <tr className="border-b border-rule font-heading text-ink-muted">
               <th scope="col" className="w-8 py-2 pr-2">
                 <span className="sr-only">Row</span>
               </th>
@@ -170,7 +170,7 @@ function AddPeopleForm({
                     type="button"
                     onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [{ ...EMPTY }])}
                     aria-label={`Remove row ${i + 1}`}
-                    className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-panel hover:text-bad-ink"
+                    className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-alt hover:text-bad-ink"
                   >
                     <Trash2 aria-hidden className="size-4" />
                   </button>

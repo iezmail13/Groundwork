@@ -19,7 +19,7 @@ import {
   PiggyBank,
   Plus,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import {
   AttendanceWidget,
   DashboardCard,
@@ -664,7 +664,7 @@ export default async function ProjectPage({
               <FileText aria-hidden className="size-5" />
               {t("document", "other")}
             </h2>
-            {archived ? null : (
+            {archived || !ctx.canWrite ? null : (
               <UploadButton
                 organizationId={org.id}
                 projects={projectsForForms}
@@ -695,7 +695,7 @@ export default async function ProjectPage({
                   <a
                     href={`${base}/documents/${d.id}/download`}
                     aria-label={`Download ${d.name}`}
-                    className="rounded p-1.5 hover:bg-panel"
+                    className="rounded p-1.5 hover:bg-alt"
                   >
                     <Download aria-hidden className="size-4" />
                   </a>
@@ -718,7 +718,7 @@ export default async function ProjectPage({
           </h2>
           <Link
             href={`${base}/tasks?project=${project.id}`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-1.5 font-heading text-sm font-semibold hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-1.5 font-heading text-sm font-semibold hover:bg-alt"
           >
             Open the board
           </Link>
@@ -745,7 +745,7 @@ export default async function ProjectPage({
           </h2>
           <Link
             href={`${base}/discussions?board=${project.id}&new=1`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-1.5 font-heading text-sm font-semibold hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-1.5 font-heading text-sm font-semibold hover:bg-alt"
           >
             <Plus aria-hidden className="size-4" />
             Start a discussion

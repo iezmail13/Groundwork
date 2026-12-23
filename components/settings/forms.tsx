@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Copy, UserPlus } from "lucide-react";
+import { ArrowLeft, Copy, UserPlus } from "@/components/ui/icons";
 import { inviteMember, setPreset, updateOrganization } from "@/app/[orgSlug]/settings/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";
@@ -37,7 +37,7 @@ export function PresetForm({
         </legend>
         <div className="divide-y divide-rule border-y border-rule">
           {presets.map((p) => (
-            <label key={p.key} className="flex cursor-pointer items-start gap-3 py-3 hover:bg-tint has-[:checked]:bg-panel">
+            <label key={p.key} className="flex cursor-pointer items-start gap-3 py-3 hover:bg-tint has-[:checked]:bg-alt">
               <input
                 type="radio"
                 name="preset"
@@ -99,7 +99,7 @@ export function OrganizationForm({
           error={e.slug}
         >
           <div className="flex items-center">
-            <span className="rounded-l-md border border-r-0 border-rule bg-panel px-3 py-2 text-ink-muted">/</span>
+            <span className="rounded-l-md border border-r-0 border-rule bg-alt px-3 py-2 text-ink-muted">/</span>
             <Input
               id="org-slug"
               name="slug"
@@ -138,7 +138,7 @@ export function OrganizationForm({
                     className="w-24 rounded-r-none"
                     invalid={Boolean(e[name])}
                   />
-                  <span className="rounded-r-md border border-l-0 border-rule bg-panel px-3 py-2 text-ink-muted">%</span>
+                  <span className="rounded-r-md border border-l-0 border-rule bg-alt px-3 py-2 text-ink-muted">%</span>
                 </div>
               </Field>
             ))}

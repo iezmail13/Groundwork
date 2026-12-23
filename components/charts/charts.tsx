@@ -122,7 +122,7 @@ export function Donut({ caption, marks, centre, centreLabel }: { caption: string
       <ul className="flex min-w-0 flex-1 flex-col gap-1">
         {marks.map((m) => (
           <li key={m.key}>
-            <MarkLink mark={m} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-panel">
+            <MarkLink mark={m} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-alt">
               <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: toneColor(m.tone) }} />
               {m.symbol}
               <span className="min-w-0 flex-1 truncate text-sm">{m.label}</span>
@@ -157,12 +157,12 @@ export function BarList({
       <ul className="flex flex-col gap-1">
         {rows.map((r) => (
           <li key={r.key}>
-            <MarkLink mark={r} className="grid grid-cols-[minmax(4.5rem,9rem)_minmax(3rem,1fr)_auto] items-center gap-2 rounded px-1 py-1 hover:bg-panel">
+            <MarkLink mark={r} className="grid grid-cols-[minmax(4.5rem,9rem)_minmax(3rem,1fr)_auto] items-center gap-2 rounded px-1 py-1 hover:bg-alt">
               <span className="flex min-w-0 items-center gap-1.5 text-sm">
                 {r.symbol}
                 <span className="truncate">{r.label}</span>
               </span>
-              <span aria-hidden className="relative h-3 rounded-sm bg-panel">
+              <span aria-hidden className="relative h-3 rounded-sm bg-alt">
                 <span
                   className={`absolute inset-y-0 left-0 rounded-sm ${TRANSITION}`}
                   style={{ width: `${Math.min(100, (r.value / top) * 100)}%`, background: toneColor(r.tone) }}

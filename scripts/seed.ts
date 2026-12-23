@@ -631,6 +631,18 @@ async function main() {
     await db.from("chat_channels").insert({ organization_id: org.id, kind: "direct", member_a: a, member_b: b }).select("id").single(),
     "direct conversation",
   ).id;
+  // a team (D119): a private group conversation
+  const tutors = must(
+    await db.from("chat_channels").insert({ organization_id: org.id, kind: "team", name: "Tutors", created_by: priya }).select("id").single(),
+    "team",
+  ).id;
+  must(
+    await db
+      .from("chat_team_members")
+      .insert([priya!, marcus!, jordan!].map((user_id) => ({ organization_id: org.id, channel_id: tutors, user_id, added_by: priya })))
+      .select("user_id"),
+    "team people",
+  );
   const say = (channel_id: string, sender_id: string, body: string, minutes: number) => ({
     organization_id: org.id,
     channel_id,
@@ -648,6 +660,9 @@ async function main() {
         say(hcChannel, marcus!, `The snack cupboard is nearly empty, <@${priya}>. I'll restock it before Thursday.`, 95),
         say(direct, priya!, "Could you cover the reading corner set-up next week?", 45),
         say(direct, marcus!, "Yes, Tuesday works for me.", 40),
+        say(tutors, priya!, "Reading levels for the new grade 5s are in. I'll share the sheet tomorrow.", 60 * 26),
+        say(tutors, jordan!, "Thanks, Priya. Let's pair the new readers with Marcus on Tuesdays.", 60 * 25),
+        say(tutors, marcus!, "Happy to. I'll bring the levelled book bins.", 30),
       ])
       .select("id"),
     "chat messages",
@@ -685,6 +700,58 @@ async function main() {
       .insert({ organization_id: org.id, discussion_id: thread, author_id: marcus, body: "A reading challenge: the grade 5s keep asking for more books.", created_at: ago(500) })
       .select("id"),
     "discussion reply",
+  );
+
+  // a whiteboard on Homework Club, pinned to the dashboard (D119)
+  const board = must(
+    await db
+      .from("whiteboards")
+      .insert({ organization_id: org.id, project_id: HC, title: "Winter term planning", pinned: true, created_by: priya })
+      .select("id")
+      .single(),
+    "whiteboard",
+  ).id;
+  // every row names all the same columns: a bulk insert fills missing ones with null
+  const sticky = (x: number, y: number, color: string, body: string) => ({
+    id: crypto.randomUUID(),
+    organization_id: org.id,
+    whiteboard_id: board,
+    kind: "sticky",
+    x,
+    y,
+    w: 180,
+    h: 150,
+    color,
+    body,
+    created_by: priya,
+    updated_by: priya,
+  });
+  const notes = [
+    sticky(120, 120, "yellow", "Chess club on Tuesdays"),
+    sticky(360, 120, "yellow", "Reading challenge: 10 books by March"),
+    sticky(600, 120, "green", "Ask the library for a class set"),
+    sticky(360, 360, "blue", "Survey the kids before the break"),
+  ];
+  must(
+    await db
+      .from("whiteboard_objects")
+      .insert([
+        { id: crypto.randomUUID(), organization_id: org.id, whiteboard_id: board, kind: "text", x: 120, y: 40, w: 420, h: 48, color: "grey", body: "Ideas for January", created_by: priya, updated_by: priya },
+        ...notes,
+        { id: crypto.randomUUID(), organization_id: org.id, whiteboard_id: board, kind: "rect", x: 840, y: 120, w: 220, h: 120, color: "purple", body: "Decide by Dec 20", created_by: priya, updated_by: priya },
+      ])
+      .select("id"),
+    "whiteboard notes",
+  );
+  must(
+    await db
+      .from("whiteboard_objects")
+      .insert([
+        { organization_id: org.id, whiteboard_id: board, kind: "connector", from_id: notes[1]!.id, to_id: notes[2]!.id, color: "grey", created_by: priya, updated_by: priya },
+        { organization_id: org.id, whiteboard_id: board, kind: "connector", from_id: notes[1]!.id, to_id: notes[3]!.id, color: "grey", created_by: priya, updated_by: priya },
+      ])
+      .select("id"),
+    "whiteboard connectors",
   );
 
   // work the seed marked done has no one who finished it: those notifications would only say "Someone"

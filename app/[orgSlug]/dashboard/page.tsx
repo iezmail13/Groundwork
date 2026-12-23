@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BellRing, CalendarRange, ChartNoAxesColumn, ClipboardCheck, Clock, Flag, ListChecks, PiggyBank, Users } from "lucide-react";
+import { BellRing, CalendarRange, ChalkboardSimpleIcon, ChartNoAxesColumn, ClipboardCheck, Clock, Flag, ListChecks, PiggyBank, Users } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Dashboard, type WidgetSlot } from "@/components/dashboard/dashboard";
 import {
@@ -43,12 +43,13 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const detailKey = typeof sp.detail === "string" ? sp.detail : null;
   const supabase = await createClient();
 
-  const [model, { data: layoutRow }, { data: profile }, { data: projects }, { data: myRows }] = await Promise.all([
+  const [model, { data: layoutRow }, { data: profile }, { data: projects }, { data: myRows }, { data: pinnedBoards }] = await Promise.all([
     buildMainDashboard(ctx, scope, detailKey),
     supabase.from("dashboard_layouts").select("layout").eq("membership_id", ctx.membershipId).maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", ctx.userId).maybeSingle(),
     supabase.from("projects").select("id").eq("organization_id", org.id),
     supabase.from("task_assignees").select("task:tasks(status, due_date)").eq("membership_id", ctx.membershipId).is("done_at", null),
+    supabase.from("whiteboards").select("id, title").eq("organization_id", org.id).eq("pinned", true).order("title"),
   ]);
 
   const icon = (I: typeof Clock) => <I aria-hidden className="size-4" />;
@@ -89,7 +90,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
                   key={s}
                   href={scopeHref(s)}
                   aria-current={model.scope === s ? "page" : undefined}
-                  className={`px-3 py-1.5 font-heading text-sm font-semibold ${model.scope === s ? "bg-accent text-on-accent" : "hover:bg-panel"}`}
+                  className={`px-3 py-1.5 font-heading text-sm font-semibold ${model.scope === s ? "bg-accent text-on-accent" : "hover:bg-alt"}`}
                 >
                   {s === "mine" ? "My work" : "All work"}
                 </Link>
@@ -115,6 +116,24 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
               {mySoon} due in the next two days
             </Link>
           ) : null}
+        </section>
+      ) : null}
+
+      {pinnedBoards?.length ? (
+        <section aria-labelledby="pinned-boards" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 id="pinned-boards" className="flex items-center gap-2 font-heading font-bold">
+            <ChalkboardSimpleIcon aria-hidden className="size-5 text-cursor-1" />
+            Pinned {lower(t("whiteboard", "other"))}
+          </h2>
+          {pinnedBoards.map((b) => (
+            <Link
+              key={b.id}
+              href={`${base}/whiteboards/${b.id}`}
+              className="inline-flex h-9 items-center rounded-full border border-rule px-4 font-heading font-semibold transition-[transform,border-color] hover:-translate-y-px hover:border-ink-muted"
+            >
+              {b.title}
+            </Link>
+          ))}
         </section>
       ) : null}
 
