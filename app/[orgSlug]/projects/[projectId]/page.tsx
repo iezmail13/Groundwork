@@ -664,7 +664,7 @@ export default async function ProjectPage({
               <FileText aria-hidden className="size-5" />
               {t("document", "other")}
             </h2>
-            {archived ? null : (
+            {archived || !ctx.canWrite ? null : (
               <UploadButton
                 organizationId={org.id}
                 projects={projectsForForms}

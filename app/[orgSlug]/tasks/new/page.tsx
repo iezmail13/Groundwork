@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "@/components/ui/icons";
@@ -18,6 +19,8 @@ export default async function NewTaskPage({ params, searchParams }: PageProps<"/
   const sp = await searchParams;
   const ctx = await getOrgContext(orgSlug);
   const { t, base, org } = ctx;
+  // viewers are read-only (D119)
+  if (!ctx.canWrite) redirect(`${base}/tasks`);
   const form = await getTaskFormData(ctx);
   const projectParam = typeof sp.project === "string" ? sp.project : undefined;
   const defaultProjectId = form.projects.some((p) => p.id === projectParam) ? projectParam : undefined;

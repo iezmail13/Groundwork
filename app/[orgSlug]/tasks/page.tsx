@@ -76,10 +76,12 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[o
       <PageHeader
         title={plural}
         actions={
-          <ButtonLink href={`${base}/tasks/new`}>
-            <Plus aria-hidden className="size-4" />
-            New {lower(t("task"))}
-          </ButtonLink>
+          ctx.canWrite ? (
+            <ButtonLink href={`${base}/tasks/new`}>
+              <Plus aria-hidden className="size-4" />
+              New {lower(t("task"))}
+            </ButtonLink>
+          ) : null
         }
         tabsLabel={`${plural} views`}
         tabs={[
