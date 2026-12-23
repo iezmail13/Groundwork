@@ -130,8 +130,8 @@ function HomeLink({ org, logo, collapsed }: { org: ShellOrg; logo: OrgLogo | nul
   }
   return (
     <Link href={href} className="logo-link flex min-w-0 items-center gap-2" aria-label="Groundwork home">
-      <Logo size={52} dark />
-      {collapsed ? null : <Wordmark dark height={22} />}
+      <Logo size={30} />
+      {collapsed ? null : <Wordmark height={22} />}
     </Link>
   );
 }
@@ -143,7 +143,7 @@ function PoweredBy({ collapsed }: { collapsed: boolean }) {
       className={`flex items-center gap-1.5 px-3 pt-2 text-xs text-rail-ink-muted ${collapsed ? "justify-center px-0" : ""}`}
       title={collapsed ? "Powered by Groundwork" : undefined}
     >
-      <Logo size={22} dark />
+      <Logo size={16} />
       {collapsed ? <span className="sr-only">Powered by Groundwork</span> : <span>Powered by Groundwork</span>}
     </p>
   );

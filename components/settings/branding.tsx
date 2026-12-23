@@ -321,7 +321,7 @@ export function LogoUploader({
             </span>
           ) : (
             <span className="flex items-center gap-2 text-sm text-rail">
-              <Logo size={40} />
+              <Logo size={28} />
               Groundwork logo
             </span>
           )}

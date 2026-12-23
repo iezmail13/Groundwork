@@ -845,3 +845,20 @@ The owner reviewed the restyled Programs page and asked for four changes, which 
 - **No coloured row edge.** The 3px orange or red left edge on at-risk and overdue rows is gone. The status badge already says it in words and icon.
 - **Colour-coded icons.** Each section's icon has its own fixed colour in the sidebar, the tab strip and its page picker, taken from the cursor palette (the one non-meaning set that passes 3:1 in both modes; settings is grey). The label still names the section, so colour never carries meaning alone. The accent still never colours the sidebar surface; the current page keeps the tint, filled icon and bold label.
 - **No tabs.** The owner chose to drop both kinds. The browser-style strip of open pages above the top bar is gone (the sidebar and search get people around), and the underlined views under a page title (All / Active / Planning / Closed, Board / List and the like) are now pills with their counts, on one row with any of the page's own filters. The search shortcut (Ctrl K) stays.
+
+## D121: The cube logo, and form controls after the owner's references
+
+- **Logo (replaces the mascot from D114).** The owner supplied a new mark: a blue cube whose side is four layers, deepening like ground, with a white "G" cut into its dark face. Next to it is the "groundwork" wordmark, "ground" in ink and "work" in blue.
+  - **How it's drawn.** The cube is SVG in `components/logo.tsx`, in a 92 × 100 box. The wordmark is cut from the owner's artwork with a transparent background, so its letterforms are exactly theirs. The favicon, app icons and `public/logo.svg` are rendered from the same SVG.
+  - **Light and dark.** "ground" follows the mode: ink on light, white on dark. The cube itself never changes, since the logo keeps its own colours.
+  - **Illustrations.** The empty-state illustrations (D99) stay as they are. An org can still switch them off.
+- **Form controls (the owner's shadcn references).** The owner pasted shadcn's Tabs, Textarea, Button and Label to be fitted to the platform.
+  - **Tabs aren't built.** D120 removed tabs; page views stay as pills.
+  - **The rest restyle Groundwork's own controls instead of adding shadcn.** That would have meant four packages: Radix Slot, Radix Label, class-variance-authority and a class-merging helper, plus lucide icons, which D119 replaced. Groundwork's controls already had the same variants, helper text and errors.
+  - **What changed:**
+    - a textarea minimum of 80px, resizing vertically only;
+    - a focus ring set 2px off the border, on inputs and buttons;
+    - a disabled look (dimmed, not-allowed cursor) that the label shares;
+    - a standalone `Label`;
+    - `lg`, `icon` and `icon-sm` button sizes, and a `link` button variant.
+  - **Colours.** All of it uses theme tokens.
