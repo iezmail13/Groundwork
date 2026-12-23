@@ -140,6 +140,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
         items={items}
         organizationId={org.id}
         projects={projects}
+        startNew={sp.new === "1"}
       />
     </div>
   );

@@ -170,7 +170,7 @@ function AddPeopleForm({
                     type="button"
                     onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [{ ...EMPTY }])}
                     aria-label={`Remove row ${i + 1}`}
-                    className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-panel hover:text-bad-ink"
+                    className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-alt hover:text-bad-ink"
                   >
                     <Trash2 aria-hidden className="size-4" />
                   </button>

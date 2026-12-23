@@ -47,7 +47,7 @@ export default async function DiscussionsPage({ params, searchParams }: PageProp
             href={b.id === "all" ? `${base}/discussions` : `${base}/discussions?board=${b.id}`}
             aria-current={board === b.id ? "page" : undefined}
             className={`rounded-md border px-3 py-1.5 font-heading text-sm font-semibold ${
-              board === b.id ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-panel"
+              board === b.id ? "border-accent bg-accent text-on-accent" : "border-rule hover:bg-alt"
             }`}
           >
             {b.name}

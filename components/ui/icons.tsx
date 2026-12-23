@@ -142,6 +142,7 @@ import {
   TextT as PhTextT,
   UsersFour as PhUsersFour,
   Buildings as PhBuildings,
+  Funnel as PhFunnel,
 } from "@phosphor-icons/react/dist/ssr";
 import type { IconProps } from "@phosphor-icons/react/lib";
 
@@ -295,3 +296,4 @@ export const ShapesIcon = icon(PhShapes, "ShapesIcon");
 export const SmileyIcon = icon(PhSmiley, "SmileyIcon");
 export const TextTIcon = icon(PhTextT, "TextTIcon");
 export const UsersFourIcon = icon(PhUsersFour, "UsersFourIcon");
+export const FunnelIcon = icon(PhFunnel, "FunnelIcon");

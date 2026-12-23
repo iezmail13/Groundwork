@@ -19,15 +19,18 @@ export function UploadButton({
   projects,
   projectId,
   variant = "primary",
+  defaultOpen = false,
 }: {
   organizationId: string;
   projects: ProjectOption[];
   projectId?: string;
   variant?: "primary" | "secondary";
+  defaultOpen?: boolean;
 }) {
   const t = useT();
   return (
     <DialogButton
+      defaultOpen={defaultOpen}
       variant={variant}
       label="Upload"
       ariaLabel={`Upload a ${lower(t("document"))}`}
@@ -133,7 +136,7 @@ function UploadForm({
           required
           accept={ACCEPT_ATTRIBUTE}
           invalid={Boolean(e.file)}
-          className="file:mr-3 file:rounded file:border file:border-rule file:bg-panel file:px-2 file:py-1 file:font-heading file:text-sm file:font-semibold file:text-ink"
+          className="file:mr-3 file:rounded file:border file:border-rule file:bg-alt file:px-2 file:py-1 file:font-heading file:text-sm file:font-semibold file:text-ink"
           onChange={(ev) => {
             const f = ev.target.files?.[0];
             if (f && nameRef.current && !nameRef.current.value) nameRef.current.value = f.name;

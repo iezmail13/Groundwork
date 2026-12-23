@@ -65,7 +65,7 @@ export function ActivityMenu({ orgSlug, onRail = false }: { orgSlug: string; onR
               return (
                 <li key={a.id}>
                   {a.href ? (
-                    <Link href={a.href} onClick={close} className="flex items-start gap-3 px-4 py-3 hover:bg-panel">
+                    <Link href={a.href} onClick={close} className="flex items-start gap-3 px-4 py-3 hover:bg-alt">
                       {body}
                     </Link>
                   ) : (

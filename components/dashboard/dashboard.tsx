@@ -226,7 +226,7 @@ function SortableWidget({
             <button
               ref={setActivatorNodeRef}
               type="button"
-              className="-ml-1 inline-flex size-7 cursor-grab touch-none items-center justify-center rounded hover:bg-panel active:cursor-grabbing"
+              className="-ml-1 inline-flex size-7 cursor-grab touch-none items-center justify-center rounded hover:bg-alt active:cursor-grabbing"
               aria-label={`Move ${def.title}`}
               {...attributes}
               {...listeners}

@@ -83,7 +83,7 @@ export function Landing({ maintenance, timeZone }: { maintenance: MaintenanceSet
   return (
     <MarketingShell landing banner={<LandingMaintenanceNotice setting={maintenance} timeZone={timeZone} />}>
       <Hero imageAlt="The Groundwork dashboard: reminders about overdue work, counts of overdue and upcoming items, and a personal to-do list." />
-      <section id="features" aria-labelledby="features-title" className="scroll-mt-4 border-b border-rule bg-panel px-4 py-20 sm:px-6 lg:py-24">
+      <section id="features" aria-labelledby="features-title" className="scroll-mt-4 border-b border-rule bg-alt px-4 py-20 sm:px-6 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <h2 id="features-title" className="max-w-2xl font-heading text-3xl font-bold text-balance md:text-4xl">
             Everything your {lower(np("project", "other"))} run on, in one place

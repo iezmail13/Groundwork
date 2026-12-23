@@ -150,7 +150,7 @@ export default async function SpendingPage({ params, searchParams }: PageProps<"
               </button>
             </FilterMenu>
             {fundFilter || statusFilter ? (
-              <Link href={`${base}/spending`} className="rounded-md px-3 py-2 font-heading text-sm font-semibold hover:bg-panel">
+              <Link href={`${base}/spending`} className="rounded-md px-3 py-2 font-heading text-sm font-semibold hover:bg-alt">
                 Clear
               </Link>
             ) : null}

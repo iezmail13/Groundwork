@@ -68,7 +68,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={plural} actions={<UploadButton organizationId={org.id} projects={projects} />} />
+      <PageHeader title={plural} actions={<UploadButton organizationId={org.id} projects={projects} defaultOpen={sp.new === "1"} />} />
 
       <form role="search" aria-label={`Search ${lower(plural)}`} className="flex flex-wrap items-end gap-3 border-b border-rule pb-4">
         <div className="flex min-w-60 flex-[2] flex-col gap-1">

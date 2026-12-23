@@ -96,7 +96,7 @@ export function TaskCheckbox({
       disabled={pending}
       onClick={toggle}
       className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-        checked ? "border-good bg-good text-canvas" : "border-ink bg-canvas hover:bg-panel"
+        checked ? "border-good bg-good text-canvas" : "border-ink bg-canvas hover:bg-alt"
       }`}
     >
       {checked ? <Check aria-hidden className="size-3" weight="bold" /> : null}

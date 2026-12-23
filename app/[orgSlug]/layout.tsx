@@ -18,9 +18,13 @@ import { NotificationBell } from "@/components/shell/notification-bell";
 import { ActivityMenu } from "@/components/shell/activity-menu";
 import { PresenceProvider } from "@/components/people/presence";
 import { getUnreadCount, queueDueNotifications } from "@/lib/notifications";
-import { ChatButton, ChatProvider } from "@/components/chat/chat";
+import { ChatProvider } from "@/components/chat/chat";
 import { getChatUnread } from "@/lib/chat";
 import { DemoBanner } from "@/components/demo/demo-banner";
+import { PageTabs } from "@/components/shell/page-tabs";
+import { SearchButton } from "@/components/shell/search-dialog";
+import { AccountMenu, HelpButton, QuickAdd } from "@/components/shell/top-bar-controls";
+import { getShellCounts } from "@/lib/shell-counts";
 
 export async function generateMetadata({ params }: LayoutProps<"/[orgSlug]">): Promise<Metadata> {
   const { orgSlug } = await params;
@@ -49,19 +53,24 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
     getMaintenance(),
     getBranding(ctx.org, ctx.userId),
   ]);
-  const [unread, chatUnread] = await Promise.all([getUnreadCount(ctx.org.id), getChatUnread(ctx)]);
+  const [unread, chatUnread, counts] = await Promise.all([getUnreadCount(ctx.org.id), getChatUnread(ctx), getShellCounts(ctx)]);
 
   const orgs = (memberships ?? [])
     .map((m) => m.organization)
     .filter((o): o is { name: string; slug: string } => Boolean(o));
   const name = profile?.full_name || profile?.email || ctx.userEmail;
 
+  const userInfo = { userId: ctx.userId, name, email: profile?.email ?? ctx.userEmail, initials: initials(name) };
+  const roleLabel = ctx.t(`role.${ctx.role}`);
+  const flags = { showAttendance: attendancePrograms.length > 0 || rankOf(ctx.role) >= rankOf("manager"), showFunds: canManageOrg(ctx.role) };
   const actions = (
     <>
-      <ChatButton />
+      <QuickAdd base={ctx.base} canCreateProject={rankOf(ctx.role) >= rankOf("admin")} canWrite={rankOf(ctx.role) >= rankOf("staff")} />
+      <HelpButton base={ctx.base} />
       <ActivityMenu orgSlug={ctx.org.slug} />
       <NotificationBell orgSlug={ctx.org.slug} initialUnread={unread} />
       <ThemeToggle initial={branding.themeMode} />
+      <AccountMenu user={userInfo} base={ctx.base} roleLabel={roleLabel} />
     </>
   );
 
@@ -81,13 +90,13 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
         >
           Skip to content
         </a>
-        <div className="flex min-h-dvh flex-col min-[900px]:flex-row">
+        <div className="flex min-h-dvh flex-col bg-canvas min-[900px]:flex-row">
           <Sidebar
             org={{ name: ctx.org.name, slug: ctx.org.slug }}
             logo={branding.logoUrl ? { url: branding.logoUrl, darkUrl: branding.logoDarkUrl } : null}
             mobileActions={
               <>
-                <ChatButton onRail />
+                <SearchButton orgSlug={ctx.org.slug} compact />
                 <ActivityMenu orgSlug={ctx.org.slug} onRail />
                 <NotificationBell orgSlug={ctx.org.slug} initialUnread={unread} onRail />
                 <ThemeToggle initial={branding.themeMode} onRail />
@@ -96,15 +105,22 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
             orgs={orgs}
             user={{ name, email: profile?.email ?? ctx.userEmail, initials: initials(name) }}
             programs={programs}
-            showAttendance={attendancePrograms.length > 0 || rankOf(ctx.role) >= rankOf("manager")}
-            showFunds={canManageOrg(ctx.role)}
+            showAttendance={flags.showAttendance}
+            showFunds={flags.showFunds}
+            roleLabel={roleLabel}
+            counts={{ projects: programs.length, ...counts }}
             initialCollapsed={cookieStore.get("sidebar")?.value === "collapsed"}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             {ctx.org.demo_expires_at ? <DemoBanner expiresAt={ctx.org.demo_expires_at} /> : null}
-            <TopBar actions={actions} notice={<ScheduledMaintenanceBanner setting={maintenance} timeZone={ctx.tz} />} />
+            <TopBar
+              tabs={<PageTabs orgSlug={ctx.org.slug} userId={ctx.userId} flags={flags} />}
+              search={<SearchButton orgSlug={ctx.org.slug} />}
+              actions={actions}
+              notice={<ScheduledMaintenanceBanner setting={maintenance} timeZone={ctx.tz} />}
+            />
             <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 pt-6 pb-16 focus:outline-none sm:px-8 sm:pt-8">
-              <div className="mx-auto max-w-[1400px]">{children}</div>
+              <div className="mx-auto max-w-[1500px]">{children}</div>
             </main>
           </div>
         </div>

@@ -112,7 +112,7 @@ export function NotificationBell({ orgSlug, initialUnread, onRail = false }: { o
         unread > 0 ? (
           <span
             aria-hidden
-            className="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-canvas bg-bad px-1 font-heading text-[11px] leading-4 font-bold text-canvas"
+            className="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full border-2 border-canvas bg-ink px-1 font-heading text-[11px] leading-4 font-bold text-canvas"
           >
             {unread > 99 ? "99+" : unread}
           </span>
@@ -175,7 +175,7 @@ export function NotificationRow({ item, onFollow }: { item: NotificationItem; on
   );
   const cls = `flex items-start gap-3 px-4 py-3 ${item.unread ? "bg-accent-tint/40" : ""}`;
   return item.href ? (
-    <Link href={item.href} onClick={onFollow} className={`${cls} hover:bg-panel`}>
+    <Link href={item.href} onClick={onFollow} className={`${cls} hover:bg-alt`}>
       {body}
     </Link>
   ) : (

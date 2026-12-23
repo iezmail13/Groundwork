@@ -78,8 +78,8 @@ export function TopBarPanel({
           setOpen(next);
           if (next) onOpen?.();
         }}
-        className={`relative inline-flex size-9 items-center justify-center rounded-md border border-transparent ${
-          onRail ? "hover:bg-rail-hover" : "text-ink hover:border-rule hover:bg-panel"
+        className={`relative inline-flex items-center justify-center ${
+          onRail ? "size-10 rounded-md hover:bg-rail-hover" : "size-11 rounded-xl border border-rule text-ink transition-colors hover:border-ink-muted"
         }`}
       >
         {icon}
@@ -104,7 +104,7 @@ export function TopBarPanel({
                 type="button"
                 aria-label={`Close ${heading.toLowerCase()}`}
                 onClick={close}
-                className="inline-flex size-8 items-center justify-center rounded hover:bg-panel"
+                className="inline-flex size-8 items-center justify-center rounded hover:bg-alt"
               >
                 <X aria-hidden className="size-4" />
               </button>

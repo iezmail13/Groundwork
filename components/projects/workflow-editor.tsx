@@ -63,7 +63,7 @@ export function WorkflowEditor({
               key={tpl.key}
               type="button"
               onClick={() => setDraft(tpl.steps.map((s) => ({ key: nextKey(), name: s.name, kind: s.kind, wip: s.wip_limit ? String(s.wip_limit) : "" })))}
-              className="rounded-md border border-rule px-3 py-2 text-left text-sm hover:border-ink-muted hover:bg-panel"
+              className="rounded-md border border-rule px-3 py-2 text-left text-sm hover:border-ink-muted hover:bg-alt"
             >
               <span className="block font-heading font-semibold">{tpl.name}</span>
               <span className="text-xs text-ink-muted">{tpl.steps.map((s) => s.name).join(" → ")}</span>
@@ -77,7 +77,7 @@ export function WorkflowEditor({
                 { key: nextKey(), name: "", kind: "done", wip: "" },
               ])
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt"
           >
             <Plus aria-hidden className="size-4" />
             Start from scratch
@@ -145,13 +145,13 @@ export function WorkflowEditor({
               </td>
               <td className="py-2">
                 <div className="flex gap-1">
-                  <button type="button" disabled={i === 0} onClick={() => moveBy(i, -1)} aria-label={`Move step ${i + 1} up`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-panel disabled:opacity-40">
+                  <button type="button" disabled={i === 0} onClick={() => moveBy(i, -1)} aria-label={`Move step ${i + 1} up`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-alt disabled:opacity-40">
                     <ArrowUp aria-hidden className="size-4" />
                   </button>
-                  <button type="button" disabled={i === draft.length - 1} onClick={() => moveBy(i, 1)} aria-label={`Move step ${i + 1} down`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-panel disabled:opacity-40">
+                  <button type="button" disabled={i === draft.length - 1} onClick={() => moveBy(i, 1)} aria-label={`Move step ${i + 1} down`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-alt disabled:opacity-40">
                     <ArrowDown aria-hidden className="size-4" />
                   </button>
-                  <button type="button" onClick={() => setDraft((d) => d.filter((x) => x.key !== s.key))} aria-label={`Remove step ${i + 1}`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-panel">
+                  <button type="button" onClick={() => setDraft((d) => d.filter((x) => x.key !== s.key))} aria-label={`Remove step ${i + 1}`} className="inline-flex size-8 items-center justify-center rounded border border-rule hover:bg-alt">
                     <Trash2 aria-hidden className="size-4" />
                   </button>
                 </div>
@@ -168,7 +168,7 @@ export function WorkflowEditor({
           type="button"
           disabled={draft.length >= 12}
           onClick={() => setDraft((d) => [...d.slice(0, -1), { key: nextKey(), name: "", kind: "open", wip: "" }, ...d.slice(-1)])}
-          className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt disabled:opacity-40"
         >
           <Plus aria-hidden className="size-4" />
           Add a step

@@ -108,7 +108,7 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
           </span>
           <span className="flex flex-wrap gap-2">
             {isYou ? null : <MessageButton userId={person.userId} name={person.name} />}
-            <Link href={href} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-panel">
+            <Link href={href} className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-2 font-heading text-sm font-semibold hover:bg-alt">
               <UserRound aria-hidden className="size-4" />
               Full profile
             </Link>

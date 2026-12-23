@@ -4,29 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
-  CalendarDays,
   Check,
-  ClipboardCheck,
-  PiggyBank,
   ChevronDown,
-  ChevronsUpDown,
-  FileText,
-  FolderKanban,
-  MessageSquareText,
-  Receipt,
-  FileChartColumn,
-  LayoutDashboard,
-  ListChecks,
   LogOut,
   Menu as MenuIcon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  Settings,
   Wallet,
   X,
   type IconType,
 } from "@/components/ui/icons";
+import { useChat } from "@/components/chat/chat";
+import { sections } from "./sections";
 import { Logo, Wordmark } from "@/components/logo";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { useT } from "@/lib/terminology/context";
@@ -50,6 +40,10 @@ type Props = {
   showAttendance: boolean;
   /** Owners and managers see Funds. */
   showFunds: boolean;
+  /** The viewer's role, as the organization names it. */
+  roleLabel: string;
+  /** Counts beside Programs, Tasks and Whiteboards (chat counts itself, live). */
+  counts: { projects: number; tasks: number; whiteboards: number };
   initialCollapsed: boolean;
 };
 
@@ -106,8 +100,8 @@ export function Sidebar(props: Props) {
 
       {/* Wide screens: persistent rail, expanded (260px) or collapsed (64px) */}
       <aside
-        className={`on-rail sticky top-0 hidden h-dvh shrink-0 flex-col bg-rail text-rail-ink transition-[width] duration-200 min-[900px]:flex print:hidden ${
-          collapsed ? "w-16" : "w-[260px]"
+        className={`on-rail sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-rule bg-rail text-rail-ink transition-[width] duration-200 min-[900px]:flex print:hidden ${
+          collapsed ? "w-[4.5rem]" : "w-[18rem]"
         }`}
         aria-label="Sidebar"
       >
@@ -163,133 +157,76 @@ function SidebarBody({
   programs,
   showAttendance,
   showFunds,
+  roleLabel,
+  counts,
   collapsed,
   pathname,
   onToggle,
   onClose,
 }: Props & { collapsed: boolean; pathname: string; onToggle?: () => void; onClose?: () => void }) {
   const t = useT();
+  const chat = useChat();
   const base = `/${org.slug}`;
-  // Activity lives in the top bar (D110); Funds and Spending sit under Finances
+  const all = sections(t, { showAttendance, showFunds });
+  const icon = (key: string) => all.find((s) => s.key === key)!.icon;
+  const label = (key: string) => all.find((s) => s.key === key)!.label;
+  const countFor: Record<string, number | undefined> = {
+    projects: counts.projects,
+    tasks: counts.tasks,
+    whiteboards: counts.whiteboards,
+    chat: chat.unread,
+  };
+  // the handoff's order (D119); Finances keeps its group (D110), and with two
+  // or more programs, Programs opens to list them (D111)
   const nav: NavEntry[] = [
-    { href: `${base}/dashboard`, label: t("section.dashboard"), icon: LayoutDashboard },
-    // with two or more programs, Programs opens to list them (D111)
+    ...["dashboard"].map((key) => item(key)),
     programs.length > 1
       ? {
-          label: t("project", "other"),
-          icon: FolderKanban,
+          key: "projects",
+          label: label("projects"),
+          icon: icon("projects"),
           href: `${base}/projects`,
+          count: counts.projects,
           items: [
             { href: `${base}/projects`, label: `All ${lower(t("project", "other"))}`, exact: true },
             ...programs.map((p) => ({ href: `${base}/projects/${p.id}`, label: p.name })),
           ],
         }
-      : { href: `${base}/projects`, label: t("project", "other"), icon: FolderKanban },
-    { href: `${base}/tasks`, label: t("task", "other"), icon: ListChecks },
-    { href: `${base}/calendar`, label: t("section.calendar"), icon: CalendarDays },
-    { href: `${base}/documents`, label: t("document", "other"), icon: FileText },
-    { href: `${base}/discussions`, label: "Discussions", icon: MessageSquareText },
-    ...(showAttendance ? [{ href: `${base}/attendance`, label: t("section.attendance"), icon: ClipboardCheck }] : []),
+      : item("projects"),
+    ...["tasks", "calendar", "documents", "whiteboards"].map((key) => item(key)),
+    ...(showAttendance ? [item("attendance")] : []),
+    ...["discussions", "chat", "reports"].map((key) => item(key)),
     {
+      key: "finances",
       label: "Finances",
       icon: Wallet,
       items: [
-        ...(showFunds ? [{ href: `${base}/funds`, label: t("section.funds"), icon: PiggyBank }] : []),
-        { href: `${base}/spending`, label: "Spending", icon: Receipt },
+        ...(showFunds ? [{ href: `${base}/funds`, label: label("funds"), icon: icon("funds") }] : []),
+        { href: `${base}/spending`, label: label("spending"), icon: icon("spending") },
       ],
     },
-    { href: `${base}/reports`, label: "Reports", icon: FileChartColumn },
   ];
+  function item(key: string): NavItem {
+    return { key, href: `${base}/${key}`, label: label(key), icon: icon(key), count: countFor[key] };
+  }
   const isActive = (href: string, exact = false) => pathname === href || (!exact && pathname.startsWith(`${href}/`));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={`flex items-center gap-2 px-3 pt-3 pb-4 ${collapsed ? "flex-col" : "justify-between"}`}>
-        <HomeLink org={org} logo={logo} collapsed={collapsed} />
-        {onToggle ? (
-          <button
-            type="button"
-            onClick={onToggle}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-rail-ink-muted hover:bg-rail-hover hover:text-rail-ink"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {collapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
-          </button>
-        ) : null}
-        {onClose ? (
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-rail-hover"
-            aria-label="Close navigation"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-        ) : null}
-      </div>
-
-      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        <ul className="flex flex-col gap-0.5">
-          {nav.map((entry) =>
-            "items" in entry ? (
-              // the narrow rail has no room for a heading: it shows the group's own page, or its pages as icons
-              collapsed ? (
-                entry.href ? (
-                  <li key={entry.href}>
-                    <NavLink href={entry.href} label={entry.label} active={isActive(entry.href)} collapsed>
-                      <entry.icon aria-hidden className="size-5 shrink-0" />
-                    </NavLink>
-                  </li>
-                ) : (
-                  entry.items.map((item) => (
-                    <li key={item.href}>
-                      <NavLink href={item.href} label={item.label} active={isActive(item.href, item.exact)} collapsed>
-                        <NavIcon icon={item.icon} />
-                      </NavLink>
-                    </li>
-                  ))
-                )
-              ) : (
-                <li key={entry.label}>
-                  <NavGroup group={entry} isActive={isActive} />
-                </li>
-              )
-            ) : (
-              <li key={entry.href}>
-                <NavLink href={entry.href} label={entry.label} active={isActive(entry.href)} collapsed={collapsed}>
-                  <entry.icon aria-hidden className="size-5 shrink-0" />
-                </NavLink>
-              </li>
-            ),
-          )}
-        </ul>
-      </nav>
-
-      <div className="mt-2 flex flex-col gap-0.5 border-t border-rail-hover px-2 pt-2 pb-3">
-        <NavLink
-          href={`${base}/settings`}
-          label={t("section.settings")}
-          active={isActive(`${base}/settings`)}
-          collapsed={collapsed}
-        >
-          <Settings aria-hidden className="size-5 shrink-0" />
-        </NavLink>
-
+      <div className={`flex items-center gap-2 px-4 pt-5 pb-5 ${collapsed ? "flex-col px-2" : ""}`}>
         <Menu
           buttonLabel={`Organization: ${org.name}. Switch organization`}
-          buttonClassName={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left hover:bg-rail-hover ${collapsed ? "justify-center px-0" : ""}`}
+          placement="bottom"
+          className="min-w-0 flex-1"
+          buttonClassName={`flex w-full min-w-0 items-center gap-3 rounded-lg p-1 text-left hover:bg-rail-hover ${collapsed ? "justify-center" : ""}`}
           button={
             <>
-              <span className="inline-flex size-6 shrink-0 items-center justify-center rounded bg-rail-active font-heading text-xs font-bold text-rail-active-ink">
-                {org.name.slice(0, 1).toUpperCase()}
-              </span>
+              <OrgMark org={org} logo={logo} />
               {collapsed ? null : (
-                <>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{org.name}</span>
-                  <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-rail-ink-muted" />
-                </>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-heading text-[1.05rem] font-bold">{org.name}</span>
+                  <span className="block truncate text-sm text-rail-ink-muted">Work · {roleLabel}</span>
+                </span>
               )}
             </>
           }
@@ -325,16 +262,83 @@ function SidebarBody({
             </>
           )}
         </Menu>
+        {onToggle ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-rail-ink-muted hover:bg-rail-hover hover:text-rail-ink"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
+          </button>
+        ) : null}
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-rail-hover"
+            aria-label="Close navigation"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        ) : null}
+      </div>
 
+      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+        <ul className="flex flex-col gap-1">
+          {nav.map((entry) =>
+            "items" in entry ? (
+              // the narrow rail has no room for a heading: it shows the group's own page, or its pages as icons
+              collapsed ? (
+                entry.href ? (
+                  <li key={entry.key}>
+                    <NavLink href={entry.href} label={entry.label} icon={entry.icon} active={isActive(entry.href)} collapsed count={entry.count} />
+                  </li>
+                ) : (
+                  entry.items.map((sub) => (
+                    <li key={sub.href}>
+                      <NavLink href={sub.href} label={sub.label} icon={sub.icon} active={isActive(sub.href, sub.exact)} collapsed />
+                    </li>
+                  ))
+                )
+              ) : (
+                <li key={entry.key}>
+                  <NavGroup group={entry} isActive={isActive} />
+                </li>
+              )
+            ) : (
+              <li key={entry.key}>
+                <NavLink href={entry.href} label={entry.label} icon={entry.icon} active={isActive(entry.href)} collapsed={collapsed} count={entry.count} />
+              </li>
+            ),
+          )}
+        </ul>
+      </nav>
+
+      <div className="mx-3 mt-2 flex flex-col gap-1 border-t border-rule pt-3 pb-4">
+        <NavLink
+          href={`${base}/settings`}
+          label={label("settings")}
+          icon={icon("settings")}
+          active={isActive(`${base}/settings`)}
+          collapsed={collapsed}
+        />
         <Menu
           buttonLabel={`Account: ${user.name}`}
-          buttonClassName={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left hover:bg-rail-hover ${collapsed ? "justify-center px-0" : ""}`}
+          buttonClassName={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-rail-hover ${collapsed ? "justify-center px-0" : ""}`}
           button={
             <>
-              <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-rail-ink font-heading text-[0.65rem] font-bold">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-rule bg-canvas font-heading text-xs font-bold">
                 {user.initials}
               </span>
-              {collapsed ? null : <span className="min-w-0 flex-1 truncate text-sm">{user.name}</span>}
+              {collapsed ? null : (
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-heading font-bold">{user.name}</span>
+                  <span className="block truncate text-sm text-rail-ink-muted">{org.name}</span>
+                </span>
+              )}
             </>
           }
         >
@@ -360,22 +364,28 @@ function SidebarBody({
   );
 }
 
-type NavItem = { href: string; label: string; icon: IconType };
-/** A page under a heading: an icon is optional, and `exact` keeps an overview page from matching the pages under it. */
-type SubItem = { href: string; label: string; icon?: IconType; exact?: boolean };
-type NavGroupEntry = { label: string; icon: IconType; href?: string; items: SubItem[] };
-type NavEntry = NavItem | NavGroupEntry;
-
-/** A sub-item's icon, or a small dot for pages that are just names (like each program). */
-function NavIcon({ icon: Icon }: { icon?: IconType }) {
-  return Icon ? (
-    <Icon aria-hidden className="size-5 shrink-0" />
-  ) : (
-    <span aria-hidden className="inline-flex size-5 shrink-0 items-center justify-center">
-      <span className="size-1.5 rounded-full bg-current" />
+/** The organization's mark: its uploaded logo, or its first letter on ink. */
+function OrgMark({ org, logo }: { org: ShellOrg; logo: OrgLogo | null }) {
+  if (logo) {
+    return (
+      <span className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-rule bg-white p-1">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a signed storage link, not a static asset */}
+        <img src={logo.url} alt="" className="h-full w-auto max-w-full object-contain" />
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink font-heading text-lg font-bold text-canvas">
+      {org.name.slice(0, 1).toUpperCase()}
     </span>
   );
 }
+
+type NavItem = { key: string; href: string; label: string; icon: IconType; count?: number };
+/** A page under a heading: an icon is optional, and `exact` keeps an overview page from matching the pages under it. */
+type SubItem = { href: string; label: string; icon?: IconType; exact?: boolean };
+type NavGroupEntry = { key: string; label: string; icon: IconType; href?: string; count?: number; items: SubItem[] };
+type NavEntry = NavItem | NavGroupEntry;
 
 /**
  * A heading that opens and closes its pages: Finances (D110), and Programs
@@ -389,7 +399,7 @@ function NavGroup({
   isActive: (href: string, exact?: boolean) => boolean;
 }) {
   const listId = useId();
-  const current = group.items.some((item) => isActive(item.href, item.exact));
+  const current = group.items.some((sub) => isActive(sub.href, sub.exact));
   const [open, setOpen] = useState(current);
   // arriving on one of its pages opens it
   const [wasCurrent, setWasCurrent] = useState(current);
@@ -405,22 +415,23 @@ function NavGroup({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
-        className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left font-heading text-[0.95rem] font-semibold transition-colors hover:bg-rail-hover ${
-          current && !open ? "bg-rail-hover" : ""
+        className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-heading text-[1.05rem] transition-colors hover:bg-rail-hover ${
+          current && !open ? "bg-rail-active font-bold" : "font-medium"
         }`}
       >
-        <span className={`inline-flex ${current ? "text-rail-ink" : "text-rail-ink-muted"}`}>
-          <Icon aria-hidden className="size-5 shrink-0" />
-        </span>
+        <Icon
+          aria-hidden
+          weight={current && !open ? "fill" : "regular"}
+          className={`size-5 shrink-0 ${current && !open ? "text-accent" : "text-rail-ink-muted"}`}
+        />
         <span className="min-w-0 flex-1 truncate">{group.label}</span>
+        {group.count ? <CountPill count={group.count} /> : null}
         <ChevronDown aria-hidden className={`size-4 shrink-0 text-rail-ink-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      <ul id={listId} hidden={!open} className="mt-0.5 flex flex-col gap-0.5 pl-5">
-        {group.items.map((item) => (
-          <li key={item.href}>
-            <NavLink href={item.href} label={item.label} active={isActive(item.href, item.exact)} collapsed={false}>
-              <NavIcon icon={item.icon} />
-            </NavLink>
+      <ul id={listId} hidden={!open} className="mt-1 flex flex-col gap-1 pl-5">
+        {group.items.map((sub) => (
+          <li key={sub.href}>
+            <NavLink href={sub.href} label={sub.label} icon={sub.icon} active={isActive(sub.href, sub.exact)} collapsed={false} />
           </li>
         ))}
       </ul>
@@ -428,32 +439,58 @@ function NavGroup({
   );
 }
 
+function CountPill({ count }: { count: number }) {
+  return <span className="shrink-0 font-heading text-sm font-semibold tabular-nums text-rail-ink">{count > 99 ? "99+" : count}</span>;
+}
+
+/**
+ * One sidebar link (D119). The current page has the brand tint, a filled
+ * brand-coloured icon and a bold label; others are muted icons on the quiet
+ * surface. A count sits on the right and is part of the link's name.
+ */
 function NavLink({
   href,
   label,
+  icon: Icon,
   active,
   collapsed,
-  children,
+  count,
 }: {
   href: string;
   label: string;
+  icon?: IconType;
   active: boolean;
   collapsed: boolean;
-  children: ReactNode;
+  count?: number;
 }) {
+  const name = count ? `${label}, ${count}` : label;
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? label : undefined}
-      title={collapsed ? label : undefined}
-      className={`flex items-center gap-3 rounded-md px-3 py-2 font-heading text-[0.95rem] font-semibold transition-colors ${
+      aria-label={collapsed || count ? name : undefined}
+      title={collapsed ? name : undefined}
+      className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 font-heading text-[1.05rem] transition-colors ${
         collapsed ? "justify-center px-0" : ""
-      } ${active ? "bg-rail-active text-rail-active-ink" : "text-rail-ink hover:bg-rail-hover"}`}
+      } ${active ? "bg-rail-active font-bold text-rail-active-ink" : "font-medium text-rail-ink hover:bg-rail-hover"}`}
     >
-      {/* the current item's icon takes the accent (D83) */}
-      <span className={`inline-flex ${active ? "text-accent" : "text-rail-ink-muted"}`}>{children}</span>
-      {collapsed ? null : <span className="truncate">{label}</span>}
+      {Icon ? (
+        <Icon aria-hidden weight={active ? "fill" : "regular"} className={`size-5 shrink-0 ${active ? "text-accent" : "text-rail-ink-muted"}`} />
+      ) : (
+        <span aria-hidden className="inline-flex size-5 shrink-0 items-center justify-center">
+          <span className={`size-1.5 rounded-full ${active ? "bg-accent" : "bg-current"}`} />
+        </span>
+      )}
+      {collapsed ? (
+        count ? (
+          <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-accent" />
+        ) : null
+      ) : (
+        <>
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {count ? <CountPill count={count} /> : null}
+        </>
+      )}
     </Link>
   );
 }

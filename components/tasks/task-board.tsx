@@ -192,7 +192,7 @@ function BoardColumn({
   );
 
   return (
-    <section aria-labelledby={`col-${status}`} className="flex flex-col gap-3 rounded-lg border border-rule bg-panel/60 p-3" data-column={status}>
+    <section aria-labelledby={`col-${status}`} className="flex flex-col gap-3 rounded-lg border border-rule bg-alt/60 p-3" data-column={status}>
       <h2 id={`col-${status}`} className="flex items-center gap-2 font-heading text-sm font-bold">
         <TaskStatusIcon status={status} className={`size-4 ${status === "in_progress" ? "text-accent" : status === "done" ? "text-good" : ""}`} />
         {title}
@@ -290,7 +290,7 @@ export function BoardCard({
             ref={setActivatorNodeRef}
             id={`card-${task.id}`}
             type="button"
-            className="-ml-1 mt-0.5 inline-flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ink-muted hover:bg-panel hover:text-ink active:cursor-grabbing"
+            className="-ml-1 mt-0.5 inline-flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ink-muted hover:bg-alt hover:text-ink active:cursor-grabbing"
             aria-label={handleLabel ?? `Reorder “${task.title}”`}
             {...attributes}
             {...listeners}

@@ -89,7 +89,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
                   key={s}
                   href={scopeHref(s)}
                   aria-current={model.scope === s ? "page" : undefined}
-                  className={`px-3 py-1.5 font-heading text-sm font-semibold ${model.scope === s ? "bg-accent text-on-accent" : "hover:bg-panel"}`}
+                  className={`px-3 py-1.5 font-heading text-sm font-semibold ${model.scope === s ? "bg-accent text-on-accent" : "hover:bg-alt"}`}
                 >
                   {s === "mine" ? "My work" : "All work"}
                 </Link>

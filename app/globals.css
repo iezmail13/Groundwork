@@ -553,7 +553,7 @@ dialog.gw-drawer[open] {
   }
 }
 .skeleton {
-  background: var(--panel);
+  background: var(--alt);
   border-radius: 4px;
   animation: pulse 1.4s ease-in-out infinite;
 }

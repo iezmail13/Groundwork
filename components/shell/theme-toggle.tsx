@@ -45,8 +45,8 @@ export function ThemeToggle({ initial, onRail = false }: { initial: ThemeMode; o
         placement="bottom"
         align="right"
         buttonLabel={`Appearance: ${current.label}`}
-        buttonClassName={`inline-flex size-10 items-center justify-center rounded-md border border-transparent ${
-          onRail ? "hover:bg-rail-hover" : "text-ink hover:border-rule hover:bg-panel"
+        buttonClassName={`inline-flex items-center justify-center ${
+          onRail ? "size-10 rounded-md hover:bg-rail-hover" : "size-11 rounded-xl border border-rule text-ink transition-colors hover:border-ink-muted"
         }`}
         button={
           <>

@@ -81,7 +81,7 @@ test("main flows: sign in, project, task, move, event, document, preset, dashboa
   // 2. Create a project.
   await page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(new RegExp(`${base}/projects$`));
-  await page.getByRole("button", { name: "New project" }).first().click();
+  await page.getByRole("button", { name: "Add project" }).first().click();
   const dialog = page.getByRole("dialog", { name: "New project" });
   await dialog.getByLabel("Name").fill("Launch plan");
   await dialog.getByLabel("Description").fill("Everything we need for the October launch.");

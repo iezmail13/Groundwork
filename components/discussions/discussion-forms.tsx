@@ -54,7 +54,7 @@ export function EditDiscussion({ discussionId, title, body }: { discussionId: st
   const [state, action, pending] = useActionState(editDiscussion, idle);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded border border-rule px-2.5 py-1.5 font-heading text-sm font-semibold hover:bg-panel">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded border border-rule px-2.5 py-1.5 font-heading text-sm font-semibold hover:bg-alt">
         <Pencil aria-hidden className="size-4" />
         Edit
       </button>
@@ -95,7 +95,7 @@ export function RemoveDiscussion({ orgSlug, discussionId }: { orgSlug: string; d
             if (!result.ok) setFailed(true);
           });
         }}
-        className="inline-flex items-center gap-1 rounded border border-bad px-2.5 py-1.5 font-heading text-sm font-semibold text-bad-ink hover:bg-panel"
+        className="inline-flex items-center gap-1 rounded border border-bad px-2.5 py-1.5 font-heading text-sm font-semibold text-bad-ink hover:bg-alt"
       >
         <Trash2 aria-hidden className="size-4" />
         Remove

@@ -202,7 +202,7 @@ export function ChatButton({ onRail = false }: { onRail?: boolean }) {
       aria-expanded={chat.isOpen}
       onClick={() => (chat.isOpen ? chat.close() : chat.open())}
       className={`relative inline-flex size-9 items-center justify-center rounded-md border border-transparent ${
-        onRail ? "hover:bg-rail-hover" : "text-ink hover:border-rule hover:bg-panel"
+        onRail ? "hover:bg-rail-hover" : "text-ink hover:border-rule hover:bg-alt"
       }`}
     >
       <MessagesSquare aria-hidden className="size-5" />
@@ -371,7 +371,7 @@ function PanelHeader({
   return (
     <div className="flex items-center gap-2 border-b border-rule px-3 py-2.5">
       {onBack ? (
-        <button type="button" onClick={onBack} aria-label="All conversations" className="inline-flex size-8 items-center justify-center rounded hover:bg-panel">
+        <button type="button" onClick={onBack} aria-label="All conversations" className="inline-flex size-8 items-center justify-center rounded hover:bg-alt">
           <ArrowLeft aria-hidden className="size-4" />
         </button>
       ) : null}
@@ -379,7 +379,7 @@ function PanelHeader({
         {title}
       </h2>
       {children}
-      <button type="button" aria-label="Close chat" onClick={onClose} className="inline-flex size-8 items-center justify-center rounded hover:bg-panel">
+      <button type="button" aria-label="Close chat" onClick={onClose} className="inline-flex size-8 items-center justify-center rounded hover:bg-alt">
         <X aria-hidden className="size-4" />
       </button>
     </div>
@@ -498,7 +498,7 @@ function ChannelList({
                           <button
                             type="button"
                             onClick={() => startDirect(p.userId)}
-                            className="flex w-full items-center gap-2 rounded px-1.5 py-1.5 text-left text-sm hover:bg-panel"
+                            className="flex w-full items-center gap-2 rounded px-1.5 py-1.5 text-left text-sm hover:bg-alt"
                           >
                             <Avatar name={p.name} initials={p.initials} photoUrl={p.photoUrl} size="xs" />
                             <span className="min-w-0 flex-1 truncate">{p.name}</span>
@@ -537,7 +537,7 @@ function ChannelRow({ channel, people, onPick }: { channel: ChatChannel; people:
       type="button"
       onClick={onPick}
       data-channel={channel.kind}
-      className={`flex w-full items-center gap-2 px-4 py-2 text-left hover:bg-panel ${channel.unread ? "font-semibold" : ""}`}
+      className={`flex w-full items-center gap-2 px-4 py-2 text-left hover:bg-alt ${channel.unread ? "font-semibold" : ""}`}
     >
       {channel.kind === "direct" ? (
         <Avatar name={channel.title} initials={other?.initials ?? "?"} photoUrl={other?.photoUrl ?? null} size="xs" />
@@ -718,7 +718,7 @@ function Conversation({
             aria-label="People here"
             aria-expanded={showPeople}
             onClick={() => setShowPeople((v) => !v)}
-            className="inline-flex size-8 items-center justify-center rounded hover:bg-panel"
+            className="inline-flex size-8 items-center justify-center rounded hover:bg-alt"
           >
             <Users aria-hidden className="size-4" />
           </button>
@@ -729,7 +729,7 @@ function Conversation({
           aria-busy={muting}
           disabled={muting}
           onClick={toggleMute}
-          className="inline-flex items-center gap-1 rounded border border-rule px-2 py-1 font-heading text-xs font-semibold hover:bg-panel"
+          className="inline-flex items-center gap-1 rounded border border-rule px-2 py-1 font-heading text-xs font-semibold hover:bg-alt"
         >
           {muted ? <BellOff aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}
           {muted ? "Muted" : "Mute"}

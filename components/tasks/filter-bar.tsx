@@ -133,7 +133,7 @@ export function FilterBar({
           type="button"
           aria-pressed={urgentFirst}
           onClick={() => set("order", urgentFirst ? "" : "priority")}
-          className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-panel ${
+          className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-heading text-sm font-semibold hover:bg-alt ${
             urgentFirst ? "border-accent text-accent" : "border-rule"
           }`}
         >

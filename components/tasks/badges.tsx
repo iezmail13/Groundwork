@@ -133,7 +133,7 @@ export function AssigneeStack({ people }: { people: StackPerson[] }) {
         );
       })}
       {extra > 0 ? (
-        <span aria-hidden className="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-ink bg-panel px-1 font-heading text-[0.6rem] font-bold">
+        <span aria-hidden className="-ml-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-ink bg-alt px-1 font-heading text-[0.6rem] font-bold">
           +{extra}
         </span>
       ) : null}

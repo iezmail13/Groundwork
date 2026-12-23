@@ -58,6 +58,7 @@ export function CalendarView({
   items,
   organizationId,
   projects,
+  startNew = false,
 }: {
   view: "month" | "agenda";
   month: string;
@@ -66,9 +67,11 @@ export function CalendarView({
   items: CalendarItem[];
   organizationId: string;
   projects: ProjectOption[];
+  /** Opened from Quick add (?new=1): start with a new event for today. */
+  startNew?: boolean;
 }) {
   const t = useT();
-  const [dialog, setDialog] = useState<Dialog>(null);
+  const [dialog, setDialog] = useState<Dialog>(startNew ? { type: "create", date: today } : null);
   const close = useCallback(() => setDialog(null), []);
   const eventLabel = lower(t("event"));
   const eventsLabel = lower(t("event", "other"));
@@ -311,7 +314,7 @@ function MonthGrid({
                   <td
                     key={day}
                     aria-current={isToday ? "date" : undefined}
-                    className={`group h-32 border border-rule p-1.5 align-top ${inMonth ? "" : "bg-panel/60"} ${isToday ? "bg-tint" : ""}`}
+                    className={`group h-32 border border-rule p-1.5 align-top ${inMonth ? "" : "bg-alt/60"} ${isToday ? "bg-tint" : ""}`}
                   >
                     <div className="flex items-center justify-between">
                       <span
@@ -329,7 +332,7 @@ function MonthGrid({
                       <button
                         type="button"
                         onClick={() => onAdd(day)}
-                        className="inline-flex size-6 items-center justify-center rounded text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-panel hover:text-ink focus-visible:opacity-100"
+                        className="inline-flex size-6 items-center justify-center rounded text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-alt hover:text-ink focus-visible:opacity-100"
                         aria-label={`${addLabel} on ${longLabel}`}
                       >
                         <Plus aria-hidden className="size-4" />
@@ -397,7 +400,7 @@ function ItemChip({ item, onOpen, selection }: { item: CalendarItem; onOpen: (it
     return (
       <Link
         href={item.href}
-        className={`flex items-center gap-1 truncate rounded px-1 py-0.5 text-xs hover:bg-panel ${
+        className={`flex items-center gap-1 truncate rounded px-1 py-0.5 text-xs hover:bg-alt ${
           item.overdue ? "bg-accent font-semibold text-on-accent hover:bg-accent" : ""
         } ${item.done ? "text-ink-muted line-through" : ""}`}
         title={item.title}
@@ -418,7 +421,7 @@ function ItemChip({ item, onOpen, selection }: { item: CalendarItem; onOpen: (it
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="flex w-full items-center gap-1 truncate rounded border-l-2 border-ink bg-panel px-1 py-0.5 text-left text-xs hover:border-l-4"
+      className="flex w-full items-center gap-1 truncate rounded border-l-2 border-ink bg-alt px-1 py-0.5 text-left text-xs hover:border-l-4"
       title={`${item.timeLabel} ${item.title}`}
     >
       <span className="shrink-0 font-semibold tabular-nums">{item.timeLabel}</span>

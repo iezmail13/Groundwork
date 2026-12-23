@@ -187,7 +187,7 @@ export function DecisionButtons({ entryId, label }: { entryId: string; label: st
           disabled={pending}
           onClick={() => decide(true)}
           aria-label={`Approve ${label}`}
-          className="rounded border border-good px-2 py-1 font-heading text-xs font-semibold text-good-ink hover:bg-panel"
+          className="rounded border border-good px-2 py-1 font-heading text-xs font-semibold text-good-ink hover:bg-alt"
         >
           Approve
         </button>
@@ -196,7 +196,7 @@ export function DecisionButtons({ entryId, label }: { entryId: string; label: st
           disabled={pending}
           onClick={() => decide(false)}
           aria-label={`Reject ${label}`}
-          className="rounded border border-bad px-2 py-1 font-heading text-xs font-semibold text-bad-ink hover:bg-panel"
+          className="rounded border border-bad px-2 py-1 font-heading text-xs font-semibold text-bad-ink hover:bg-alt"
         >
           Reject
         </button>

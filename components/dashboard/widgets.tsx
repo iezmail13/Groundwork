@@ -138,7 +138,7 @@ export function ComingUpWidget({ model, t }: { model: DashboardModel["comingUp"]
                   <li key={i.key}>
                     <Link
                       href={i.href}
-                      className={`flex items-start gap-1 rounded px-0.5 text-xs hover:bg-panel ${i.overdue ? "text-bad-ink" : ""}`}
+                      className={`flex items-start gap-1 rounded px-0.5 text-xs hover:bg-alt ${i.overdue ? "text-bad-ink" : ""}`}
                       aria-label={`${i.overdue ? "Overdue: " : ""}${i.title}${i.time ? `, ${i.time}` : ""}, ${i.kind === "work" ? `open the ${lower(t("task"))}` : "open the calendar"}`}
                     >
                       {i.kind === "work" ? <ListChecks aria-hidden className="mt-0.5 size-3 shrink-0" /> : <CalendarDays aria-hidden className="mt-0.5 size-3 shrink-0 text-accent" />}

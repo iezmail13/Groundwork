@@ -55,7 +55,7 @@ export function BudgetBars({ budgets, base, caption }: { budgets: FundBudget[]; 
                 </Link>
                 <BudgetBadge status={b.status} />
               </div>
-              <span aria-hidden className="relative flex h-3 overflow-hidden rounded-sm border border-rule bg-panel">
+              <span aria-hidden className="relative flex h-3 overflow-hidden rounded-sm border border-rule bg-alt">
                 <span
                   className="h-full transition-all duration-700 ease-out motion-reduce:transition-none"
                   style={{ width: `${spent}%`, background: `var(--${tone})` }}
