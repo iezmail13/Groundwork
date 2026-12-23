@@ -5,7 +5,7 @@ import { FilterPills, PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/projects/progress";
 import { NewProjectButton } from "@/components/projects/project-dialogs";
-import { StatusBadge, healthEdge } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { ProgramLeadFilter } from "@/components/projects/lead-filter";
 import { getMembers, getOrgContext, initials } from "@/lib/org";
@@ -119,7 +119,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
         actions={
           <>
             <ProgramLeadFilter
-              label={`Filter by ${lower(t("project_role.lead"))}`}
+              label="Filter by person in charge"
               options={leadOptions}
               current={leadFilter}
               clearHref={href({ lead: null })}
@@ -133,8 +133,8 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
       <FilterPills
         label={`Which ${lower(plural)}`}
         pills={[
-          { label: `All ${lower(t("project_role.lead", "other"))}`, href: href({ who: "all" }), active: who === "all" },
-          { label: "Mine", href: href({ who: "mine" }), active: who === "mine" },
+          { label: "Everyone’s", href: href({ who: "all" }), active: who === "all" },
+          { label: "I’m in charge", href: href({ who: "mine" }), active: who === "mine" },
           {
             label: "Needs attention",
             href: href({ who: "attention" }),
@@ -158,7 +158,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
           <EmptyState icon={view === "closed" ? <Archive /> : <FolderKanban />} title={`No ${lower(plural)} here`}>
             {view === "closed"
               ? `When you archive a ${one}, it moves here with all of its ${lower(t("task", "other"))}, and can be restored at any time.`
-              : `Nothing matches these filters. Try All ${lower(t("project_role.lead", "other"))}.`}
+              : `Nothing matches these filters. Try Everyone’s.`}
           </EmptyState>
         )
       ) : (
@@ -170,7 +170,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
             <thead>
               <tr className="border-b border-rule font-heading text-[0.95rem] text-ink-muted">
                 <th scope="col" className="py-4 pr-4 pl-4 font-semibold">{t("project")}</th>
-                <th scope="col" className="py-4 pr-4 font-semibold">{t("project_role.lead")}</th>
+                <th scope="col" className="py-4 pr-4 font-semibold">In charge</th>
                 {showParticipants ? <th scope="col" className="py-4 pr-4 font-semibold">{t("participant", "other")}</th> : null}
                 <th scope="col" className="py-4 pr-4 font-semibold">Progress</th>
                 <th scope="col" className="py-4 text-right font-semibold">Status</th>
@@ -181,7 +181,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
                 const lead = p.leads[0];
                 return (
                   <tr key={p.id} className="border-b border-rule last:border-0 hover:bg-alt">
-                    <th scope="row" className={`border-l-[3px] py-4 pr-4 pl-4 font-normal ${p.health ? healthEdge(p.health) : "border-l-transparent"}`}>
+                    <th scope="row" className="py-4 pr-4 pl-4 font-normal">
                       <Link href={`${base}/projects/${p.id}`} className="font-heading text-[1.1rem] font-bold hover:underline">
                         {p.name}
                       </Link>

@@ -16,7 +16,7 @@ import {
   type IconType,
 } from "@/components/ui/icons";
 import { useChat } from "@/components/chat/chat";
-import { sections } from "./sections";
+import { sectionColor, sections } from "@/components/shell/sections";
 import { Logo, Wordmark } from "@/components/logo";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { useT } from "@/lib/terminology/context";
@@ -185,6 +185,7 @@ function SidebarBody({
           key: "projects",
           label: label("projects"),
           icon: icon("projects"),
+          color: sectionColor("projects"),
           href: `${base}/projects`,
           count: counts.projects,
           items: [
@@ -200,14 +201,15 @@ function SidebarBody({
       key: "finances",
       label: "Finances",
       icon: Wallet,
+      color: sectionColor("finances"),
       items: [
-        ...(showFunds ? [{ href: `${base}/funds`, label: label("funds"), icon: icon("funds") }] : []),
-        { href: `${base}/spending`, label: label("spending"), icon: icon("spending") },
+        ...(showFunds ? [{ href: `${base}/funds`, label: label("funds"), icon: icon("funds"), color: sectionColor("funds") }] : []),
+        { href: `${base}/spending`, label: label("spending"), icon: icon("spending"), color: sectionColor("spending") },
       ],
     },
   ];
   function item(key: string): NavItem {
-    return { key, href: `${base}/${key}`, label: label(key), icon: icon(key), count: countFor[key] };
+    return { key, href: `${base}/${key}`, label: label(key), icon: icon(key), color: sectionColor(key), count: countFor[key] };
   }
   const isActive = (href: string, exact = false) => pathname === href || (!exact && pathname.startsWith(`${href}/`));
 
@@ -225,7 +227,7 @@ function SidebarBody({
               {collapsed ? null : (
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-heading text-[1.05rem] font-bold">{org.name}</span>
-                  <span className="block truncate text-sm text-rail-ink-muted">Work · {roleLabel}</span>
+                  <span className="block truncate text-sm text-rail-ink-muted">{roleLabel}</span>
                 </span>
               )}
             </>
@@ -294,12 +296,12 @@ function SidebarBody({
               collapsed ? (
                 entry.href ? (
                   <li key={entry.key}>
-                    <NavLink href={entry.href} label={entry.label} icon={entry.icon} active={isActive(entry.href)} collapsed count={entry.count} />
+                    <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed count={entry.count} />
                   </li>
                 ) : (
                   entry.items.map((sub) => (
                     <li key={sub.href}>
-                      <NavLink href={sub.href} label={sub.label} icon={sub.icon} active={isActive(sub.href, sub.exact)} collapsed />
+                      <NavLink href={sub.href} label={sub.label} icon={sub.icon} color={sub.color} active={isActive(sub.href, sub.exact)} collapsed />
                     </li>
                   ))
                 )
@@ -310,7 +312,7 @@ function SidebarBody({
               )
             ) : (
               <li key={entry.key}>
-                <NavLink href={entry.href} label={entry.label} icon={entry.icon} active={isActive(entry.href)} collapsed={collapsed} count={entry.count} />
+                <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed={collapsed} count={entry.count} />
               </li>
             ),
           )}
@@ -322,6 +324,7 @@ function SidebarBody({
           href={`${base}/settings`}
           label={label("settings")}
           icon={icon("settings")}
+          color={sectionColor("settings")}
           active={isActive(`${base}/settings`)}
           collapsed={collapsed}
         />
@@ -381,10 +384,10 @@ function OrgMark({ org, logo }: { org: ShellOrg; logo: OrgLogo | null }) {
   );
 }
 
-type NavItem = { key: string; href: string; label: string; icon: IconType; count?: number };
+type NavItem = { key: string; href: string; label: string; icon: IconType; color: string; count?: number };
 /** A page under a heading: an icon is optional, and `exact` keeps an overview page from matching the pages under it. */
-type SubItem = { href: string; label: string; icon?: IconType; exact?: boolean };
-type NavGroupEntry = { key: string; label: string; icon: IconType; href?: string; count?: number; items: SubItem[] };
+type SubItem = { href: string; label: string; icon?: IconType; color?: string; exact?: boolean };
+type NavGroupEntry = { key: string; label: string; icon: IconType; color: string; href?: string; count?: number; items: SubItem[] };
 type NavEntry = NavItem | NavGroupEntry;
 
 /**
@@ -422,7 +425,7 @@ function NavGroup({
         <Icon
           aria-hidden
           weight={current && !open ? "fill" : "regular"}
-          className={`size-5 shrink-0 ${current && !open ? "text-accent" : "text-rail-ink-muted"}`}
+          className={`size-5 shrink-0 ${group.color}`}
         />
         <span className="min-w-0 flex-1 truncate">{group.label}</span>
         {group.count ? <CountPill count={group.count} /> : null}
@@ -431,7 +434,7 @@ function NavGroup({
       <ul id={listId} hidden={!open} className="mt-1 flex flex-col gap-1 pl-5">
         {group.items.map((sub) => (
           <li key={sub.href}>
-            <NavLink href={sub.href} label={sub.label} icon={sub.icon} active={isActive(sub.href, sub.exact)} collapsed={false} />
+            <NavLink href={sub.href} label={sub.label} icon={sub.icon} color={sub.color} active={isActive(sub.href, sub.exact)} collapsed={false} />
           </li>
         ))}
       </ul>
@@ -444,14 +447,14 @@ function CountPill({ count }: { count: number }) {
 }
 
 /**
- * One sidebar link (D119). The current page has the brand tint, a filled
- * brand-coloured icon and a bold label; others are muted icons on the quiet
- * surface. A count sits on the right and is part of the link's name.
+ * One sidebar link (D119). Each page's icon keeps its own colour; the
+ * current page adds the brand tint, a filled icon and a bold label. A count sits on the right and is part of the link's name.
  */
 function NavLink({
   href,
   label,
   icon: Icon,
+  color,
   active,
   collapsed,
   count,
@@ -459,6 +462,7 @@ function NavLink({
   href: string;
   label: string;
   icon?: IconType;
+  color?: string;
   active: boolean;
   collapsed: boolean;
   count?: number;
@@ -475,7 +479,7 @@ function NavLink({
       } ${active ? "bg-rail-active font-bold text-rail-active-ink" : "font-medium text-rail-ink hover:bg-rail-hover"}`}
     >
       {Icon ? (
-        <Icon aria-hidden weight={active ? "fill" : "regular"} className={`size-5 shrink-0 ${active ? "text-accent" : "text-rail-ink-muted"}`} />
+        <Icon aria-hidden weight={active ? "fill" : "regular"} className={`size-5 shrink-0 ${color ?? (active ? "text-accent" : "text-rail-ink-muted")}`} />
       ) : (
         <span aria-hidden className="inline-flex size-5 shrink-0 items-center justify-center">
           <span className={`size-1.5 rounded-full ${active ? "bg-accent" : "bg-current"}`} />

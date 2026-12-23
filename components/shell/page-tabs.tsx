@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type Key
 import { Plus, X } from "@/components/ui/icons";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { useT } from "@/lib/terminology/context";
-import { sectionKeyOf, sections, type SectionFlags } from "./sections";
+import { sectionColor, sectionKeyOf, sections, type SectionFlags } from "./sections";
 
 /**
  * The browser-style strip of open pages above the top bar (D119). Each tab is
@@ -179,7 +179,7 @@ export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: 
                   pinned ? "px-4" : "pr-1 pl-4"
                 } ${active ? "font-bold text-ink" : "font-medium text-ink-muted hover:text-ink"}`}
               >
-                <Icon aria-hidden weight={active ? "fill" : "regular"} className={`size-[1.15rem] shrink-0 ${active ? "text-accent" : ""}`} />
+                <Icon aria-hidden weight={active ? "fill" : "regular"} className={`size-[1.15rem] shrink-0 ${sectionColor(section.key)}`} />
                 <span className="truncate">{tab.title}</span>
               </Link>
               {pinned ? null : (
@@ -213,7 +213,7 @@ export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: 
               className={menuItemClass}
               onClick={closeMenu}
             >
-              <s.icon aria-hidden className="size-4" />
+              <s.icon aria-hidden className={`size-4 ${sectionColor(s.key)}`} />
               {s.label}
             </Link>
           ))

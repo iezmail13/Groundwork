@@ -52,3 +52,30 @@ export function sections(t: Translate, flags: SectionFlags): Section[] {
 export function sectionKeyOf(pathname: string): string {
   return pathname.split("/")[2] ?? "dashboard";
 }
+
+/**
+ * Each section's icon colour, so a page is recognisable at a glance in the
+ * sidebar and the tab strip. The cursor palette is used because it is the
+ * one set of non-meaning colours that passes 3:1 in both modes; the labels
+ * still say what each is.
+ */
+const SECTION_COLOR: Record<string, string> = {
+  dashboard: "text-cursor-1",
+  projects: "text-cursor-2",
+  tasks: "text-cursor-3",
+  calendar: "text-cursor-4",
+  documents: "text-cursor-5",
+  whiteboards: "text-cursor-1",
+  attendance: "text-cursor-2",
+  discussions: "text-cursor-3",
+  chat: "text-cursor-4",
+  reports: "text-cursor-5",
+  finances: "text-cursor-3",
+  funds: "text-cursor-3",
+  spending: "text-cursor-3",
+  settings: "text-cursor-6",
+};
+
+export function sectionColor(key: string): string {
+  return SECTION_COLOR[key] ?? "text-cursor-6";
+}

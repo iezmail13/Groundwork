@@ -23,8 +23,3 @@ export function StatusBadge({ health, label }: { health: Health; label: string }
     </span>
   );
 }
-
-/** The 3px left edge on overdue and at-risk rows, in the matching colour. */
-export function healthEdge(health: Health): string {
-  return health === "overdue" ? "border-l-bad" : health === "at_risk" ? "border-l-risk" : "border-l-transparent";
-}

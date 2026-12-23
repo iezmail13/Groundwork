@@ -831,3 +831,12 @@ The owner supplied a design handoff (`design-handoff/PROMPT.md` and eight refere
   - **Attachments.** These were out of scope and are now in (the owner's decision). Files go to the private `documents` bucket, under the same `{organization_id}/{uuid}-{filename}` path, 25 MB limit and allow-list, downloaded through signed URLs. Each attachment is a `documents` row linked to the message, so `can_view_channel()` and the documents policies both apply. Without a document, nothing is reachable.
   - **Viewers.** Viewers read but can't post.
   - **Presence dots.** Filled green means online, and a hollow ring means offline, with the word available to screen readers.
+
+## D120: Owner's corrections to the handoff look
+
+The owner reviewed the restyled Programs page and asked for four changes, which override the matching parts of D119.
+
+- **Plain wording.** Labels should suit any group that runs programs, not only businesses. Programs no longer says "lead": the column is "In charge", the pills are "Everyone's", "I'm in charge" and "Needs attention", and the Filter button picks a person in charge. The sidebar shows the viewer's role without the word "Work". The org's own project-role labels (terminology) are unchanged and still used where people's project roles are managed.
+- **No coloured row edge.** The 3px orange or red left edge on at-risk and overdue rows is gone. The status badge already says it in words and icon.
+- **Colour-coded icons.** Each section's icon has its own fixed colour in the sidebar, the tab strip and its page picker, taken from the cursor palette (the one non-meaning set that passes 3:1 in both modes; settings is grey). The label still names the section, so colour never carries meaning alone. The accent still never colours the sidebar surface; the current page keeps the tint, filled icon and bold label.
+- **Tabs.** Pending the owner's answer on which tabs to remove.
