@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, MapPin } from "lucide-react";
+import { CalendarPlus, MapPin } from "@/components/ui/icons";
 import { DialogButton } from "@/components/ui/modal";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";
@@ -74,7 +74,7 @@ export function EventRowButton({
           </span>
         </span>
       }
-      title={`Edit ${lower(t("event"))}`}
+      title={values.locked ? values.title : `Edit ${lower(t("event"))}`}
     >
       {(close) => <EventForm organizationId={organizationId} projects={projects} event={values} onDone={close} />}
     </DialogButton>

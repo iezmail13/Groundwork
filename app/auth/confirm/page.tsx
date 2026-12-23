@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { LogIn } from "@/components/ui/icons";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { safeNext } from "@/lib/safe-next";
@@ -38,7 +38,7 @@ export default async function ConfirmPage({ searchParams }: PageProps<"/auth/con
             : "It's missing the part that signs you in."
         }
       >
-        <Link href="/login" className="underline underline-offset-4">
+        <Link href="/login" className="text-accent underline underline-offset-4">
           Request a new sign-in link
         </Link>
       </AuthFrame>
