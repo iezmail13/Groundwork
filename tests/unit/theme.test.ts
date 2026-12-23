@@ -44,22 +44,22 @@ describe("colour maths", () => {
 describe("tokens", () => {
   const modes: Mode[] = ["light", "dark"];
 
-  it("uses the handoff's light surfaces, ink and cobalt as the default accent (D119)", () => {
+  it("uses the logo's light surfaces, ink and blue as the default accent (D123)", () => {
     const light = deriveTokens("light");
     expect([light.canvas, light.panel, light.alt, light.rule, light.ink, light.inkMuted]).toEqual([
       "#FFFFFF",
       "#FFFFFF",
-      "#F6F7FC",
-      "#E1E5F0",
-      "#1F1E1D",
-      "#5B6178",
+      "#F5F7FA",
+      "#E3E6EA",
+      "#15191C",
+      "#5A6470",
     ]);
     expect(light.accent).toBe(DEFAULT_ACCENT);
-    expect(DEFAULT_ACCENT).toBe("#3B5BDB");
-    expect(light.accentTint).toBe("#EEF1FD");
+    expect(DEFAULT_ACCENT).toBe("#2560EB");
+    expect(light.accentTint).toBe("#EBF1FD");
   });
 
-  it("gives dark mode a warm charcoal, never navy, with the light cobalt pair (D119)", () => {
+  it("gives dark mode the logo's near-black face, never navy, with the light blue pair (D123)", () => {
     const dark = deriveTokens("dark");
     expect([dark.canvas, dark.panel, dark.alt, dark.rule, dark.ink, dark.inkMuted]).toEqual([
       DARK.bg,
@@ -69,11 +69,12 @@ describe("tokens", () => {
       DARK.ink,
       DARK.muted,
     ]);
-    expect(dark.canvas).toBe("#1E1D1B");
-    // warm: red at least as strong as blue, and no saturation to speak of
-    const { s } = toHsl(dark.canvas);
-    expect(s).toBeLessThan(0.1);
-    expect([dark.accent, dark.accentTint]).toEqual(["#8EA2F5", "#2B3150"]);
+    expect(dark.canvas).toBe("#15191C");
+    // a near-black, not a navy: its channels barely differ (navy #163260 spreads 74 of 255;
+    // HSL saturation isn't used because it inflates for colours this dark)
+    const channels = [1, 3, 5].map((i) => parseInt(dark.canvas.slice(i, i + 2), 16));
+    expect(Math.max(...channels) - Math.min(...channels)).toBeLessThan(13);
+    expect([dark.accent, dark.accentTint]).toEqual(["#7DA2FF", "#2A3449"]);
   });
 
   it("uses the fixed meaning, priority and cursor colours (D119)", () => {

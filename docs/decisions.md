@@ -862,3 +862,16 @@ The owner reviewed the restyled Programs page and asked for four changes, which 
     - a standalone `Label`;
     - `lg`, `icon` and `icon-sm` button sizes, and a `link` button variant.
   - **Colours.** All of it uses theme tokens.
+
+## D123: The colour scheme follows the logo (replaces D119's cobalt and warm charcoal)
+
+The owner asked that the colour scheme follow the cube logo (D121).
+
+- **Accent.** The default accent is the logo's blue. #2F6BFF itself reaches 4.5:1 on white but only 4.19:1 on the off-white alt surface. Light mode therefore uses #2560EB, the same hue a step deeper, which passes on every surface and carries white text at 5.3:1. Dark mode uses #7DA2FF, at 7.1:1 on the dark canvas. Tints are #EBF1FD (light) and #2A3449 (dark).
+- **Light surfaces.**
+  - Canvas and panels stay white.
+  - The alt surface (sidebar, columns) is the app icon's off-white, #F5F7FA.
+  - Hairlines are its border, #E3E6EA.
+  - Text is the logo's ink, #15191C, with muted text #5A6470.
+- **Dark surfaces.** The canvas is the logo's near-black face, #15191C, replacing the warm charcoal. Panels are #1B2024, the alt surface #1F2428, hairlines #30363C, text #F2F4F6, and muted text #A3ABB3. It is still never navy. The unit test now checks that by channel spread (under 13 of 255 levels; a navy like #163260 spreads 74), because HSL saturation overstates colour in shades this dark.
+- **What stays.** Meaning, priority and other cursor colours are unchanged, and the sidebar remains the quiet alt surface. Orgs and people can still choose their own accent; the "Cobalt" preset becomes "Groundwork blue".

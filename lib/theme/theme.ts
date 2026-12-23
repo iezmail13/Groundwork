@@ -1,9 +1,10 @@
 import { contrastRatio, isHex, mix, normalizeHex, toHsl, withLightness } from "./color";
 
-// Semantic colour tokens (D119, with D84 and D85). White, a cool off-white
-// "alt" surface and hairline rules in light mode; a warm near-black charcoal
-// in dark mode, never navy. Cobalt is the brand and default accent (buttons,
-// links, active states and focus), and an org's or person's chosen accent
+// Semantic colour tokens (D123, after D119, with D84 and D85). The palette
+// follows the logo: white with the app icon's off-white "alt" surface and the
+// logo's ink in light mode; the logo's near-black face (#15191C) in dark mode.
+// The logo's blue is the brand and default accent (buttons, links, active
+// states and focus), and an org's or person's chosen accent
 // still replaces it. Meaning colours (ok, warn, bad, risk), priority colours
 // and whiteboard cursor colours are fixed for everyone. Every token has a
 // light and a dark value: app/globals.css holds them as custom properties,
@@ -12,35 +13,37 @@ import { contrastRatio, isHex, mix, normalizeHex, toHsl, withLightness } from ".
 export const LIGHT = {
   bg: "#FFFFFF",
   panel: "#FFFFFF",
-  alt: "#F6F7FC",
-  rule: "#E1E5F0",
-  ink: "#1F1E1D",
-  muted: "#5B6178",
-  brand: "#3B5BDB",
-  brandTint: "#EEF1FD",
+  alt: "#F5F7FA",
+  rule: "#E3E6EA",
+  ink: "#15191C",
+  muted: "#5A6470",
+  // the logo's #2F6BFF, a step deeper so it passes 4.5:1 on the alt surface too
+  brand: "#2560EB",
+  brandTint: "#EBF1FD",
 } as const;
 export const DARK = {
-  bg: "#1E1D1B",
-  panel: "#262624",
-  alt: "#2B2A27",
-  rule: "#3A3936",
-  ink: "#F3F1EC",
-  muted: "#A8A59D",
-  brand: "#8EA2F5",
-  brandTint: "#2B3150",
+  bg: "#15191C",
+  panel: "#1B2024",
+  alt: "#1F2428",
+  rule: "#30363C",
+  ink: "#F2F4F6",
+  muted: "#A3ABB3",
+  // the logo's blue, lightened for the dark face
+  brand: "#7DA2FF",
+  brandTint: "#2A3449",
 } as const;
 export const WHITE = "#FFFFFF";
 /** The navy and bone that project colours (lib/palette.ts) are still drawn from. */
 export const NAVY_900 = "#163260";
 export const BONE_50 = "#FBF9F4";
 export const BONE_300 = "#DDD6C8";
-/** Cobalt (D119). Its dark-mode pair is #8EA2F5 on the #2B3150 tint. */
+/** The logo blue (D123). Its dark-mode pair is #7DA2FF on the #2A3449 tint. */
 export const DEFAULT_ACCENT = LIGHT.brand;
 
 /** One colour per editor on a whiteboard (D119), light and dark. */
 export const CURSOR_COLORS: Record<Mode, readonly string[]> = {
-  light: ["#3B5BDB", "#C2328F", "#0B7A7C", "#7048E8", "#8A5A2B", "#4B5563"],
-  dark: ["#8EA2F5", "#E77BBF", "#3FC1C3", "#A98EF7", "#D29A63", "#A3AAB5"],
+  light: ["#2560EB", "#C2328F", "#0B7A7C", "#7048E8", "#8A5A2B", "#4B5563"],
+  dark: ["#7DA2FF", "#E77BBF", "#3FC1C3", "#A98EF7", "#D29A63", "#A3AAB5"],
 };
 
 /** Text must reach 4.5:1; chart marks, dots and icons 3:1 (D85). */
@@ -177,7 +180,7 @@ function surfaces(mode: Mode) {
 }
 
 /**
- * The accent for one mode (D85). Cobalt keeps the handoff's exact pairs; any
+ * The accent for one mode (D85). The logo blue keeps its exact pairs; any
  * other choice is lightness-adjusted until it passes 4.5:1 as text on the
  * canvas, the alt surface and its tint, with 4.5:1 text on it. Light mode
  * darkens an accent that's too light; dark mode lightens it, starting no
@@ -277,7 +280,7 @@ export function resolveAccent(org: { accent: string | null; allowPersonalAccent:
 
 /** The accent presets offered in Settings → Branding and Profile. */
 export const ACCENT_PRESETS: { value: string; name: string }[] = [
-  { value: "#3B5BDB", name: "Cobalt" },
+  { value: "#2560EB", name: "Groundwork blue" },
   { value: "#163260", name: "Navy" },
   { value: "#0F766E", name: "Teal" },
   { value: "#15803D", name: "Forest" },
