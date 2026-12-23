@@ -192,7 +192,7 @@ function BoardColumn({
   );
 
   return (
-    <section aria-labelledby={`col-${status}`} className="flex flex-col gap-3 rounded-lg border border-rule bg-alt/60 p-3" data-column={status}>
+    <section aria-labelledby={`col-${status}`} className="flex flex-col gap-3 rounded-xl border border-rule bg-alt p-3" data-column={status}>
       <h2 id={`col-${status}`} className="flex items-center gap-2 font-heading text-sm font-bold">
         <TaskStatusIcon status={status} className={`size-4 ${status === "in_progress" ? "text-accent" : status === "done" ? "text-good" : ""}`} />
         {title}

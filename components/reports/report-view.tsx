@@ -65,7 +65,7 @@ export function ReportView({ report, sharedBy }: { report: Report; sharedBy?: st
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">{s.table.caption}</caption>
                   <thead>
-                    <tr className="border-b border-ink font-heading">
+                    <tr className="border-b border-rule font-heading text-ink-muted">
                       {s.table.head.map((h, j) => (
                         <th key={j} scope="col" className={`py-2 pr-3 ${s.table!.numeric?.includes(j) ? "text-right" : ""}`}>
                           {h}

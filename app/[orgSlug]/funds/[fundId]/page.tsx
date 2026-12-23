@@ -168,7 +168,7 @@ export default async function FundPage({ params }: PageProps<"/[orgSlug]/funds/[
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Latest spending against {fund.name}</caption>
             <thead>
-              <tr className="border-b border-ink font-heading">
+              <tr className="border-b border-rule font-heading text-ink-muted">
                 <th scope="col" className="py-2 pr-3">Date</th>
                 <th scope="col" className="py-2 pr-3">What</th>
                 <th scope="col" className="py-2 pr-3">{t("project")}</th>

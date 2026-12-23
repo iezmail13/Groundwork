@@ -134,11 +134,11 @@ export default async function ParticipantPage({ params, searchParams }: PageProp
         {files.length === 0 ? (
           <p className="text-ink-muted">No files yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="ruled-panel overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <caption className="sr-only">Files for {p.name}</caption>
               <thead>
-                <tr className="border-b border-ink font-heading text-sm">
+                <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                   <th scope="col" className="py-2 pr-4 font-semibold">Name</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">Kind</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
@@ -229,13 +229,13 @@ export default async function ParticipantPage({ params, searchParams }: PageProp
         {marks.length === 0 ? (
           <p className="text-ink-muted">No {lower(t("section.attendance"))} taken for them yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="ruled-panel overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-left">
               <caption className="sr-only">
                 {t("section.attendance")} history for {p.name}
               </caption>
               <thead>
-                <tr className="border-b border-ink font-heading text-sm">
+                <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                   <th scope="col" className="py-2 pr-4 font-semibold">Date</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("event")}</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
@@ -315,11 +315,11 @@ function FileAccessLog({
       {events.length === 0 ? (
         <p className="text-ink-muted">Nobody has added or opened a file for them yet.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="ruled-panel overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-left">
             <caption className="sr-only">Who added, opened, downloaded or deleted their files</caption>
             <thead>
-              <tr className="border-b border-ink font-heading text-sm">
+              <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                 <th scope="col" className="py-2 pr-4 font-semibold">When</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">Who</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">What</th>

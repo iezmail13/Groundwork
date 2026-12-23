@@ -78,7 +78,7 @@ export default async function DiscussionsPage({ params, searchParams }: PageProp
         <table className="w-full text-left">
           <caption className="sr-only">Discussions, latest activity first</caption>
           <thead>
-            <tr className="border-b border-ink font-heading text-sm">
+            <tr className="border-b border-rule font-heading text-ink-muted text-sm">
               <th scope="col" className="py-2 pr-3">Title</th>
               <th scope="col" className="hidden py-2 pr-3 sm:table-cell">Board</th>
               <th scope="col" className="hidden py-2 pr-3 md:table-cell">Started by</th>

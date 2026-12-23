@@ -116,7 +116,7 @@ export function SharePanel({
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Share links, newest first</caption>
           <thead>
-            <tr className="border-b border-ink font-heading">
+            <tr className="border-b border-rule font-heading text-ink-muted">
               <th scope="col" className="py-2 pr-3">Report</th>
               <th scope="col" className="py-2 pr-3">Shared by</th>
               <th scope="col" className="py-2 pr-3">Expires</th>

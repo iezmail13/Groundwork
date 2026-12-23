@@ -692,3 +692,17 @@ dialog.gw-drawer[open] {
 dialog.gw-dialog.gw-dialog-auth {
   max-width: min(480px, calc(100vw - 2rem));
 }
+
+/*
+ * A ruled table inside a bordered panel (D119): 12px corners, 1px rules,
+ * no shadow, and the last row's rule left to the panel's own border.
+ */
+.ruled-panel {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--panel);
+  padding-inline: 1rem;
+}
+.ruled-panel > table > tbody > tr:last-child {
+  border-bottom-width: 0;
+}

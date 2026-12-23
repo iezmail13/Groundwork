@@ -51,11 +51,11 @@ export default async function FundsPage({ params }: PageProps<"/[orgSlug]/funds"
             See and approve spending
           </Link>
         </section>
-        <div className="overflow-x-auto">
+        <div className="ruled-panel overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <caption className="sr-only">Funds and how much of each is allocated</caption>
             <thead>
-              <tr className="border-b border-ink font-heading text-sm">
+              <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                 <th scope="col" className="py-2 pr-4 font-semibold">Fund</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
                 <th scope="col" className="py-2 pr-4 text-right font-semibold">Total</th>

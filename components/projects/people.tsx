@@ -64,11 +64,11 @@ export function ProjectPeople({
         </p>
       ) : null}
       {roster.length ? (
-        <div className="overflow-x-auto">
+        <div className="ruled-panel overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-left">
             <caption className="sr-only">People on this {lower(t("project"))}</caption>
             <thead>
-              <tr className="border-b border-ink font-heading text-sm">
+              <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                 <th scope="col" className="py-2 pr-4 font-semibold">Name</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">Role</th>
                 <th scope="col" className="py-2 font-semibold">

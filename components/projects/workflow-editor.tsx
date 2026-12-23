@@ -99,7 +99,7 @@ export function WorkflowEditor({
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Steps, in order</caption>
         <thead>
-          <tr className="border-b border-ink font-heading">
+          <tr className="border-b border-rule font-heading text-ink-muted">
             <th scope="col" className="py-2 pr-2">#</th>
             <th scope="col" className="py-2 pr-2">Step</th>
             <th scope="col" className="py-2 pr-2">Kind</th>

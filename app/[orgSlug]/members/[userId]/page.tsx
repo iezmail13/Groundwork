@@ -141,13 +141,13 @@ export default async function MemberPage({ params }: PageProps<"/[orgSlug]/membe
         {tasks.length === 0 ? (
           <p className="text-ink-muted">None that you can see.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="ruled-panel overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-left">
               <caption className="sr-only">
                 Open {lower(t("task", "other"))} assigned to {name} that you can see
               </caption>
               <thead>
-                <tr className="border-b border-ink font-heading text-sm">
+                <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                   <th scope="col" className="py-2 pr-4 font-semibold">Title</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">Status</th>

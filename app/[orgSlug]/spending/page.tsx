@@ -215,11 +215,11 @@ function EntryTable({
   caption: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="ruled-panel overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-ink font-heading">
+          <tr className="border-b border-rule font-heading text-ink-muted">
             <th scope="col" className="py-2 pr-3">Date</th>
             <th scope="col" className="py-2 pr-3">What</th>
             <th scope="col" className="py-2 pr-3">{programLabel} · Fund</th>

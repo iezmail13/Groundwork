@@ -136,11 +136,11 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
           <p className="text-sm text-ink-muted" role="status">
             {filtering ? `${docs.length} of ${total ?? docs.length} ${lower(plural)}` : `${docs.length} ${lower(docs.length === 1 ? t("document") : plural)}`}
           </p>
-          <div className="overflow-x-auto">
+          <div className="ruled-panel overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left">
               <caption className="sr-only">{plural}</caption>
               <thead>
-                <tr className="border-b border-ink font-heading text-sm">
+                <tr className="border-b border-rule font-heading text-ink-muted text-sm">
                   <th scope="col" className="py-2 pr-4 font-semibold">Name</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">{t("project")}</th>
                   <th scope="col" className="py-2 pr-4 font-semibold">Tags</th>

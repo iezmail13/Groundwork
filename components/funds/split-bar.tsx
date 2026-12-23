@@ -65,7 +65,7 @@ export function SplitBar({
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-ink font-heading text-sm">
+            <tr className="border-b border-rule font-heading text-ink-muted text-sm">
               <th scope="col" className="py-2 pr-4 font-semibold">
                 Part
               </th>

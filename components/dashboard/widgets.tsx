@@ -293,7 +293,7 @@ export function DashboardCard({
   const id = `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <li className={className}>
-      <section aria-labelledby={id} className="flex h-full flex-col rounded-lg border border-rule bg-canvas">
+      <section aria-labelledby={id} className="flex h-full flex-col rounded-xl border border-rule bg-panel">
         <h3 id={id} className="flex items-center gap-2 border-b border-rule px-4 py-2.5 font-heading text-base font-bold">
           {icon}
           {title}
