@@ -87,19 +87,63 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"chat_channels": {
+                },"chat_attachments": {
                   Row: {
-                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["chat_channel_kind"],"member_a": string | null,"member_b": string | null,"organization_id": string,"project_id": string | null
+                    "channel_id": string,"created_at": string,"file_name": string,"id": string,"message_id": string,"mime_type": string,"organization_id": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["chat_channel_kind"],"member_a"?: string | null,"member_b"?: string | null,"organization_id": string,"project_id"?: string | null
+                    "channel_id": string,"created_at"?: string,"file_name": string,"id"?: string,"message_id": string,"mime_type": string,"organization_id": string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["chat_channel_kind"],"member_a"?: string | null,"member_b"?: string | null,"organization_id"?: string,"project_id"?: string | null
+                    "channel_id"?: string,"created_at"?: string,"file_name"?: string,"id"?: string,"message_id"?: string,"mime_type"?: string,"organization_id"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "chat_attachments_channel_id_organization_id_fkey"
+      columns: ["channel_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "chat_channels"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "chat_attachments_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "chat_messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_attachments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_attachments_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chat_channels": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["chat_channel_kind"],"member_a": string | null,"member_b": string | null,"name": string | null,"organization_id": string,"project_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["chat_channel_kind"],"member_a"?: string | null,"member_b"?: string | null,"name"?: string | null,"organization_id": string,"project_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["chat_channel_kind"],"member_a"?: string | null,"member_b"?: string | null,"name"?: string | null,"organization_id"?: string,"project_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chat_channels_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "chat_channels_member_a_fkey"
       columns: ["member_a"]
 isOneToOne: false
@@ -183,6 +227,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "chat_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chat_team_members": {
+                  Row: {
+                    "added_by": string | null,"channel_id": string,"created_at": string,"organization_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"channel_id": string,"created_at"?: string,"organization_id": string,"user_id": string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"channel_id"?: string,"created_at"?: string,"organization_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chat_team_members_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_team_members_channel_id_organization_id_fkey"
+      columns: ["channel_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "chat_channels"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "chat_team_members_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_team_members_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -1248,6 +1330,9 @@ isOneToOne: false
 "can_manage_project_member":
 { Args: { "membership": string,"org_id": string }; Returns: boolean
                            },
+"can_manage_team":
+{ Args: { "channel": string }; Returns: boolean
+                           },
 "can_read_chat_message":
 { Args: { "channel": string,"sent_at": string }; Returns: boolean
                            },
@@ -1274,6 +1359,9 @@ isOneToOne: false
                            },
 "can_view_channel":
 { Args: { "channel": string }; Returns: boolean
+                           },
+"can_view_chat_file":
+{ Args: { "path": string }; Returns: boolean
                            },
 "can_view_discussion":
 { Args: { "discussion": string }; Returns: boolean
@@ -1304,11 +1392,17 @@ isOneToOne: false
               "user_id": string
             }[]
                            },
+"chat_folder_ok":
+{ Args: { "path": string }; Returns: boolean
+                           },
 "chat_history_start":
 { Args: { "channel": string }; Returns: string
                            },
 "claim_task":
 { Args: { "task_id": string }; Returns: undefined
+                           },
+"create_chat_team":
+{ Args: { "members": (string)[],"org": string,"team_name": string }; Returns: string
                            },
 "create_organization":
 { Args: { "name": string,"preset_key": string }; Returns: {
@@ -1345,6 +1439,9 @@ isOneToOne: false
                            },
 "decline_invitation":
 { Args: { "token": string }; Returns: undefined
+                           },
+"delete_chat_team":
+{ Args: { "channel": string }; Returns: undefined
                            },
 "demo_person":
 { Args: { "full_name": string,"org_id": string,"title": string }; Returns: string
@@ -1385,6 +1482,9 @@ isOneToOne: false
 "in_channel":
 { Args: { "channel": string }; Returns: boolean
                            },
+"in_team":
+{ Args: { "channel": string,"uid": string }; Returns: boolean
+                           },
 "is_demo_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1417,7 +1517,7 @@ isOneToOne: false
                            },
 "my_chat_channels":
 { Args: { "org": string }; Returns: {
-              "id": string,"joined": boolean,"kind": Database["public"]['Enums']["chat_channel_kind"],"last_message_at": string,"muted": boolean,"other_user": string,"project_id": string,"project_name": string,"unread": number
+              "id": string,"joined": boolean,"kind": Database["public"]['Enums']["chat_channel_kind"],"last_message_at": string,"member_count": number,"muted": boolean,"name": string,"other_user": string,"project_id": string,"project_name": string,"unread": number
             }[]
                            },
 "my_membership_id":
@@ -1513,6 +1613,9 @@ isOneToOne: false
 "remove_task_assignee":
 { Args: { "invitation_id"?: string,"membership_id"?: string,"task_id": string }; Returns: undefined
                            },
+"rename_chat_team":
+{ Args: { "channel": string,"team_name": string }; Returns: undefined
+                           },
 "reschedule_event_series":
 { Args: { "from_event": string,"occurrences": Json }; Returns: number
                            },
@@ -1602,7 +1705,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "attendance_status": "present"|"late"|"absent"|"excused","chat_channel_kind": "org"|"project"|"direct","member_role": "owner"|"manager"|"admin"|"staff"|"viewer","notification_type": "assigned"|"claimed"|"completed"|"due_soon"|"overdue"|"invitation_accepted"|"low_attendance"|"direct_message"|"channel_message"|"mention"|"task_comment"|"task_changed"|"discussion","participant_file_action": "uploaded"|"viewed"|"downloaded"|"deleted","participant_file_kind": "waiver"|"medical"|"consent"|"id"|"other","presence_mode": "auto"|"dnd"|"invisible","project_role": "lead"|"admin"|"staff","project_status": "active"|"archived","report_template": "progress"|"resources"|"costs"|"attendance","spending_status": "pending"|"approved"|"rejected","step_kind": "open"|"done","task_assignee_kind": "claimed"|"appointed","task_completion": "any"|"all","task_kind": "general"|"appointed"|"personal","task_priority": "critical"|"high"|"medium"|"low","task_status": "todo"|"in_progress"|"done"
+            "attendance_status": "present"|"late"|"absent"|"excused","chat_channel_kind": "org"|"project"|"direct"|"team","member_role": "owner"|"manager"|"admin"|"staff"|"viewer","notification_type": "assigned"|"claimed"|"completed"|"due_soon"|"overdue"|"invitation_accepted"|"low_attendance"|"direct_message"|"channel_message"|"mention"|"task_comment"|"task_changed"|"discussion","participant_file_action": "uploaded"|"viewed"|"downloaded"|"deleted","participant_file_kind": "waiver"|"medical"|"consent"|"id"|"other","presence_mode": "auto"|"dnd"|"invisible","project_role": "lead"|"admin"|"staff","project_status": "active"|"archived","report_template": "progress"|"resources"|"costs"|"attendance","spending_status": "pending"|"approved"|"rejected","step_kind": "open"|"done","task_assignee_kind": "claimed"|"appointed","task_completion": "any"|"all","task_kind": "general"|"appointed"|"personal","task_priority": "critical"|"high"|"medium"|"low","task_status": "todo"|"in_progress"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1722,7 +1825,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "late", "absent", "excused"],"chat_channel_kind": ["org", "project", "direct"],"member_role": ["owner", "manager", "admin", "staff", "viewer"],"notification_type": ["assigned", "claimed", "completed", "due_soon", "overdue", "invitation_accepted", "low_attendance", "direct_message", "channel_message", "mention", "task_comment", "task_changed", "discussion"],"participant_file_action": ["uploaded", "viewed", "downloaded", "deleted"],"participant_file_kind": ["waiver", "medical", "consent", "id", "other"],"presence_mode": ["auto", "dnd", "invisible"],"project_role": ["lead", "admin", "staff"],"project_status": ["active", "archived"],"report_template": ["progress", "resources", "costs", "attendance"],"spending_status": ["pending", "approved", "rejected"],"step_kind": ["open", "done"],"task_assignee_kind": ["claimed", "appointed"],"task_completion": ["any", "all"],"task_kind": ["general", "appointed", "personal"],"task_priority": ["critical", "high", "medium", "low"],"task_status": ["todo", "in_progress", "done"]
+            "attendance_status": ["present", "late", "absent", "excused"],"chat_channel_kind": ["org", "project", "direct", "team"],"member_role": ["owner", "manager", "admin", "staff", "viewer"],"notification_type": ["assigned", "claimed", "completed", "due_soon", "overdue", "invitation_accepted", "low_attendance", "direct_message", "channel_message", "mention", "task_comment", "task_changed", "discussion"],"participant_file_action": ["uploaded", "viewed", "downloaded", "deleted"],"participant_file_kind": ["waiver", "medical", "consent", "id", "other"],"presence_mode": ["auto", "dnd", "invisible"],"project_role": ["lead", "admin", "staff"],"project_status": ["active", "archived"],"report_template": ["progress", "resources", "costs", "attendance"],"spending_status": ["pending", "approved", "rejected"],"step_kind": ["open", "done"],"task_assignee_kind": ["claimed", "appointed"],"task_completion": ["any", "all"],"task_kind": ["general", "appointed", "personal"],"task_priority": ["critical", "high", "medium", "low"],"task_status": ["todo", "in_progress", "done"]
           }
         }
 } as const
