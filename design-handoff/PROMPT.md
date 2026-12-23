@@ -9,6 +9,14 @@ Read CLAUDE.md, AGENTS.md and docs/BRIEF.md. This task conflicts with several st
 5. Viewer role: add a `viewer` role that is read-only. Chat and whiteboards honour it.
 Run `npm run check:labels` throughout. Every label goes through `t()`.
 
+## Reference screenshots (in design-handoff/screenshots/)
+Look at these before coding. They are mockups with invented data, not the final UI. Match the look and structure, not the sample content.
+- 01-programs-tabs-light.png and 02-programs-tabs-dark.png: the target shell and style for EVERY page. Sidebar, tab strip, top bar, page header, tabs, filter pills, ruled table, progress bars and status badges. Ignore the "Your apps / Finance" card and "All apps" link in these images; they are out of scope.
+- 03-whiteboards-list-light.png and 04-whiteboards-list-dark.png: the Whiteboards list page.
+- 05-whiteboard-live-light.png and 06-whiteboard-live-dark.png: a live board with coloured cursors and the presence list.
+- 07-chat-light.png and 08-chat-dark.png: the full-screen Chat workspace with its own tab strip.
+Fonts are in design-handoff/fonts/ (IBM Plex Sans Condensed, OFL licence). Copy them into the app and load them with next/font/local.
+
 ## Design tokens (light / dark)
 - bg #FFFFFF / #1E1D1B; panel #FFFFFF / #262624; alt #F6F7FC / #2B2A27; rule #E1E5F0 / #3A3936
 - ink #1F1E1D / #F3F1EC; muted #5B6178 / #A8A59D
