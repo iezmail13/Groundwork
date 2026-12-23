@@ -785,3 +785,49 @@ The owner reported that a weekly repeat showed up every day, more each week; tha
   - **Program items.** These still come only from the programs the person is on, so an owner's feed isn't everything they can see. Creators join their programs automatically.
   - **Format.** Checked against a standard iCalendar parser (Python `icalendar`, outside the app).
   - **Updates.** Calendar apps refresh subscriptions on their own schedule: about an hour for Apple, and up to a day in Google and Outlook.
+
+## D119: The design handoff (new look, tab strip, whiteboards, chat workspace, viewer role)
+
+The owner supplied a design handoff (`design-handoff/PROMPT.md` and eight reference screenshots, light and dark). It restyles the app, adds a browser-style tab strip, Whiteboards, and a full-screen Chat workspace, and adds a read-only viewer role. Several of its points override standing rules. Each is recorded here before building, as the handoff asks. Nothing for a separate Finance app or an app Hub is built. The Finances sidebar group and its pages are untouched.
+
+- **Colour (replaces D83 and D110; D84 and D85 stay).** The navy and bone base gives way to the handoff's token set.
+  - **Light.** bg #FFFFFF, panel #FFFFFF, alt #F6F7FC (the sidebar and tab strip), rule #E1E5F0, ink #1F1E1D, muted #5B6178.
+  - **Dark.** A warm near-black charcoal, never navy: bg #1E1D1B, panel #262624, alt #2B2A27, rule #3A3936, ink #F3F1EC, muted #A8A59D.
+  - **Brand.** Cobalt #3B5BDB in light and #8EA2F5 in dark, with tints #EEF1FD and #2B3150. Cobalt is the new default accent. An org's or person's chosen accent (D84) still replaces it for buttons, links, active states and focus, and is still lightness-adjusted to pass 4.5:1 (D85).
+  - **Sidebar.** The accent no longer colours the sidebar (D110 is withdrawn). The sidebar is the quiet alt surface in both modes. The current item is a brand tint with a filled brand icon and a bold label.
+  - **Meaning colours, fixed and never themeable.** ok #1F7A4D / #4CC38A (green), warn #C2410C / #FFA94D, bad #DC2626 / #FF6B6B (red), risk #FF922B / #FFA94D (orange). Charts default to blue (the brand). Priority colours stay as D83 set them.
+  - **Cursor colours.** One per editor on a whiteboard: #3B5BDB, #C2328F, #0B7A7C, #7048E8, #8A5A2B, #4B5563, each with a lighter dark-mode variant. These and presence are the only coloured rings. Avatars and tab icons keep a plain 1px rule border.
+  - **Contrast.** `lib/theme/theme.ts` keeps rejecting anything under 4.5:1 for text (3:1 for marks), in both modes, and its unit tests cover the new tokens. Filled badges carry dark text on orange and in dark mode, and white text on light-mode red.
+  - **Shape.** No drop shadows, 1px rules, 12px panel corners, pill badges. Interaction shows through border and translate, as before.
+- **Fonts (replaces the Archivo rule).** Headings and chrome use IBM Plex Sans Condensed (Regular, Medium, SemiBold, Bold), loaded locally with `next/font/local` from the supplied files, which are under the SIL Open Font License. Body text and tables stay Source Sans 3. Archivo is dropped.
+- **Icons: `@phosphor-icons/react` replaces `lucide-react`.** Written reason for the package: the handoff specifies Phosphor because it has the weights the design relies on. Active nav and tab icons use the fill weight, badges use bold, and everything else uses regular. Lucide has a single stroke weight and no filled forms. Phosphor is MIT-licensed, tree-shakes per icon, and has no runtime dependencies. `lucide-react` is removed in the same change, so the app ships one icon set.
+- **Status and progress.**
+  - **Progress bars.** Always brand cobalt, outlined, with the percentage as text. A bar never changes colour.
+  - **Status.** A separate badge, each with its own icon and word:
+    - On track: outlined green with a check.
+    - At risk: filled orange with a warning.
+    - Overdue: filled red with a warning octagon and the word "Overdue".
+    - Planning: outlined blue with a compass.
+  - **Filled means a problem.** Filled badges are reserved for problems. Overdue and at-risk rows also get a 3px left edge in the matching colour. Status is never colour alone.
+- **Shell and tab strip.**
+  - **Tab strip.** A browser-style strip sits above the top bar. Each tab is a page the person has open, with an icon, a name and a close button. Dashboard is pinned and can't be closed. Going to a page from the sidebar opens or focuses its tab, and closing a tab moves focus to its neighbour. Open tabs persist per user and organization in `localStorage`, so the server stores nothing. It is a `tablist` with arrow-key navigation, a visible focus ring and 44px touch targets.
+  - **Top bar.** Search (Ctrl K), "Quick add", help, the notification bell with its count, and the avatar.
+  - **One filled primary.** Each page has a single filled primary action.
+- **Viewer role (extends the role ladder).** `viewer` is added below staff: owner (4) > manager (3) > admin (2) > staff (1) > viewer (0). The handoff's "admin, member, viewer" maps onto this ladder: owners and managers are its admins, and admins and staff are its members.
+  - **Read-only everywhere, in the database.** Every org-scoped table gets restrictive insert, update and delete policies that refuse viewers, so no permissive policy can let one write.
+  - **What a viewer may still write.** Only what is personal to them and changes nobody's work: reading notifications, their chat read marks, their dashboard layout, presence, and their own profile.
+  - **Grants and projects.** Viewers can be invited and granted like any other role. On a project, a viewer's ceiling is staff, but they still can't write.
+  - **Chat and whiteboards.** Viewers read chat but can't post, and see whiteboards but can't edit them.
+- **Whiteboards (new scope).**
+  - **Tables.** `whiteboards`, `whiteboard_objects` (sticky notes, shapes, text, connectors and drawn strokes, one row each) and `whiteboard_sessions`. All are org-scoped, with RLS in the same migration and pgTAP coverage.
+  - **Who can see a board.** A board may belong to a program, and visibility follows the program (`can_view_project`). A board on no program is visible to the whole organization.
+  - **Access.** Edit or view, by role: staff and above edit, viewers view. A board's owner may make it view-only for everyone below manager.
+  - **Join by code or link.** Each board has a six-digit join code. The code only finds a board the person could already see. It grants nothing, and only members of the org can join.
+  - **Scheduling.** A board can be scheduled as an ordinary event linked to it, so it appears on the calendar, in reminders and in the ICS feed with no new calendar path.
+  - **Realtime.** Cursors and presence travel over Supabase Realtime broadcast and presence, which are not stored. Objects are persisted rows, and changes arrive through Realtime `postgres_changes`, filtered by RLS. Boards can be pinned to the dashboard.
+- **Chat workspace (replaces the slide-out chat; extends D90 and D106).**
+  - **Layout.** Chat becomes a full-screen workspace: an icon rail, a chat sidebar (Everyone, Teams, Programs, Direct messages), the conversation, and a members panel. It has its own tab strip of open conversations.
+  - **Teams.** A new channel kind for named private groups with a member list. People see the teams they belong to, and owners and managers see all teams. Direct messages keep D90: only their two people, with no owner exception.
+  - **Attachments.** These were out of scope and are now in (the owner's decision). Files go to the private `documents` bucket, under the same `{organization_id}/{uuid}-{filename}` path, 25 MB limit and allow-list, downloaded through signed URLs. Each attachment is a `documents` row linked to the message, so `can_view_channel()` and the documents policies both apply. Without a document, nothing is reachable.
+  - **Viewers.** Viewers read but can't post.
+  - **Presence dots.** Filled green means online, and a hollow ring means offline, with the word available to screen readers.
