@@ -214,11 +214,11 @@ test("main flows: sign in, project, task, move, event, document, preset, dashboa
   const notes = await page.request.get((await page.request.get((await notesLink.getAttribute("href"))!, { maxRedirects: 0 })).headers().location!);
   expect(notes.headers()["content-type"]).toContain("text/markdown");
   await page.getByLabel("Search by name or tag").fill("checklists");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page).toHaveURL(/q=checklists/);
   await expect(docLink).toBeVisible();
   await page.getByLabel("Search by name or tag").fill("launch-check");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(docLink).toBeVisible();
   // downloading goes through a short-lived signed URL that serves the file
   const href = await docLink.getAttribute("href");
@@ -227,7 +227,7 @@ test("main flows: sign in, project, task, move, event, document, preset, dashboa
   expect(redirect.headers().location).toContain("/storage/v1/object/sign/documents/");
   expect(await (await page.request.get(redirect.headers().location!)).text()).toContain("book venue");
   await page.getByLabel("Search by name or tag").fill("nonexistent-zebra");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("No documents match")).toBeVisible();
 
   // 7. Switch the preset and watch the whole UI relabel.
@@ -300,7 +300,7 @@ test("invitations: invite, accept by magic link, change role, remove, last-owner
 
   await page.getByLabel("Email", { exact: true }).fill(invitee);
   // an owner can hand out every role, highest first
-  await expect(page.getByLabel("Role", { exact: true }).locator("option")).toHaveText(["Owner", "Manager", "Admin", "Staff"]);
+  await expect(page.getByLabel("Role", { exact: true }).locator("option")).toHaveText(["Owner", "Manager", "Admin", "Staff", "Viewer"]);
   await page.getByLabel("Role", { exact: true }).selectOption("manager");
   await page.getByRole("button", { name: "Invite", exact: true }).click();
   const link = await page.getByLabel("Invite link", { exact: true }).inputValue();
@@ -363,8 +363,8 @@ test("role ladder: managers grant only lower roles, staff see settings read-only
   await expect(owner.getByText("Owner", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove Jordan Ellis" })).toHaveCount(0);
   // a manager can change and invite only the ranks below them
-  await expect(page.getByLabel("Role for Marcus Chen").locator("option")).toHaveText(["Admin", "Staff"]);
-  await expect(page.getByLabel("Role", { exact: true }).locator("option")).toHaveText(["Admin", "Staff"]);
+  await expect(page.getByLabel("Role for Marcus Chen").locator("option")).toHaveText(["Admin", "Staff", "Viewer"]);
+  await expect(page.getByLabel("Role", { exact: true }).locator("option")).toHaveText(["Admin", "Staff", "Viewer"]);
   await expect(page.getByRole("button", { name: "Transfer ownership" })).toHaveCount(0);
 
   const context = await browser.newContext();
@@ -807,7 +807,7 @@ test("attendance: roster, check-in, reports, archiving and permanent deletion", 
   await expect(page.getByRole("heading", { level: 1, name: "Attendance" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Amara Okafor" })).toBeVisible();
   await page.getByLabel("Search by name").fill("Samir");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("link", { name: "Samir Haddad" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Amara Okafor" })).toHaveCount(0);
 

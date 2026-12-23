@@ -43,7 +43,14 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onMove = () => setOpen(false);
+    // close when the name moves away from the card, but not for a scroll event
+    // that was already on its way when the card opened (momentum scrolling,
+    // or a scroll into view just before the click)
+    const placedAt = buttonRef.current?.getBoundingClientRect();
+    const onMove = () => {
+      const now = buttonRef.current?.getBoundingClientRect();
+      if (!placedAt || !now || Math.abs(now.top - placedAt.top) > 2 || Math.abs(now.left - placedAt.left) > 2) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     window.addEventListener("resize", onMove);

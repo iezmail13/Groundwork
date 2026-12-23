@@ -60,7 +60,7 @@ test("dark mode is saved to the profile and follows the person to a new device",
   expect(html).toMatch(/<html[^>]*data-theme="dark"/);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(12, 28, 53)");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(21, 25, 28)");
 
   // another browser: no cookie yet, so it learns the mode from the profile
   const other = await signIn(browser, "Sofia Alvarez");
@@ -95,17 +95,19 @@ test("an org accent applies to every member, and a personal accent overrides it 
   };
   await restore();
   try {
-    expect(await accentOf(staff)).toBe("#0006BF");
-    // the default accent keeps the navy sidebar
-    expect(await railOf(staff)).toBe("#163260");
+    expect(await accentOf(staff)).toBe("#2560EB");
+    // the sidebar is the quiet off-white surface from the logo (D123)
+    expect(await railOf(staff)).toBe("#F5F7FA");
 
     await saveBranding(manager, "Teal");
     expect(await accentOf(manager)).toBe(teal);
-    // a chosen accent colours the sidebar too, with its own deep version for dark mode (D110)
-    expect(await railOf(manager)).toBe(deriveTokens("light", "#0F766E").rail);
+    // an accent never colours the sidebar (D119, D123): it stays the alt surface in both modes
+    expect(await railOf(manager)).toBe("#F5F7FA");
     const sheets = await manager.evaluate(() => Array.from(document.querySelectorAll("style"), (el) => el.textContent ?? "").join("\n"));
     expect(sheets).toContain(`:root[data-theme="dark"]{`);
-    expect(sheets).toContain(`--rail:${deriveTokens("dark", "#0F766E").rail};`);
+    expect(sheets).toContain(`--rail:#1F2428;`);
+    // only the current item's tint follows the accent
+    expect(sheets).toContain(`--rail-active:${deriveTokens("light", "#0F766E").railActive};`);
     await visit(staff, `${ORG}/dashboard`);
     expect(await accentOf(staff)).toBe(teal);
     // the Branding tab is read-only for staff
@@ -141,10 +143,14 @@ test("an org accent applies to every member, and a personal accent overrides it 
   }
 });
 
-test("a logo upload rejects SVG and oversize files, and removing it restores the Groundwork logo", async ({ browser }) => {
+test("a logo upload rejects SVG and oversize files, and removing it restores the default mark", async ({ browser }) => {
   const page = await signIn(browser, "Priya Shah");
   const sidebar = page.getByRole("complementary", { name: "Sidebar" });
-  await expect(sidebar.getByRole("link", { name: "Groundwork home" })).toBeVisible();
+  // the organization switcher at the top of the sidebar carries the org's mark (D119)
+  const orgMark = sidebar.getByRole("button", { name: /^Organization: Northside Youth Collective/ });
+  await expect(orgMark).toBeVisible();
+  await expect(orgMark.locator("img")).toHaveCount(0);
+  await expect(sidebar.getByText("Powered by Groundwork")).toHaveCount(0);
   await visit(page, `${ORG}/settings?view=branding`);
   const file = page.getByLabel("Upload logo");
 
@@ -167,16 +173,16 @@ test("a logo upload rejects SVG and oversize files, and removing it restores the
   await page.getByRole("button", { name: "Save logo" }).click();
   await expect(page.getByText("Logo saved.")).toBeVisible();
 
+  // the org's logo replaces its initial, and Groundwork stays credited (D86)
   await visit(page, `${ORG}/dashboard`);
-  await expect(sidebar.getByRole("link", { name: "Northside Youth Collective home" })).toBeVisible();
+  await expect(orgMark.locator("img")).toHaveAttribute("src", /\/storage\/v1\/object\/sign\//);
   await expect(sidebar.getByText("Powered by Groundwork")).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Groundwork home" })).toHaveCount(0);
 
   await visit(page, `${ORG}/settings?view=branding`);
   await page.getByRole("button", { name: "Remove logo" }).click();
-  await expect(page.getByText("Logo removed. The Groundwork logo is back.")).toBeVisible();
+  await expect(page.getByText("Logo removed. The sidebar shows your initial again.")).toBeVisible();
   await visit(page, `${ORG}/dashboard`);
-  await expect(sidebar.getByRole("link", { name: "Groundwork home" })).toBeVisible();
+  await expect(orgMark.locator("img")).toHaveCount(0);
   await expect(sidebar.getByText("Powered by Groundwork")).toHaveCount(0);
   await page.context().close();
 });

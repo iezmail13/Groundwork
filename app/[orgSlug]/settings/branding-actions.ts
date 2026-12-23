@@ -128,7 +128,7 @@ export async function removeLogo(_prev: ActionState, formData: FormData): Promis
   const previous = d.variant === "dark" ? org?.logo_dark_path : org?.logo_path;
   if (previous) await supabase.storage.from(BUCKET).remove([previous]);
   revalidateOrg();
-  return success(d.variant === "dark" ? "Dark-mode logo removed." : "Logo removed. The Groundwork logo is back.");
+  return success(d.variant === "dark" ? "Dark-mode logo removed." : "Logo removed. The sidebar shows your initial again.");
 }
 
 const appearanceInput = z.object({
