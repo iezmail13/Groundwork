@@ -21,7 +21,6 @@ import { getUnreadCount, queueDueNotifications } from "@/lib/notifications";
 import { ChatProvider } from "@/components/chat/chat";
 import { getChatUnread } from "@/lib/chat";
 import { DemoBanner } from "@/components/demo/demo-banner";
-import { PageTabs } from "@/components/shell/page-tabs";
 import { SearchButton } from "@/components/shell/search-dialog";
 import { AccountMenu, HelpButton, QuickAdd } from "@/components/shell/top-bar-controls";
 import { getShellCounts } from "@/lib/shell-counts";
@@ -114,7 +113,6 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
           <div className="flex min-w-0 flex-1 flex-col">
             {ctx.org.demo_expires_at ? <DemoBanner expiresAt={ctx.org.demo_expires_at} /> : null}
             <TopBar
-              tabs={<PageTabs orgSlug={ctx.org.slug} userId={ctx.userId} flags={flags} />}
               search={<SearchButton orgSlug={ctx.org.slug} />}
               actions={actions}
               notice={<ScheduledMaintenanceBanner setting={maintenance} timeZone={ctx.tz} />}

@@ -116,6 +116,21 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
         title={plural}
         tabsLabel={`${plural} views`}
         tabs={VIEWS.map((v) => ({ label: viewLabel[v], count: counts[v], href: href({ view: v }), active: view === v }))}
+        filters={
+          <FilterPills
+            label={`Which ${lower(plural)}`}
+            pills={[
+              { label: "Everyone’s", href: href({ who: "all" }), active: who === "all" },
+              { label: "I’m in charge", href: href({ who: "mine" }), active: who === "mine" },
+              {
+                label: "Needs attention",
+                href: href({ who: "attention" }),
+                active: who === "attention",
+                icon: <CircleAlert aria-hidden className="size-4" />,
+              },
+            ]}
+          />
+        }
         actions={
           <>
             <ProgramLeadFilter
@@ -130,19 +145,6 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
         }
       />
 
-      <FilterPills
-        label={`Which ${lower(plural)}`}
-        pills={[
-          { label: "Everyone’s", href: href({ who: "all" }), active: who === "all" },
-          { label: "I’m in charge", href: href({ who: "mine" }), active: who === "mine" },
-          {
-            label: "Needs attention",
-            href: href({ who: "attention" }),
-            active: who === "attention",
-            icon: <CircleAlert aria-hidden className="size-4" />,
-          },
-        ]}
-      />
 
       {shown.length === 0 ? (
         rows.length === 0 ? (
