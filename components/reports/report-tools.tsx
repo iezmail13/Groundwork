@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Link2, Printer } from "lucide-react";
+import { Copy, Download, Link2, Printer } from "@/components/ui/icons";
 import { createShareLink, recordPrint, revokeShareLink } from "@/app/[orgSlug]/reports/actions";
 
 type Params = { orgSlug: string; template: string; projectId: string; from: string; to: string };

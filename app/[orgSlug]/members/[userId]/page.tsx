@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, Pencil } from "lucide-react";
+import { ArrowLeft, Mail, Pencil } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Avatar } from "@/components/people/avatar";

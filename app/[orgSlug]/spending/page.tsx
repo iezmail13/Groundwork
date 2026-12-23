@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CircleCheck, Clock, XCircle } from "lucide-react";
+import { CircleCheck, Clock, XCircle } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { DecisionButtons, ReceiptButton, SpendingForm, WithdrawButton } from "@/components/spending/spending-form";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Check, Clock, Flag, ListChecks, TriangleAlert } from "lucide-react";
+import { CalendarDays, Check, Clock, Flag, ListChecks, TriangleAlert } from "@/components/ui/icons";
 import { BarList, BigNumber, Donut, StackedBars, TrendLine } from "@/components/charts/charts";
 import { SplitBar } from "@/components/funds/split-bar";
 import { formatMoney, formatShare } from "@/lib/money";

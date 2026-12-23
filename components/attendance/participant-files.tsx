@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Trash2, Upload } from "lucide-react";
+import { Trash2, Upload } from "@/components/ui/icons";
 import {
   deleteParticipantFile,
   finishParticipantUpload,

@@ -2,7 +2,7 @@
 
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
-import { History } from "lucide-react";
+import { History } from "@/components/ui/icons";
 import { loadRecentActivity, type RecentActivityItem } from "@/app/[orgSlug]/activity/actions";
 import { activityIcon } from "@/components/activity/activity-icons";
 import { TopBarPanel } from "@/components/shell/top-bar-panel";

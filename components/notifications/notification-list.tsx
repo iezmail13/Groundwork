@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCheck } from "lucide-react";
+import { CheckCheck } from "@/components/ui/icons";
 import { markAllNotificationsRead, markNotification } from "@/app/[orgSlug]/notifications/actions";
 import { NOTIFICATION_ICONS, NOTIFICATION_TONE } from "@/components/shell/notification-bell";
 import { Button } from "@/components/ui/button";

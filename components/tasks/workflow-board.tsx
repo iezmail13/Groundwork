@@ -30,7 +30,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CircleCheck, CircleDot, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleDot, TriangleAlert } from "@/components/ui/icons";
 import { moveTaskToStep } from "@/app/[orgSlug]/tasks/workflow-actions";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";

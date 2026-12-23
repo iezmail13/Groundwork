@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/ui/icons";
 import { sendMagicLink } from "@/app/login/actions";
 import { idle } from "@/lib/action-state";
 import { Field, Input } from "@/components/ui/field";

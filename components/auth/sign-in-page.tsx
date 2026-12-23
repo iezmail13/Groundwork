@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 import { MarketingShell } from "@/components/marketing/shell";
 import { DataGridHero } from "@/components/ui/data-grid-hero";
 import { SignInPanel, type SignInMode } from "./sign-in-panel";

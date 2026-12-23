@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BellRing, CalendarRange, ChartNoAxesColumn, ClipboardCheck, Clock, Flag, ListChecks, PiggyBank, Users } from "lucide-react";
+import { BellRing, CalendarRange, ChartNoAxesColumn, ClipboardCheck, Clock, Flag, ListChecks, PiggyBank, Users } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Dashboard, type WidgetSlot } from "@/components/dashboard/dashboard";
 import {

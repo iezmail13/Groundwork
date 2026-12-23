@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Download, FileText, Lock, Pin, PinOff, Search, SearchX, X } from "lucide-react";
+import { Download, FileText, Lock, Pin, PinOff, Search, SearchX, X } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";

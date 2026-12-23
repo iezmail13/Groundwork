@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@/components/ui/icons";
 import { DueBadge, NeedsAssigneeBadge, PriorityFlag, ProjectDot, TaskStatusBadge } from "./badges";
 import { assigneeIds } from "@/lib/task-filters";
 import { TaskDoneBox } from "./task-checkbox";

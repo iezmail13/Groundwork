@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarPlus, Check, Copy, RefreshCw, X } from "lucide-react";
+import { CalendarPlus, Check, Copy, RefreshCw, X } from "@/components/ui/icons";
 import { makeCalendarFeed, turnOffCalendarFeed } from "@/app/[orgSlug]/settings/calendar-feed-actions";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/terminology/context";

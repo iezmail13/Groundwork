@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
-import { Check, ImageUp, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Check, ImageUp, Monitor, Moon, Sun, Trash2 } from "@/components/ui/icons";
 import {
   finishLogoUpload,
   removeLogo,

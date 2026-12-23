@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock } from "@/components/ui/icons";
 import { setTaskStatus } from "@/app/[orgSlug]/tasks/actions";
 import { canMoveTask, type Role } from "@/lib/roles";
 import { useViewer } from "@/lib/viewer";
@@ -82,7 +82,7 @@ export function TaskCheckbox({
         aria-label={`Done: ${title} (only someone on it, or ranked at or above whoever made it, can change it)`}
         className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted text-ink-muted"
       >
-        {checked ? <Check aria-hidden className="size-3" strokeWidth={3} /> : <Lock aria-hidden className="size-2.5" />}
+        {checked ? <Check aria-hidden className="size-3" weight="bold" /> : <Lock aria-hidden className="size-2.5" />}
       </span>
     );
   }
@@ -99,7 +99,7 @@ export function TaskCheckbox({
         checked ? "border-good bg-good text-canvas" : "border-ink bg-canvas hover:bg-panel"
       }`}
     >
-      {checked ? <Check aria-hidden className="size-3" strokeWidth={3} /> : null}
+      {checked ? <Check aria-hidden className="size-3" weight="bold" /> : null}
     </button>
   );
 }

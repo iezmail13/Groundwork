@@ -19,8 +19,8 @@ import {
   TrendingDown,
   TriangleAlert,
   UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/ui/icons";
 import {
   loadNotifications,
   markAllNotificationsRead,
@@ -30,7 +30,7 @@ import {
 import type { NotificationItem, NotificationType } from "@/lib/notifications";
 import { TopBarPanel } from "@/components/shell/top-bar-panel";
 
-export const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
+export const NOTIFICATION_ICONS: Record<NotificationType, IconType> = {
   assigned: UserPlus,
   claimed: Hand,
   completed: CircleCheck,

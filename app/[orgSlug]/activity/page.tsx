@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { activityIcon } from "@/components/activity/activity-icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterMenu } from "@/components/ui/filter-menu";

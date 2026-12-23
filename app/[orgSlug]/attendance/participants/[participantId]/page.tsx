@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Archive, ArrowLeft, CircleCheck, Download, Eye, X } from "lucide-react";
+import { Archive, ArrowLeft, CircleCheck, Download, Eye, X } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";

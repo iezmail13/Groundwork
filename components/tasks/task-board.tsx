@@ -16,7 +16,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { EyeOff, GripVertical, User } from "lucide-react";
+import { EyeOff, GripVertical, User } from "@/components/ui/icons";
 import { moveTask } from "@/app/[orgSlug]/tasks/actions";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";

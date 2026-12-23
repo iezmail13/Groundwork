@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useCallback, useState } from "react";
-import { CalendarClock, CalendarPlus, CheckSquare, ListChecks, Lock, MapPin, Plus, Square, Trash2, TriangleAlert } from "lucide-react";
+import { CalendarClock, CalendarPlus, CheckSquare, ListChecks, Lock, MapPin, Plus, Square, Trash2, TriangleAlert } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/terminology/context";

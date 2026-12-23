@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Mail, UserRound } from "lucide-react";
+import { Mail, UserRound } from "@/components/ui/icons";
 import { Avatar } from "@/components/people/avatar";
 import { PresenceBadge } from "@/components/people/presence";
 import { MessageButton } from "@/components/chat/message-button";

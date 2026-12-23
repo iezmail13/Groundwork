@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, Clock, OctagonAlert, TriangleAlert } from "lucide-react";
+import { CircleCheck, Clock, OctagonAlert, TriangleAlert } from "@/components/ui/icons";
 import { BUDGET_LABEL, BUDGET_TONE, type BudgetStatus } from "@/lib/budget";
 import { formatMoney, formatShare } from "@/lib/money";
 import type { FundBudget } from "@/lib/spending";

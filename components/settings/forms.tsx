@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Copy, UserPlus } from "lucide-react";
+import { ArrowLeft, Copy, UserPlus } from "@/components/ui/icons";
 import { inviteMember, setPreset, updateOrganization } from "@/app/[orgSlug]/settings/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

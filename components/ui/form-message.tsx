@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "@/components/ui/icons";
 import type { ActionState } from "@/lib/action-state";
 
 /** Announces the result of a form submission (icon + text, never colour alone). */

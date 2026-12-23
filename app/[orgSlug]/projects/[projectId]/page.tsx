@@ -19,7 +19,7 @@ import {
   PiggyBank,
   Plus,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import {
   AttendanceWidget,
   DashboardCard,

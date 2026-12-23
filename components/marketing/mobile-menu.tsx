@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/ui/icons";
 import { SITE_LINKS } from "./masthead";
 
 /** The masthead's links on small screens: a disclosure that slides down. */

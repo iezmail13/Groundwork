@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ui/icons";
 import { finishUpload, requestUpload } from "@/app/[orgSlug]/documents/actions";
 import { createClient } from "@/lib/supabase/client";
 import { failure, idle, invalid, type ActionState } from "@/lib/action-state";

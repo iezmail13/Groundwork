@@ -15,7 +15,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Bell, BellOff, MessagesSquare, Pencil, Plus, Send, Trash2, Users, X } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, MessagesSquare, Pencil, Plus, Send, Trash2, Users, X } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/terminology/context";
 import { Avatar } from "@/components/people/avatar";

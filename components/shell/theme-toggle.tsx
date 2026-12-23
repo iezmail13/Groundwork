@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { Check, Monitor, Moon, Sun } from "@/components/ui/icons";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { setThemeMode } from "@/app/actions/theme";
 import type { ThemeMode } from "@/lib/theme/mode";

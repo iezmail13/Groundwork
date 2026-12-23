@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogIn } from "lucide-react";
+import { LogIn } from "@/components/ui/icons";
 import { LoginForm } from "@/components/auth/login-form";
 import { Button } from "@/components/ui/button";
 import { DEMO_USERS, devShortcutEnabled, googleSignInEnabled } from "@/lib/demo";

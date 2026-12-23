@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 
 /**
  * A page shown over the one underneath (D117), for the intercepted /login and

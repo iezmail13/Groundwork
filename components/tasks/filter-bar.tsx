@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ArrowDownWideNarrow, X } from "lucide-react";
+import { ArrowDownWideNarrow, X } from "@/components/ui/icons";
 import { inputClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { FilterMenu } from "@/components/ui/filter-menu";

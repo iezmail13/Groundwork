@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/ui/icons";
 import { deleteParticipant } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

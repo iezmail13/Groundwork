@@ -25,8 +25,8 @@ import {
   Settings,
   Wallet,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/ui/icons";
 import { Logo, Wordmark } from "@/components/logo";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { useT } from "@/lib/terminology/context";
@@ -360,14 +360,14 @@ function SidebarBody({
   );
 }
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+type NavItem = { href: string; label: string; icon: IconType };
 /** A page under a heading: an icon is optional, and `exact` keeps an overview page from matching the pages under it. */
-type SubItem = { href: string; label: string; icon?: LucideIcon; exact?: boolean };
-type NavGroupEntry = { label: string; icon: LucideIcon; href?: string; items: SubItem[] };
+type SubItem = { href: string; label: string; icon?: IconType; exact?: boolean };
+type NavGroupEntry = { label: string; icon: IconType; href?: string; items: SubItem[] };
 type NavEntry = NavItem | NavGroupEntry;
 
 /** A sub-item's icon, or a small dot for pages that are just names (like each program). */
-function NavIcon({ icon: Icon }: { icon?: LucideIcon }) {
+function NavIcon({ icon: Icon }: { icon?: IconType }) {
   return Icon ? (
     <Icon aria-hidden className="size-5 shrink-0" />
   ) : (

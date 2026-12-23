@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { LogOut, Trash2, UserPlus, Users } from "lucide-react";
+import { LogOut, Trash2, UserPlus, Users } from "@/components/ui/icons";
 import { addAllAdmins, addProjectMember, changeProjectRole, removeProjectMember } from "@/app/[orgSlug]/projects/actions";
 import { idle } from "@/lib/action-state";
 import { canManageProjectMember, grantableProjectRoles, type ProjectRole, type Role } from "@/lib/roles";

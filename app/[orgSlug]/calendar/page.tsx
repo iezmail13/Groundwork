@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { CalendarView, type CalendarItem } from "@/components/calendar/calendar-view";
 import { buttonClass } from "@/components/ui/button";

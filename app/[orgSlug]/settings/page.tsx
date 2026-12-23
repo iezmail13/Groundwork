@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CircleCheck, Lock } from "lucide-react";
+import { CircleCheck, Lock } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { InviteForm, OrganizationForm, PresetForm, type PresetChoice } from "@/components/settings/forms";
 import { MembersTable, PendingInvites, TransferOwnership } from "@/components/settings/members";

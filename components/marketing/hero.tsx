@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { DataGridHero } from "@/components/ui/data-grid-hero";
 

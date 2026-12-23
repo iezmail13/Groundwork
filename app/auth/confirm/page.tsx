@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { LogIn } from "@/components/ui/icons";
 import { AuthFrame } from "@/components/auth/auth-frame";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { safeNext } from "@/lib/safe-next";

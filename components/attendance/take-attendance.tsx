@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CheckCheck, Save } from "lucide-react";
+import { CheckCheck, Save } from "@/components/ui/icons";
 import { saveAttendance } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

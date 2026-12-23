@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
-import { Check, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from "lucide-react";
+import { Check, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from "@/components/ui/icons";
 import { saveDashboardLayout } from "@/app/[orgSlug]/dashboard/actions";
 import { DEFAULT_LAYOUT, SIZE_CLASSES, type DashboardLayout, type WidgetId, type WidgetLayout, type WidgetSize } from "@/lib/dashboard-layout";
 import { Button } from "@/components/ui/button";

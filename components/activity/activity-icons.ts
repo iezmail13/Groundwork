@@ -7,11 +7,11 @@ import {
   ListChecks,
   PiggyBank,
   Users,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/ui/icons";
 
 /** The icon for each kind of thing in the activity log (D103). */
-export const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+export const ACTIVITY_ICONS: Record<string, IconType> = {
   project: FolderKanban,
   task: ListChecks,
   event: CalendarDays,
@@ -22,4 +22,4 @@ export const ACTIVITY_ICONS: Record<string, LucideIcon> = {
   report: FileChartColumn,
 };
 
-export const activityIcon = (entityType: string): LucideIcon => ACTIVITY_ICONS[entityType] ?? ListChecks;
+export const activityIcon = (entityType: string): IconType => ACTIVITY_ICONS[entityType] ?? ListChecks;

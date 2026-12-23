@@ -1,4 +1,4 @@
-import { CircleCheck, OctagonAlert, TriangleAlert } from "lucide-react";
+import { CircleCheck, OctagonAlert, TriangleAlert } from "@/components/ui/icons";
 import type { Report, ReportTone } from "@/lib/report-model";
 
 const TONE: Record<Exclude<ReportTone, null>, { word: string; icon: typeof CircleCheck; cls: string }> = {

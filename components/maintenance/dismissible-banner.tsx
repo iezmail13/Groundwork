@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 
 // Session storage can throw (private windows, blocked storage), so every
 // access is guarded and the banner simply shows again if it can't remember.

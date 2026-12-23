@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Archive, ArchiveRestore } from "lucide-react";
+import { Archive, ArchiveRestore } from "@/components/ui/icons";
 import { setParticipantsArchived } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

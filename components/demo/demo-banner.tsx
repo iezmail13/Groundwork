@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, LogOut } from "lucide-react";
+import { Clock, LogOut } from "@/components/ui/icons";
 import { endDemo } from "@/app/demo/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 

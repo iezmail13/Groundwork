@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BellOff, ImageUp, Trash2 } from "lucide-react";
+import { BellOff, ImageUp, Trash2 } from "@/components/ui/icons";
 import {
   finishPhotoUpload,
   removePhoto,

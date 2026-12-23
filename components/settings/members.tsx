@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useActionState, useState } from "react";
-import { Copy, Crown, Trash2, X } from "lucide-react";
+import { Copy, Crown, Trash2, X } from "@/components/ui/icons";
 import { changeRole, removeMember, revokeInvitation, transferOwnership } from "@/app/[orgSlug]/settings/actions";
 import { idle } from "@/lib/action-state";
 import { canManageMember, canManageOrg, grantableRoles, type Role } from "@/lib/roles";

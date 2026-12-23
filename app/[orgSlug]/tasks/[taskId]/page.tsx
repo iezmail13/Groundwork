@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, EyeOff } from "lucide-react";
+import { ArrowLeft, ExternalLink, EyeOff } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { DueBadge, NeedsAssigneeBadge, PriorityFlag, TaskStatusBadge } from "@/components/tasks/badges";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/ui/icons";
 import { TaskForm } from "@/components/tasks/task-form";
 import { ClaimButton } from "@/components/tasks/claim-button";
 import { getTaskFormData } from "@/lib/task-form-data";

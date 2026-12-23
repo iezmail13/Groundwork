@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, X } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { AddAllocationForm, DeleteFundButton, EditAllocationButton, FundButton } from "@/components/funds/fund-forms";

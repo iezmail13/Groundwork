@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ListChecks, Plus, SearchX } from "lucide-react";
+import { ListChecks, Plus, SearchX } from "@/components/ui/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";

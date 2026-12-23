@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Plus, Trash2 } from "@/components/ui/icons";
 import { saveWorkflow } from "@/app/[orgSlug]/projects/[projectId]/workflow-actions";
 import { inputClass } from "@/components/ui/field";
 

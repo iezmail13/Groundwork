@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { EyeOff, Share2, Trash2, UserPlus, Users } from "lucide-react";
+import { EyeOff, Share2, Trash2, UserPlus, Users } from "@/components/ui/icons";
 import { deleteTask, saveTask } from "@/app/[orgSlug]/tasks/actions";
 import { idle } from "@/lib/action-state";
 import { PresenceBadge } from "@/components/people/presence";

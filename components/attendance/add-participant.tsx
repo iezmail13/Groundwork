@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ClipboardPaste, Plus, Trash2, UserPlus } from "lucide-react";
+import { ClipboardPaste, Plus, Trash2, UserPlus } from "@/components/ui/icons";
 import { addParticipants } from "@/app/[orgSlug]/attendance/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

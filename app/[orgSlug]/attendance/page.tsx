@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CalendarX, CircleCheck, Download, Lock, Search, UsersRound } from "lucide-react";
+import { CalendarX, CircleCheck, Download, Lock, Search, UsersRound } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";

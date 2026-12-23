@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { PlayCircle } from "lucide-react";
+import { PlayCircle } from "@/components/ui/icons";
 import { startDemo } from "@/app/demo/actions";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";

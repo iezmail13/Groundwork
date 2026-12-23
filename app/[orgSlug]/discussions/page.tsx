@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { StartDiscussionForm } from "@/components/discussions/discussion-forms";
 import { getOrgContext } from "@/lib/org";

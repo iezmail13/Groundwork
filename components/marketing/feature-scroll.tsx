@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 
 export type Feature = {
   id: string;
