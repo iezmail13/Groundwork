@@ -863,6 +863,21 @@ The owner reviewed the restyled Programs page and asked for four changes, which 
     - `lg`, `icon` and `icon-sm` button sizes, and a `link` button variant.
   - **Colours.** All of it uses theme tokens.
 
+## D122: Chat, as built (the workspace from D119)
+
+- **Where it lives.** Chat is a full-screen page at /chat. The app sidebar stays as the rail, and the old slide-out panel is gone. Its list of conversations comes first, then the open conversation, then its people (a toggle on screens narrower than xl). On a phone, the list and the conversation take turns, with a back button. The open conversation is in the address (`?c=`), so links, reloads and notifications land on it; `?chat=` on any page still opens it. There are no tabs (D120).
+- **Teams.** A team is a fourth conversation kind beside Everyone, programs and direct messages. It is a private group with a name, and is listed under Teams.
+  - Anyone at staff rank or above can start one. Its people are in `chat_team_members`.
+  - A team is visible to its people, plus owners and managers. That follows the D90 rule that owners can see anything that isn't a direct message.
+  - Its starter, and owners and managers, can rename it, add or remove people, or delete it. Anyone can leave.
+  - Team history is complete from the start, unlike program channels, whose history starts when you joined.
+- **Files.** Messages can carry up to 10 files, with the same 25 MB limit and allow-list as documents.
+  - Files sit in the private documents bucket under `{org}/chat/{conversation}/`. Restrictive storage policies let only people who can see the conversation upload there, so they never become documents rows or appear on the Documents page.
+  - `chat_attachments` records each file. The server action takes its size and type from storage, not from the browser. Links are signed for an hour.
+  - Images show inline. A message that is only files takes their names as its text, so notifications and search still read sensibly.
+- **Reading.** Messages are split by day ("Today", "Yesterday", then the date). A "New messages" line marks where you stopped reading, and stays put for the whole visit. Emoji come from a small fixed picker, inserted as text; there are no reactions.
+- **Viewers** (D119) can read every conversation they can see, but have no composer and can't start teams. The database refuses their writes anyway.
+
 ## D123: The colour scheme follows the logo (replaces D119's cobalt and warm charcoal)
 
 The owner asked that the colour scheme follow the cube logo (D121).

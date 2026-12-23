@@ -631,6 +631,18 @@ async function main() {
     await db.from("chat_channels").insert({ organization_id: org.id, kind: "direct", member_a: a, member_b: b }).select("id").single(),
     "direct conversation",
   ).id;
+  // a team (D119): a private group conversation
+  const tutors = must(
+    await db.from("chat_channels").insert({ organization_id: org.id, kind: "team", name: "Tutors", created_by: priya }).select("id").single(),
+    "team",
+  ).id;
+  must(
+    await db
+      .from("chat_team_members")
+      .insert([priya!, marcus!, jordan!].map((user_id) => ({ organization_id: org.id, channel_id: tutors, user_id, added_by: priya })))
+      .select("user_id"),
+    "team people",
+  );
   const say = (channel_id: string, sender_id: string, body: string, minutes: number) => ({
     organization_id: org.id,
     channel_id,
@@ -648,6 +660,9 @@ async function main() {
         say(hcChannel, marcus!, `The snack cupboard is nearly empty, <@${priya}>. I'll restock it before Thursday.`, 95),
         say(direct, priya!, "Could you cover the reading corner set-up next week?", 45),
         say(direct, marcus!, "Yes, Tuesday works for me.", 40),
+        say(tutors, priya!, "Reading levels for the new grade 5s are in. I'll share the sheet tomorrow.", 60 * 26),
+        say(tutors, jordan!, "Thanks, Priya. Let's pair the new readers with Marcus on Tuesdays.", 60 * 25),
+        say(tutors, marcus!, "Happy to. I'll bring the levelled book bins.", 30),
       ])
       .select("id"),
     "chat messages",
