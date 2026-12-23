@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Plus, X } from "@/components/ui/icons";
 import { Menu, menuItemClass } from "@/components/ui/menu";
 import { useT } from "@/lib/terminology/context";
@@ -20,6 +20,36 @@ import { sectionKeyOf, sections, type SectionFlags } from "./sections";
 type OpenTab = { path: string; href: string; title: string };
 
 const MAX_TABS = 12;
+const CHANGE = "gw-tabs-change";
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CHANGE, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function writeTabs(key: string, tabs: OpenTab[]) {
+  localStorage.setItem(key, JSON.stringify(tabs));
+  window.dispatchEvent(new Event(CHANGE));
+}
+
+/** The saved tabs, keeping only well-formed ones inside this organization. */
+function parseTabs(raw: string | null, orgSlug: string): OpenTab[] {
+  try {
+    const saved = JSON.parse(raw ?? "[]") as unknown;
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .filter((x): x is OpenTab => typeof x?.path === "string" && typeof x?.href === "string" && typeof x?.title === "string")
+      .filter((x) => x.path.startsWith(`/${orgSlug}/`) && x.href.startsWith(`/${orgSlug}/`))
+      .slice(0, MAX_TABS);
+  } catch {
+    // a corrupt entry starts afresh
+    return [];
+  }
+}
 
 export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: string; flags: SectionFlags }) {
   const t = useT();
@@ -29,31 +59,22 @@ export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: 
   const all = useMemo(() => sections(t, flags), [t, flags]);
   const dashboardPath = `/${orgSlug}/dashboard`;
 
-  const [tabs, setTabs] = useState<OpenTab[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(storageKey) ?? "[]",
+    () => null,
+  );
+  const loaded = raw !== null;
+  const tabs = useMemo(() => parseTabs(raw, orgSlug), [raw, orgSlug]);
+  const setTabs = useCallback(
+    (update: (prev: OpenTab[]) => OpenTab[]) => {
+      const prev = parseTabs(localStorage.getItem(storageKey), orgSlug);
+      const next = update(prev);
+      if (next !== prev) writeTabs(storageKey, next);
+    },
+    [storageKey, orgSlug],
+  );
   const tabRefs = useRef(new Map<string, HTMLAnchorElement>());
-
-  // restore the saved tabs once, on the client
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]") as unknown;
-      if (Array.isArray(saved)) {
-        setTabs(
-          saved
-            .filter((x): x is OpenTab => typeof x?.path === "string" && typeof x?.href === "string" && typeof x?.title === "string")
-            .filter((x) => x.path.startsWith(`/${orgSlug}/`) && x.href.startsWith(`/${orgSlug}/`))
-            .slice(0, MAX_TABS),
-        );
-      }
-    } catch {
-      // a corrupt entry starts afresh
-    }
-    setLoaded(true);
-  }, [storageKey, orgSlug]);
-
-  useEffect(() => {
-    if (loaded) localStorage.setItem(storageKey, JSON.stringify(tabs));
-  }, [tabs, loaded, storageKey]);
 
   const sectionOf = useCallback(
     (path: string) => all.find((s) => s.key === sectionKeyOf(path)) ?? all[0]!,
@@ -71,7 +92,9 @@ export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: 
       const isSection = pathname === `/${orgSlug}/${section.key}`;
       return isSection || !fromDocument ? section.label : fromDocument;
     };
-    const upsert = () =>
+    // add: open (or refresh) this page's tab; later title updates only
+    // refresh it, so a tab closed in the meantime stays closed
+    const upsert = (add: boolean) =>
       setTabs((prev) => {
         const title = read();
         const i = prev.findIndex((x) => x.path === pathname);
@@ -81,13 +104,13 @@ export function PageTabs({ orgSlug, userId, flags }: { orgSlug: string; userId: 
           next[i] = { path: pathname, href, title };
           return next;
         }
-        return [...prev, { path: pathname, href, title }].slice(-MAX_TABS);
+        return add ? [...prev, { path: pathname, href, title }].slice(-MAX_TABS) : prev;
       });
-    upsert();
+    upsert(true);
     // the title arrives with the page's metadata, a moment after navigation
-    const timer = window.setTimeout(upsert, 400);
+    const timer = window.setTimeout(() => upsert(false), 400);
     return () => window.clearTimeout(timer);
-  }, [pathname, loaded, dashboardPath, orgSlug, sectionOf]);
+  }, [pathname, loaded, dashboardPath, orgSlug, sectionOf, setTabs]);
 
   const list: OpenTab[] = [{ path: dashboardPath, href: dashboardPath, title: all[0]!.label }, ...tabs];
   const activeIndex = Math.max(
