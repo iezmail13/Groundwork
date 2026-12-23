@@ -825,6 +825,11 @@ The owner supplied a design handoff (`design-handoff/PROMPT.md` and eight refere
   - **Join by code or link.** Each board has a six-digit join code. The code only finds a board the person could already see. It grants nothing, and only members of the org can join.
   - **Scheduling.** A board can be scheduled as an ordinary event linked to it, so it appears on the calendar, in reminders and in the ICS feed with no new calendar path.
   - **Realtime.** Cursors and presence travel over Supabase Realtime broadcast and presence, which are not stored. Objects are persisted rows, and changes arrive through Realtime `postgres_changes`, filtered by RLS. Boards can be pinned to the dashboard.
+- **Whiteboards, as built.** Three things differ from the plan above.
+  - **No `whiteboard_sessions` table.** Who is on a board is Realtime presence, which is never stored, so there is nothing to keep.
+  - **Changes travel over a private broadcast topic.** A trigger sends each object change to `whiteboard:{id}:changes`. Cursors and presence use `whiteboard:{id}:live`. `can_use_realtime_topic()` lets in only people who can see the board, so `postgres_changes` isn't used.
+  - **No per-board view-only switch.** A board is read-only for viewers and when its program is archived. Owners and managers can still delete any board.
+  - **The rest is as planned.** Scheduling a board adds an ordinary event that links back to it, and pinning is a flag on the board that the dashboard lists.
 - **Chat workspace (replaces the slide-out chat; extends D90 and D106).**
   - **Layout.** Chat becomes a full-screen workspace: an icon rail, a chat sidebar (Everyone, Teams, Programs, Direct messages), the conversation, and a members panel. It has its own tab strip of open conversations.
   - **Teams.** A new channel kind for named private groups with a member list. People see the teams they belong to, and owners and managers see all teams. Direct messages keep D90: only their two people, with no owner exception.

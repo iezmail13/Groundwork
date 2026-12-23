@@ -297,6 +297,8 @@ export function WhiteboardCanvas({
       setDrawing([[x, y]]);
       return;
     }
+    // keep the browser from moving focus to the page after the editor opens
+    e.preventDefault();
     const o = blank(tool, x, y);
     void insert(o);
     setSelected(o.id);
@@ -522,7 +524,7 @@ export function WhiteboardCanvas({
             {list.map((o) => {
               const isSel = o.id === selected || o.id === connectFrom;
               const c = COLORS[(o.color as Color) ?? "yellow"]?.value ?? COLORS.yellow.value;
-              const label = `${KIND_LABEL[o.kind as Kind]}${o.body ? `: ${o.body}` : ""}`;
+              const label = `${KIND_LABEL[o.kind as Kind]}${o.body ? `: ${o.body}` : hasText(o.kind) ? " (empty)" : ""}`;
               if (o.kind === "connector") {
                 const a = o.from_id ? objects.get(o.from_id) : undefined;
                 const b = o.to_id ? objects.get(o.to_id) : undefined;
@@ -682,8 +684,12 @@ export function WhiteboardCanvas({
 function TextEditor({ initial, label, onDone, onCancel }: { initial: string; label: string; onDone: (body: string) => void; onCancel: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    ref.current?.focus();
-    ref.current?.select();
+    // after the pointer event that opened it has finished
+    const id = requestAnimationFrame(() => {
+      ref.current?.focus();
+      ref.current?.select();
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
   return (
     <textarea

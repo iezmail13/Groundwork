@@ -32,11 +32,11 @@ test("a board updates live for everyone on it, with their cursors", async ({ bro
   // Jordan's cursor shows on Priya's screen with his name
   const board = jordan.getByRole("group", { name: "Board" });
   const box = (await board.boundingBox())!;
-  for (let i = 0; i < 5; i++) await jordan.mouse.move(box.x + 300 + i * 10, box.y + 600);
+  for (let i = 0; i < 5; i++) await jordan.mouse.move(box.x + 300 + i * 10, box.y + 60);
   await expect(priya.getByRole("group", { name: "Board" }).getByText("Jordan Ellis")).toBeVisible({ timeout: 15000 });
 
   // Jordan adds a sticky note and writes in it; it appears for Priya
-  await jordan.getByRole("button", { name: "Sticky note", exact: true }).click();
+  await jordan.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Sticky note" }).click();
   await board.click({ position: { x: 1100, y: 500 } });
   const editor = jordan.getByRole("textbox", { name: "Sticky note text" });
   await editor.fill("Field trip to the museum");
@@ -48,7 +48,7 @@ test("a board updates live for everyone on it, with their cursors", async ({ bro
   const note = priya.getByRole("button", { name: "Sticky note: Field trip to the museum" });
   await expect(note).toBeVisible();
 
-  // Priya moves it with the keyboard and deletes it; it's gone for Jordan too
+  // Priya deletes it from the keyboard; it's gone for Jordan too
   await note.focus();
   await priya.keyboard.press("Delete");
   await expect(jordan.getByRole("button", { name: "Sticky note: Field trip to the museum" })).toHaveCount(0, { timeout: 15000 });
