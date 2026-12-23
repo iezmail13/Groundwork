@@ -785,3 +785,12 @@ The owner reported that a weekly repeat showed up every day, more each week; tha
   - **Program items.** These still come only from the programs the person is on, so an owner's feed isn't everything they can see. Creators join their programs automatically.
   - **Format.** Checked against a standard iCalendar parser (Python `icalendar`, outside the app).
   - **Updates.** Calendar apps refresh subscriptions on their own schedule: about an hour for Apple, and up to a day in Google and Outlook.
+
+## D119: Demo teammates and GoTrue's token columns
+
+`public.demo_person()` (D115) made each demo's pretend teammates by inserting straight into `auth.users`, and left GoTrue's string token columns NULL. GoTrue reads those columns into plain Go strings, so once any demo had started, `GET /admin/users` (`supabase.auth.admin.listUsers`) failed with "converting NULL to string is unsupported" and the client saw "Database error finding users". `npm run seed` failed after the e2e demo spec, and any admin user listing in production would fail the same way while demo users existed.
+
+- **The fix.** A new migration, `20261223000100_demo_people_token_columns.sql`, redefines `demo_person()` to write `''` to `confirmation_token`, `recovery_token`, `email_change_token_new`, `email_change`, `email_change_token_current`, `reauthentication_token`, `phone_change` and `phone_change_token`, as GoTrue's own inserts do. The D115 migration is not edited, because it has already run on deployed databases.
+- **Existing rows.** The same migration backfills demo teammates already created (addresses ending `@demo.groundwork.invalid`) with `coalesce(column, '')`. It touches no other account.
+- **Grants.** `create or replace` keeps the function's grants; the migration restates the revoke from `public`, `anon` and `authenticated` so it stands on its own.
+- **Coverage.** `supabase/tests/33_demo_people_token_columns.test.sql` starts a demo and checks that none of its accounts has a NULL in those columns, that it really made its three teammates, and that `demo_person()` stays internal. It fails against the old function.
