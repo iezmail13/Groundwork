@@ -687,6 +687,58 @@ async function main() {
     "discussion reply",
   );
 
+  // a whiteboard on Homework Club, pinned to the dashboard (D119)
+  const board = must(
+    await db
+      .from("whiteboards")
+      .insert({ organization_id: org.id, project_id: HC, title: "Winter term planning", pinned: true, created_by: priya })
+      .select("id")
+      .single(),
+    "whiteboard",
+  ).id;
+  // every row names all the same columns: a bulk insert fills missing ones with null
+  const sticky = (x: number, y: number, color: string, body: string) => ({
+    id: crypto.randomUUID(),
+    organization_id: org.id,
+    whiteboard_id: board,
+    kind: "sticky",
+    x,
+    y,
+    w: 180,
+    h: 150,
+    color,
+    body,
+    created_by: priya,
+    updated_by: priya,
+  });
+  const notes = [
+    sticky(120, 120, "yellow", "Chess club on Tuesdays"),
+    sticky(360, 120, "yellow", "Reading challenge: 10 books by March"),
+    sticky(600, 120, "green", "Ask the library for a class set"),
+    sticky(360, 360, "blue", "Survey the kids before the break"),
+  ];
+  must(
+    await db
+      .from("whiteboard_objects")
+      .insert([
+        { id: crypto.randomUUID(), organization_id: org.id, whiteboard_id: board, kind: "text", x: 120, y: 40, w: 420, h: 48, color: "grey", body: "Ideas for January", created_by: priya, updated_by: priya },
+        ...notes,
+        { id: crypto.randomUUID(), organization_id: org.id, whiteboard_id: board, kind: "rect", x: 840, y: 120, w: 220, h: 120, color: "purple", body: "Decide by Dec 20", created_by: priya, updated_by: priya },
+      ])
+      .select("id"),
+    "whiteboard notes",
+  );
+  must(
+    await db
+      .from("whiteboard_objects")
+      .insert([
+        { organization_id: org.id, whiteboard_id: board, kind: "connector", from_id: notes[1]!.id, to_id: notes[2]!.id, color: "grey", created_by: priya, updated_by: priya },
+        { organization_id: org.id, whiteboard_id: board, kind: "connector", from_id: notes[1]!.id, to_id: notes[3]!.id, color: "grey", created_by: priya, updated_by: priya },
+      ])
+      .select("id"),
+    "whiteboard connectors",
+  );
+
   // work the seed marked done has no one who finished it: those notifications would only say "Someone"
   must(
     await db.from("notifications").delete().eq("organization_id", org.id).eq("type", "completed").is("actor_id", null).select("id"),

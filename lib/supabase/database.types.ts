@@ -1055,6 +1055,94 @@ isOneToOne: false
       referencedColumns: ["id","project_id"]
     }
                   ]
+                },"whiteboard_objects": {
+                  Row: {
+                    "body": string,"color": string,"created_at": string,"created_by": string | null,"from_id": string | null,"h": number,"id": string,"kind": string,"organization_id": string,"points": Json | null,"to_id": string | null,"updated_at": string,"updated_by": string | null,"w": number,"whiteboard_id": string,"x": number,"y": number,"z": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"color"?: string,"created_at"?: string,"created_by"?: string | null,"from_id"?: string | null,"h"?: number,"id"?: string,"kind": string,"organization_id": string,"points"?: Json | null,"to_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"w"?: number,"whiteboard_id": string,"x"?: number,"y"?: number,"z"?: number
+                  }
+                  Update: {
+                    "body"?: string,"color"?: string,"created_at"?: string,"created_by"?: string | null,"from_id"?: string | null,"h"?: number,"id"?: string,"kind"?: string,"organization_id"?: string,"points"?: Json | null,"to_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"w"?: number,"whiteboard_id"?: string,"x"?: number,"y"?: number,"z"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whiteboard_objects_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboard_objects_from_id_fkey"
+      columns: ["from_id"]
+isOneToOne: false
+      referencedRelation: "whiteboard_objects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboard_objects_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboard_objects_to_id_fkey"
+      columns: ["to_id"]
+isOneToOne: false
+      referencedRelation: "whiteboard_objects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboard_objects_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboard_objects_whiteboard_id_fkey"
+      columns: ["whiteboard_id"]
+isOneToOne: false
+      referencedRelation: "whiteboards"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whiteboards": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"created_by_role": Database["public"]['Enums']["member_role"] | null,"event_id": string | null,"id": string,"join_code": string,"organization_id": string,"pinned": boolean,"project_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_role"?: Database["public"]['Enums']["member_role"] | null,"event_id"?: string | null,"id"?: string,"join_code"?: string,"organization_id": string,"pinned"?: boolean,"project_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_role"?: Database["public"]['Enums']["member_role"] | null,"event_id"?: string | null,"id"?: string,"join_code"?: string,"organization_id"?: string,"pinned"?: boolean,"project_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whiteboards_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboards_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboards_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whiteboards_project_id_organization_id_fkey"
+      columns: ["project_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
                 },"workflow_steps": {
                   Row: {
                     "created_at": string,"id": string,"kind": Database["public"]['Enums']["step_kind"],"name": string,"organization_id": string,"position": number,"project_id": string,"wip_limit": number | null
@@ -1136,6 +1224,9 @@ isOneToOne: false
 "can_edit_task":
 { Args: { "task_id": string }; Returns: boolean
                            },
+"can_edit_whiteboard":
+{ Args: { "board": string }; Returns: boolean
+                           },
 "can_grant_project_role":
 { Args: { "project_id": string,"role": Database["public"]['Enums']["project_role"] }; Returns: boolean
                            },
@@ -1204,6 +1295,9 @@ isOneToOne: false
                            },
 "can_view_task_activity":
 { Args: { "entity": string,"org": string }; Returns: boolean
+                           },
+"can_view_whiteboard":
+{ Args: { "board": string }; Returns: boolean
                            },
 "chat_channel_people":
 { Args: { "channel": string }; Returns: {
@@ -1300,6 +1394,12 @@ isOneToOne: false
 "is_own_profile_photo":
 { Args: { "object_name": string }; Returns: boolean
                            },
+"is_viewer":
+{ Args: { "org_id": string }; Returns: boolean
+                           },
+"join_whiteboard":
+{ Args: { "code": string }; Returns: string
+                           },
 "last_step":
 { Args: { "k": Database["public"]['Enums']["step_kind"],"project": string }; Returns: string
                            },
@@ -1345,6 +1445,9 @@ isOneToOne: false
 { Args: { "org_id": string }; Returns: number
                            },
 "my_verified_email":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"new_whiteboard_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "notification_muted":
@@ -1490,6 +1593,12 @@ isOneToOne: false
                            },
 "user_can_view_task":
 { Args: { "task_id": string,"uid": string }; Returns: boolean
+                           },
+"viewer_writable_tables":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"whiteboard_org":
+{ Args: { "board": string }; Returns: string
                            }
           }
           Enums: {

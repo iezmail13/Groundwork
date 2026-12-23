@@ -14,5 +14,9 @@ export async function getShellCounts(ctx: OrgContext): Promise<{ tasks: number; 
     .eq("organization_id", ctx.org.id)
     .neq("status", "done")
     .eq("task_assignees.membership_id", ctx.membershipId);
-  return { tasks: tasks ?? 0, whiteboards: 0 };
+  const { count: whiteboards } = await supabase
+    .from("whiteboards")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", ctx.org.id);
+  return { tasks: tasks ?? 0, whiteboards: whiteboards ?? 0 };
 }
