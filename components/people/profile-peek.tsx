@@ -18,6 +18,14 @@ export type PeekPerson = {
   role: string;
 };
 
+/** Where the card sits against the window, and whether it opened above the name. */
+type Placement = { top?: number; bottom?: number; left: number; above: boolean };
+
+function placeBy(name: DOMRect, above: boolean): Placement {
+  const left = Math.max(8, Math.min(name.left, window.innerWidth - 336));
+  return above ? { bottom: window.innerHeight - name.top + 8, left, above } : { top: name.bottom + 8, left, above };
+}
+
 /**
  * A person's name that opens a short profile card where they appear (D112):
  * photo, title, online status, email, their role here, a message button and a
@@ -26,7 +34,7 @@ export type PeekPerson = {
 export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href: string; isYou: boolean }) {
   const [open, setOpen] = useState(false);
   // placed against the window, so a scrolling table around the name can't clip it
-  const [at, setAt] = useState<{ top?: number; bottom?: number; left: number } | null>(null);
+  const [at, setAt] = useState<Placement | null>(null);
   const cardId = useId();
   const headingId = useId();
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -43,13 +51,18 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    // close when the name moves away from the card, but not for a scroll event
-    // that was already on its way when the card opened (momentum scrolling,
-    // or a scroll into view just before the click)
-    const placedAt = buttonRef.current?.getBoundingClientRect();
+    // The card follows the name when the page or a table scrolls, and closes
+    // once the name has left the screen. It never closes just because a scroll
+    // event arrived: one can land right after the click that opened it (a
+    // scroll into view, or momentum scrolling), whatever order they come in.
+    let frame = 0;
     const onMove = () => {
-      const now = buttonRef.current?.getBoundingClientRect();
-      if (!placedAt || !now || Math.abs(now.top - placedAt.top) > 2 || Math.abs(now.left - placedAt.left) > 2) setOpen(false);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = buttonRef.current?.getBoundingClientRect();
+        if (!r || r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) setOpen(false);
+        else setAt((now) => (now ? placeBy(r, now.above) : now));
+      });
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
@@ -60,6 +73,7 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
       document.removeEventListener("pointerdown", onPointer);
       window.removeEventListener("resize", onMove);
       window.removeEventListener("scroll", onMove, true);
+      cancelAnimationFrame(frame);
     };
   }, [open]);
 
@@ -72,11 +86,8 @@ export function ProfilePeek({ person, href, isYou }: { person: PeekPerson; href:
         aria-controls={cardId}
         onClick={() => {
           const r = buttonRef.current?.getBoundingClientRect();
-          if (r) {
-            const left = Math.max(8, Math.min(r.left, window.innerWidth - 336));
-            // opens above the name when there isn't room for the card below it
-            setAt(window.innerHeight - r.bottom < 280 ? { bottom: window.innerHeight - r.top + 8, left } : { top: r.bottom + 8, left });
-          }
+          // opens above the name when there isn't room for the card below it
+          if (r) setAt(placeBy(r, window.innerHeight - r.bottom < 280));
           setOpen(!open);
         }}
         className="inline-flex items-center gap-2 rounded-md text-left font-semibold hover:underline"
