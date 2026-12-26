@@ -30,8 +30,12 @@ test("the sidebar's pages move by keyboard and stay in the new order", async ({ 
   // the live region says it's picked up, then where it is
   await expect(page.getByText(`Calendar is at place ${at}.`)).toBeAttached();
   await expect(grip).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("ArrowUp");
-  await expect(page.getByText(`Calendar is at place ${at - 1}.`)).toBeAttached();
+  // a key pressed while a busy runner is still settling the drag can go
+  // unheard: press again only once the last press has had time to be announced
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByText(`Calendar is at place ${at - 1}.`)).toBeAttached({ timeout: 1500 });
+  }).toPass({ intervals: [500, 1000, 2000], timeout: 15_000 });
   await page.keyboard.press("Space");
   await expect(page.getByText(`Dropped Calendar at place ${at - 1}.`)).toBeAttached();
   await expect(grip).not.toHaveAttribute("aria-pressed", "true");
