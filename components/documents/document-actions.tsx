@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "@/components/ui/icons";
 import { deleteDocument, updateDocument } from "@/app/[orgSlug]/documents/actions";
 import { idle } from "@/lib/action-state";
 import { useT } from "@/lib/terminology/context";

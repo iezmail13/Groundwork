@@ -1,4 +1,4 @@
-import { File, FileImage, FileSpreadsheet, FileText, Presentation } from "lucide-react";
+import { File, FileImage, FileSpreadsheet, FileText, Presentation } from "@/components/ui/icons";
 
 export function FileIcon({ mime, className = "size-5" }: { mime: string; className?: string }) {
   if (mime.startsWith("image/")) return <FileImage aria-hidden className={className} />;

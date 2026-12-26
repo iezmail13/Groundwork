@@ -1,24 +1,32 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "rail";
-type Size = "sm" | "md";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "rail" | "text" | "link";
+type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-heading font-semibold whitespace-nowrap transition-[transform,border-color,background-color] duration-150 disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-px";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-heading font-bold whitespace-nowrap transition-[transform,border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 active:translate-y-px";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary border border-primary hover:-translate-y-px",
+  primary: "bg-accent text-on-accent border border-accent hover:-translate-y-px",
   secondary: "bg-canvas text-ink border border-rule hover:border-ink",
-  ghost: "text-ink border border-transparent hover:border-rule hover:bg-panel",
-  // destructive: no red, so it's an outlined button with bold text and an icon
-  danger: "bg-canvas text-ink border-2 border-ink hover:bg-panel",
+  ghost: "text-ink border border-transparent hover:border-rule hover:bg-alt",
+  // a text button in the accent, like "Filter" in a page header (D119)
+  text: "text-accent border border-transparent hover:border-rule",
+  // destructive: outlined in the "bad" colour, with bold text and an icon
+  danger: "bg-canvas text-bad-ink border-2 border-bad hover:bg-bad-tint",
   rail: "text-rail-ink border border-transparent hover:bg-rail-hover",
+  // reads as a link but acts as a button
+  link: "text-accent border border-transparent underline-offset-4 hover:underline",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-[0.95rem]",
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-5 text-base",
+  lg: "h-12 px-7 text-lg",
+  // square, for a lone icon: give it an aria-label
+  icon: "size-11",
+  "icon-sm": "size-9",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "") {

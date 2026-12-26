@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "@/components/ui/icons";
 import type { ActionState } from "@/lib/action-state";
 
 /** Announces the result of a form submission (icon + text, never colour alone). */
@@ -8,7 +8,7 @@ export function FormMessage({ state, className = "" }: { state: ActionState; cla
       {state.message && state.status !== "idle" ? (
         <p
           className={`flex items-start gap-2 text-sm ${
-            state.status === "error" ? "font-semibold" : ""
+            state.status === "error" ? "font-semibold text-bad-ink" : "text-good-ink"
           }`}
         >
           {state.status === "error" ? (

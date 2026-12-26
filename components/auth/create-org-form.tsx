@@ -32,13 +32,13 @@ export function CreateOrgForm({ presets, defaultName }: { presets: PresetOption[
         <p className="-mt-1 mb-1 text-sm text-ink-muted">You can change this, or rename anything, later in Settings.</p>
         <div className="divide-y divide-rule border-y border-rule">
           {presets.map((p, i) => (
-            <label key={p.key} className="flex cursor-pointer items-start gap-3 py-3 hover:bg-panel has-[:checked]:bg-panel">
+            <label key={p.key} className="flex cursor-pointer items-start gap-3 py-3 hover:bg-alt has-[:checked]:bg-alt">
               <input
                 type="radio"
                 name="preset"
                 value={p.key}
                 defaultChecked={i === 0}
-                className="mt-1 size-4 accent-[var(--ink)]"
+                className="mt-1 size-4 accent-[var(--accent)]"
               />
               <span>
                 <span className="block font-heading font-semibold">{p.name}</span>
