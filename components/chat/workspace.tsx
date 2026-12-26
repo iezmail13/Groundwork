@@ -468,6 +468,7 @@ function Conversation({
   onChanged,
   onGone,
   version,
+  openHref,
 }: {
   orgSlug: string;
   channel: ChatChannel;
@@ -480,6 +481,8 @@ function Conversation({
   onChanged: () => void;
   onGone: () => void;
   version: number;
+  /** Set when the conversation sits inside another page: a link to it in Chat, and no people panel. */
+  openHref?: string;
 }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -604,9 +607,11 @@ function Conversation({
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-rule px-4 py-3">
-          <button type="button" onClick={onBack} aria-label="All conversations" className="inline-flex size-10 items-center justify-center rounded-md hover:bg-alt md:hidden">
-            <ArrowLeft aria-hidden className="size-5" />
-          </button>
+          {openHref ? null : (
+            <button type="button" onClick={onBack} aria-label="All conversations" className="inline-flex size-10 items-center justify-center rounded-md hover:bg-alt md:hidden">
+              <ArrowLeft aria-hidden className="size-5" />
+            </button>
+          )}
           <ChannelMark channel={channel} people={people} />
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-heading text-lg leading-tight font-bold">{title}</h2>
@@ -625,15 +630,24 @@ function Conversation({
             {muted ? <BellOff aria-hidden className="size-4" /> : <Bell aria-hidden className="size-4" />}
             {muted ? "Muted" : "Mute"}
           </button>
-          <button
-            type="button"
-            aria-pressed={showPeople}
-            onClick={onTogglePeople}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-rule px-3 font-heading text-sm font-semibold hover:border-ink-muted xl:hidden"
-          >
-            <Users aria-hidden className="size-4" />
-            People
-          </button>
+          {openHref ? (
+            <Link
+              href={openHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-rule px-3 font-heading text-sm font-semibold hover:border-ink-muted"
+            >
+              Open in Chat
+            </Link>
+          ) : (
+            <button
+              type="button"
+              aria-pressed={showPeople}
+              onClick={onTogglePeople}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-rule px-3 font-heading text-sm font-semibold hover:border-ink-muted xl:hidden"
+            >
+              <Users aria-hidden className="size-4" />
+              People
+            </button>
+          )}
         </header>
 
         <div
@@ -720,19 +734,59 @@ function Conversation({
         </div>
       </div>
 
-      <PeoplePanel
+      {openHref ? null : (
+        <PeoplePanel
+          orgSlug={orgSlug}
+          channel={channel}
+          me={me}
+          people={people}
+          here={here}
+          canManage={Boolean(data?.canManage)}
+          className={showPeople ? "flex" : "hidden xl:flex"}
+          onChanged={() => {
+            void load();
+            onChanged();
+          }}
+          onGone={onGone}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * A program's own chat channel inside its page (D125): the same conversation
+ * as under Chat, so people can talk without leaving the program.
+ */
+export function ProgramChat({
+  orgSlug,
+  channel,
+  me,
+  people,
+  canPost,
+}: {
+  orgSlug: string;
+  channel: ChatChannel;
+  me: string;
+  people: Record<string, ChatPerson>;
+  canPost: boolean;
+}) {
+  const chat = useChat();
+  return (
+    <div className="flex h-[30rem] overflow-hidden rounded-xl border border-rule">
+      <Conversation
         orgSlug={orgSlug}
         channel={channel}
         me={me}
         people={people}
-        here={here}
-        canManage={Boolean(data?.canManage)}
-        className={showPeople ? "flex" : "hidden xl:flex"}
-        onChanged={() => {
-          void load();
-          onChanged();
-        }}
-        onGone={onGone}
+        canPost={canPost}
+        showPeople={false}
+        onTogglePeople={() => {}}
+        onBack={() => {}}
+        onChanged={chat.refreshUnread}
+        onGone={() => {}}
+        version={chat.version}
+        openHref={`/${orgSlug}/chat?c=${channel.id}`}
       />
     </div>
   );

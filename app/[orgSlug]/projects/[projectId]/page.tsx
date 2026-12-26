@@ -17,7 +17,6 @@ import {
   Lock,
   MessageSquareText,
   PiggyBank,
-  Plus,
   Users,
 } from "@/components/ui/icons";
 import {
@@ -88,7 +87,8 @@ import {
 import { toEventFormValues } from "@/lib/event-values";
 import { creatorLock } from "@/lib/creator-lock";
 import { lower } from "@/lib/terminology/t";
-import { getDiscussions } from "@/lib/discussions";
+import { getChannels, getChatPeople } from "@/lib/chat";
+import { ProgramChat } from "@/components/chat/workspace";
 import { getWorkflow, WORKFLOW_TEMPLATES } from "@/lib/workflows";
 import { WorkflowEditor } from "@/components/projects/workflow-editor";
 
@@ -167,9 +167,11 @@ export default async function ProjectPage({
   const tasks = (taskData ?? []) as TaskRow[];
   // the project dashboard reuses the tasks this page already loaded (D105)
   const detailKey = typeof sp.detail === "string" ? sp.detail : null;
-  const [pd, threads, steps, { data: latest }, photos, { data: peopleProfiles }] = await Promise.all([
+  const [pd, chatPeople, channels, steps, { data: latest }, photos, { data: peopleProfiles }] = await Promise.all([
     buildProjectDashboard(ctx, project.id, project.name, tasks, detailKey),
-    getDiscussions(ctx, { projectId: project.id, limit: 3 }),
+    getChatPeople(ctx),
+    // a program channel's title is the program's name, so no names are needed here
+    getChannels(ctx, {}),
     getWorkflow(project.id),
     supabase
       .from("activity_log")
@@ -186,6 +188,7 @@ export default async function ProjectPage({
     getMemberPhotos(org.id),
     supabase.from("profiles").select("id, title").in("id", roster.map((r) => r.userId)),
   ]);
+  const programChannel = channels.find((c) => c.kind === "project" && c.projectId === project.id) ?? null;
   const memberName = new Map(members.map((m) => [m.id, m.name]));
   const events = (eventData ?? []) as EventRow[];
   const docs = (docData ?? []) as DocumentRow[];
@@ -737,40 +740,15 @@ export default async function ProjectPage({
         ) : null}
       </section>
 
-      <section aria-labelledby="project-discussions" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="project-discussions" className="flex items-center gap-2 font-heading text-xl font-bold">
+      {programChannel ? (
+        <section aria-labelledby="project-chat" className="flex flex-col gap-3">
+          <h2 id="project-chat" className="flex items-center gap-2 font-heading text-xl font-bold">
             <MessageSquareText aria-hidden className="size-5" />
-            Discussions
+            Chat
           </h2>
-          <Link
-            href={`${base}/discussions?board=${project.id}&new=1`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-rule px-3 py-1.5 font-heading text-sm font-semibold hover:bg-alt"
-          >
-            <Plus aria-hidden className="size-4" />
-            Start a discussion
-          </Link>
-        </div>
-        {threads.length === 0 ? (
-          <p className="text-sm text-ink-muted">No discussions on this {lower(t("project"))} yet.</p>
-        ) : (
-          <ul className="divide-y divide-rule border-y border-rule">
-            {threads.map((d) => (
-              <li key={d.id} className="flex items-baseline gap-3 py-2.5">
-                <Link href={`${base}/discussions/${d.id}`} className="min-w-0 flex-1 truncate font-semibold hover:underline">
-                  {d.title}
-                </Link>
-                <span className="text-sm text-ink-muted">
-                  {d.replies} {d.replies === 1 ? "reply" : "replies"} · <time dateTime={d.lastActivityAt}>{d.lastActivity}</time>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Link href={`${base}/discussions?board=${project.id}`} className="self-start text-sm font-semibold text-accent hover:underline">
-          All discussions on this board
-        </Link>
-      </section>
+          <ProgramChat orgSlug={org.slug} channel={programChannel} me={ctx.userId} people={chatPeople} canPost={ctx.canWrite} />
+        </section>
+      ) : null}
 
       <section aria-labelledby="project-people" className="flex flex-col gap-3">
         <h2

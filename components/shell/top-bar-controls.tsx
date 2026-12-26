@@ -9,7 +9,6 @@ import {
   FolderPlus,
   ListChecks,
   LogOut,
-  MessageSquareText,
   Plus,
   QuestionIcon,
   Upload,
@@ -33,7 +32,6 @@ export function QuickAdd({ base, canCreateProject, canWrite }: { base: string; c
     { href: `${base}/calendar?new=1`, label: `New ${lower(t("event"))}`, icon: CalendarPlus },
     { href: `${base}/documents?new=1`, label: `Upload a ${lower(t("document"))}`, icon: Upload },
     { href: `${base}/whiteboards?new=1`, label: `New ${lower(t("whiteboard"))}`, icon: ChalkboardSimpleIcon },
-    { href: `${base}/discussions?new=1`, label: "New discussion", icon: MessageSquareText },
     ...(canCreateProject ? [{ href: `${base}/projects?new=1`, label: `New ${lower(t("project"))}`, icon: FolderPlus }] : []),
   ];
   return (

@@ -613,7 +613,7 @@ async function main() {
   must(await db.from("tasks").update({ kind: "appointed" }).eq("id", notebooks).select("id"), "invitee task kind");
 
   // Conversations (D106): the organization channel, Homework Club's channel,
-  // a direct message, a comment thread on a task and a discussion.
+  // a direct message and a comment thread on a task.
   const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
   // chat history starts when someone joined (D106): the demo team has been here for weeks
   const joined = ago(60 * 24 * 60);
@@ -654,7 +654,7 @@ async function main() {
     await db
       .from("chat_messages")
       .insert([
-        say(everyone, jordan!, "Welcome to the new chat, everyone. Program channels are for day-to-day questions; Discussions are for longer threads.", 300),
+        say(everyone, jordan!, "Welcome to the new chat, everyone. Each program has its own channel, on its page and here.", 300),
         say(everyone, sofia!, "Thanks! The mentorship circle meets Thursday as usual.", 280),
         say(hcChannel, priya!, "Room 104 is booked through November.", 120),
         say(hcChannel, marcus!, `The snack cupboard is nearly empty, <@${priya}>. I'll restock it before Thursday.`, 95),
@@ -677,29 +677,6 @@ async function main() {
       ])
       .select("id"),
     "task comments",
-  );
-  const thread = must(
-    await db
-      .from("discussions")
-      .insert({
-        organization_id: org.id,
-        project_id: HC,
-        author_id: priya,
-        title: "Ideas for the winter term",
-        body: "We have room for one new activity in January. A chess club and a reading challenge have both come up. What would the kids enjoy most?",
-        created_at: ago(600),
-        last_activity_at: ago(600),
-      })
-      .select("id")
-      .single(),
-    "discussion",
-  ).id;
-  must(
-    await db
-      .from("discussion_replies")
-      .insert({ organization_id: org.id, discussion_id: thread, author_id: marcus, body: "A reading challenge: the grade 5s keep asking for more books.", created_at: ago(500) })
-      .select("id"),
-    "discussion reply",
   );
 
   // a whiteboard on Homework Club, pinned to the dashboard (D119)

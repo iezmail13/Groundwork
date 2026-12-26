@@ -196,7 +196,7 @@ function SidebarBody({
       : item("projects"),
     ...["tasks", "calendar", "documents", "whiteboards"].map((key) => item(key)),
     ...(showAttendance ? [item("attendance")] : []),
-    ...["discussions", "chat", "reports"].map((key) => item(key)),
+    ...["chat", "reports"].map((key) => item(key)),
     {
       key: "finances",
       label: "Finances",
