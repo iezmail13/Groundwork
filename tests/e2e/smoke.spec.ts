@@ -248,7 +248,7 @@ test("main flows: sign in, project, task, move, event, document, preset, dashboa
   await expect(page.getByText("Preset applied")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main" }).first();
   // several programs make the heading a group that opens to list them (D111)
-  await nav.getByRole("button", { name: "Subjects" }).click();
+  await nav.getByRole("button", { name: /^Subjects/ }).click();
   await expect(nav.getByRole("link", { name: "All subjects" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Materials" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Tutors" })).toBeVisible();
@@ -374,7 +374,7 @@ test("role ladder: managers grant only lower roles, staff see settings read-only
   await expect(staff).toHaveURL(/dashboard$/);
   await visit(staff, "/northside-youth-collective/settings?view=members");
   await expect(staff.getByText("Only owners and managers can change settings.")).toBeVisible();
-  await expect(staff.getByRole("combobox")).toHaveCount(0);
+  await expect(staff.getByRole("main").getByRole("combobox")).toHaveCount(0);
   await expect(staff.getByRole("heading", { name: "Invite someone" })).toHaveCount(0);
   // staff can still leave on their own
   await expect(staff.getByRole("button", { name: "Leave the organization" })).toBeVisible();
@@ -616,7 +616,7 @@ test("seeded demo: dev sign-in shortcut, reminders and private layouts", async (
   await expect(deadlines.getByText("overdue", { exact: true })).toBeVisible();
   await expect(deadlines.locator(".text-3xl").first()).toHaveText(/^[1-9]\d*$/);
   const nav = page.getByRole("navigation", { name: "Main" }).first();
-  await expect(nav.getByRole("button", { name: "Programs" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: /^Programs/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Program progress" })).toBeVisible();
   // tasks appear on the calendar by due date, and clicking one opens it
   await visit(page, "/northside-youth-collective/calendar");

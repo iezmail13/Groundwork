@@ -63,7 +63,7 @@ const entrySchema = z.object({
   amount: z.string().transform((v, c) => {
     const cents = parseCents(v);
     if (cents === null || cents <= 0) {
-      c.addIssue({ code: "custom", message: "Enter an amount above zero, like 42.50." });
+      c.addIssue({ code: "custom", message: "Enter a valid number." });
       return z.NEVER;
     }
     return cents;

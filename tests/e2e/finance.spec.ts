@@ -39,7 +39,7 @@ test("someone on a program submits spending with a receipt, and sees only their 
   await marcus.getByLabel("Amount").fill("0");
   await marcus.getByLabel("Category").fill("Supplies");
   await marcus.getByRole("button", { name: "Submit for approval" }).click();
-  await expect(marcus.getByText("Enter an amount above zero, like 42.50.")).toBeVisible();
+  await expect(marcus.getByText("Enter a valid number.")).toBeVisible();
   await marcus.getByLabel("Amount").fill("42.50");
   await marcus.getByLabel("Note (optional)").fill("Pencils and graph paper");
   await marcus.locator('input[type="file"]').setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });

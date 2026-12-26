@@ -124,6 +124,7 @@ import {
   ChatTeardropText as PhChatTeardropText,
   CircleHalf as PhCircleHalf,
   Compass as PhCompass,
+  CornersIn as PhCornersIn,
   CornersOut as PhCornersOut,
   Cursor as PhCursor,
   DoorOpen as PhDoorOpen,
@@ -279,6 +280,7 @@ export const ChalkboardSimpleIcon = icon(PhChalkboardSimple, "ChalkboardSimpleIc
 export const ChatTeardropTextIcon = icon(PhChatTeardropText, "ChatTeardropTextIcon");
 export const CircleHalfIcon = icon(PhCircleHalf, "CircleHalfIcon");
 export const CompassIcon = icon(PhCompass, "CompassIcon");
+export const CornersInIcon = icon(PhCornersIn, "CornersInIcon");
 export const CornersOutIcon = icon(PhCornersOut, "CornersOutIcon");
 export const CursorIcon = icon(PhCursor, "CursorIcon");
 export const DoorOpenIcon = icon(PhDoorOpen, "DoorOpenIcon");

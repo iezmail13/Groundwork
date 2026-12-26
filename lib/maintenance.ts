@@ -27,7 +27,7 @@ export const NOTICE_WINDOW_MS = 48 * 60 * 60 * 1000;
 const instant = z
   .string()
   .trim()
-  .refine((v) => !Number.isNaN(Date.parse(v)), "Use a date and time, e.g. 2026-10-25T22:00:00-04:00.")
+  .refine((v) => !Number.isNaN(Date.parse(v)), "Enter a valid date and time.")
   .transform((v) => new Date(v).toISOString());
 
 const optionalInstant = z
