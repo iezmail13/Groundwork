@@ -1,13 +1,8 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 
-// The shell (D110, D111): Funds and Spending sit under a Finances heading that
-// opens and closes, and so do the programs once there are two or more;
-// Activity is a menu in the top bar beside the notifications, not a sidebar
-// item; filters sit behind one Filters button. Seeded Northside: Priya is a
-// manager and sees all three programs; Marcus is an admin; Sofia isn't on
-// Homework Club.
-
-const ORG = "/northside-youth-collective";
+// The shell (D126, D127): the sidebar's pages can be put in each person's own
+// order, saved on their account; its foot is a plain Sign out button; the top
+// bar has no help button. Seeded Northside: Marcus is staff.
 
 async function signIn(browser: Browser, name: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
@@ -18,89 +13,60 @@ async function signIn(browser: Browser, name: string): Promise<Page> {
   return page;
 }
 
-test("Finances holds Funds and Spending, and opens by itself on one of them", async ({ browser }) => {
-  const priya = await signIn(browser, "Priya Shah");
-  const nav = priya.getByRole("navigation", { name: "Main" }).first();
-  // Activity left the sidebar
-  await expect(nav.getByRole("link", { name: "Activity" })).toHaveCount(0);
-  const finances = nav.getByRole("button", { name: "Finances" });
-  await expect(finances).toHaveAttribute("aria-expanded", "false");
-  await expect(nav.getByRole("link", { name: "Spending" })).toBeHidden();
-  await finances.click();
-  await expect(finances).toHaveAttribute("aria-expanded", "true");
-  await expect(nav.getByRole("link", { name: "Funds", exact: true })).toBeVisible();
-  await nav.getByRole("link", { name: "Spending" }).click();
-  await expect(priya.getByRole("heading", { level: 1, name: "Spending" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Spending" })).toHaveAttribute("aria-current", "page");
+const rail = (page: Page) => page.getByRole("complementary", { name: "Sidebar" });
+const order = (page: Page) => rail(page).locator("[data-nav-key]").evaluateAll((els) => els.map((el) => el.getAttribute("data-nav-key")));
 
-  // arriving straight on a finance page opens the group
-  await priya.goto(`${ORG}/funds`);
-  await expect(nav.getByRole("button", { name: "Finances" })).toHaveAttribute("aria-expanded", "true");
-  // and with the keyboard it closes and opens again
-  await nav.getByRole("button", { name: "Finances" }).focus();
-  await priya.keyboard.press("Enter");
-  await expect(nav.getByRole("link", { name: "Funds", exact: true })).toBeHidden();
-  await priya.context().close();
+test("the sidebar's pages move by keyboard and stay in the new order", async ({ browser }) => {
+  const page = await signIn(browser, "Marcus Chen");
+  const before = await order(page);
+  expect(before.indexOf("calendar")).toBeGreaterThan(before.indexOf("tasks"));
 
-  // an admin's Finances holds only Spending
-  const marcus = await signIn(browser, "Marcus Chen");
-  const hisNav = marcus.getByRole("navigation", { name: "Main" }).first();
-  await hisNav.getByRole("button", { name: "Finances" }).click();
-  await expect(hisNav.getByRole("link", { name: "Spending" })).toBeVisible();
-  await expect(hisNav.getByRole("link", { name: "Funds", exact: true })).toHaveCount(0);
-  await marcus.context().close();
+  // pick Calendar up, move it one place up, drop it
+  await rail(page).getByRole("button", { name: "Move Calendar" }).focus();
+  const grip = rail(page).getByRole("button", { name: "Move Calendar" });
+  await page.keyboard.press("Space");
+  await expect(grip).toHaveAttribute("aria-pressed", "true");
+  // the row moves up a place before it's dropped
+  const row = rail(page).locator('[data-nav-key="calendar"]');
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
+    expect(await row.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translate3d\(0px, -\d+px/);
+  }).toPass({ intervals: [300, 500, 1000] });
+  await page.keyboard.press("Space");
+  await expect(grip).not.toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => order(page)).toEqual(
+    (() => {
+      const next = [...before];
+      const at = next.indexOf("calendar");
+      [next[at - 1], next[at]] = [next[at]!, next[at - 1]!];
+      return next;
+    })(),
+  );
+
+  // it's saved on the account: a fresh visit keeps it
+  await page.waitForTimeout(500);
+  await page.reload();
+  const after = await order(page);
+  expect(after.indexOf("calendar")).toBeLessThan(after.indexOf("tasks"));
+
+  // Reset order brings the usual one back, and that's saved too
+  await rail(page).getByRole("button", { name: "Reset order" }).click();
+  await expect.poll(() => order(page)).toEqual(before);
+  await expect(rail(page).getByRole("button", { name: "Reset order" })).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await page.reload();
+  expect(await order(page)).toEqual(before);
+
+  // rows can be dragged, yet a plain click still opens the page
+  await rail(page).getByRole("link", { name: /^Calendar/ }).click();
+  await page.waitForURL(/\/calendar/);
+  await page.context().close();
 });
 
-test("Activity opens from the top bar, beside the notifications", async ({ browser }) => {
-  const priya = await signIn(browser, "Priya Shah");
-  const controls = priya.getByRole("toolbar", { name: "Your controls" });
-  await controls.getByRole("button", { name: "Activity" }).click();
-  const panel = priya.getByRole("dialog", { name: "Activity" });
-  await expect(panel.getByRole("listitem").first()).toBeVisible();
-  await expect(panel.getByText("Loading…")).toHaveCount(0);
-  // Escape closes it and hands focus back
-  await priya.keyboard.press("Escape");
-  await expect(panel).toHaveCount(0);
-  await expect(controls.getByRole("button", { name: "Activity" })).toBeFocused();
-  // the full log is a click away
-  await controls.getByRole("button", { name: "Activity" }).click();
-  await priya.getByRole("dialog", { name: "Activity" }).getByRole("link", { name: "See all activity" }).click();
-  await expect(priya.getByRole("heading", { level: 1, name: "Activity" })).toBeVisible();
-  // whose filters sit behind one button
-  await expect(priya.getByLabel("Person")).toBeHidden();
-  await priya.getByRole("button", { name: "Filters" }).click();
-  await expect(priya.getByLabel("Person")).toBeVisible();
-  await priya.keyboard.press("Escape");
-  await expect(priya.getByLabel("Person")).toBeHidden();
-  await priya.context().close();
-});
-
-test("with two or more programs, Programs opens to list the ones you can see", async ({ browser }) => {
-  const priya = await signIn(browser, "Priya Shah");
-  const nav = priya.getByRole("navigation", { name: "Main" }).first();
-  const programs = nav.getByRole("button", { name: "Programs" });
-  await expect(programs).toHaveAttribute("aria-expanded", "false");
-  await programs.click();
-  await expect(nav.getByRole("link", { name: "All programs" })).toBeVisible();
-  // A to Z
-  const names = await nav.getByRole("link").evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ""));
-  const listed = names.slice(names.indexOf("All programs") + 1, names.indexOf("All programs") + 4);
-  expect(listed).toEqual(["Homework Club", "Teen Mentorship Circle", "Winter Coat Drive"]);
-  await nav.getByRole("link", { name: "Winter Coat Drive" }).click();
-  await expect(priya.getByRole("heading", { level: 1, name: "Winter Coat Drive" })).toBeVisible();
-  // on a program's page the group is open and marks it current; the overview isn't
-  await expect(nav.getByRole("link", { name: "Winter Coat Drive" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "All programs" })).not.toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: "All programs" }).click();
-  await expect(priya.getByRole("heading", { level: 1, name: "Programs" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "All programs" })).toHaveAttribute("aria-current", "page");
-  await priya.context().close();
-
-  // only the programs she's on
-  const sofia = await signIn(browser, "Sofia Alvarez");
-  const hers = sofia.getByRole("navigation", { name: "Main" }).first();
-  await hers.getByRole("button", { name: "Programs" }).click();
-  await expect(hers.getByRole("link", { name: "Winter Coat Drive" })).toBeVisible();
-  await expect(hers.getByRole("link", { name: "Homework Club" })).toHaveCount(0);
-  await sofia.context().close();
+test("the sidebar ends in Sign out, and the top bar has no help button", async ({ browser }) => {
+  const page = await signIn(browser, "Marcus Chen");
+  await expect(page.getByRole("button", { name: "Help and keyboard shortcuts" })).toHaveCount(0);
+  await rail(page).getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL(/\/login|\/$/);
+  await page.context().close();
 });

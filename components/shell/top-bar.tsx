@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * The top of the work area on wide screens (D119, D120): a bar with search on the left and the viewer's controls on the right
- * (Quick add, help, notifications, the avatar). Anything passed as `notice`
+ * (Quick add, activity, notifications, theme, the avatar). Anything passed as `notice`
  * sits full-width beneath, like the scheduled-maintenance banner. Small
  * screens show the controls in the sidebar's top bar instead.
  */

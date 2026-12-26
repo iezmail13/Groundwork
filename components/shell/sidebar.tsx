@@ -4,13 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
   Check,
   ChevronDown,
+  GripVertical,
   LogOut,
   Menu as MenuIcon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  RotateCcw,
   Wallet,
   X,
   type IconType,
@@ -19,6 +33,7 @@ import { useChat } from "@/components/chat/chat";
 import { sectionColor, sections } from "@/components/shell/sections";
 import { Logo, Wordmark } from "@/components/logo";
 import { Menu, menuItemClass } from "@/components/ui/menu";
+import { saveSidebarOrder } from "@/app/[orgSlug]/members/actions";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";
 
@@ -45,12 +60,20 @@ type Props = {
   /** Counts beside Programs, Tasks and Whiteboards (chat counts itself, live). */
   counts: { projects: number; tasks: number; whiteboards: number };
   initialCollapsed: boolean;
+  /** The viewer's own order of the sidebar's pages (D127), or null for the usual one. */
+  sidebarOrder: string[] | null;
 };
 
 const COOKIE = "sidebar";
 
 export function Sidebar(props: Props) {
   const [collapsed, setCollapsed] = useState(props.initialCollapsed);
+  // the wide rail and the phone's slide-over share one order
+  const [order, setOrder] = useState<string[] | null>(props.sidebarOrder);
+  const reorder = (next: string[] | null) => {
+    setOrder(next);
+    void saveSidebarOrder({ order: next });
+  };
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
@@ -94,7 +117,7 @@ export function Sidebar(props: Props) {
 
       {mobileOpen ? (
         <SlideOver onClose={closeMobile}>
-          <SidebarBody {...props} collapsed={false} pathname={pathname} onClose={closeMobile} />
+          <SidebarBody {...props} order={order} onReorder={reorder} collapsed={false} pathname={pathname} onClose={closeMobile} />
         </SlideOver>
       ) : null}
 
@@ -105,7 +128,7 @@ export function Sidebar(props: Props) {
         }`}
         aria-label="Sidebar"
       >
-        <SidebarBody {...props} collapsed={collapsed} pathname={pathname} onToggle={toggle} />
+        <SidebarBody {...props} order={order} onReorder={reorder} collapsed={collapsed} pathname={pathname} onToggle={toggle} />
       </aside>
     </>
   );
@@ -163,7 +186,16 @@ function SidebarBody({
   pathname,
   onToggle,
   onClose,
-}: Props & { collapsed: boolean; pathname: string; onToggle?: () => void; onClose?: () => void }) {
+  order,
+  onReorder,
+}: Props & {
+  collapsed: boolean;
+  pathname: string;
+  onToggle?: () => void;
+  onClose?: () => void;
+  order: string[] | null;
+  onReorder: (next: string[] | null) => void;
+}) {
   const t = useT();
   const chat = useChat();
   const base = `/${org.slug}`;
@@ -178,7 +210,7 @@ function SidebarBody({
   };
   // the handoff's order (D119); Finances keeps its group (D110), and with two
   // or more programs, Programs opens to list them (D111)
-  const nav: NavEntry[] = [
+  const usual: NavEntry[] = [
     ...["dashboard"].map((key) => item(key)),
     programs.length > 1
       ? {
@@ -208,6 +240,28 @@ function SidebarBody({
       ],
     },
   ];
+  const nav = inOrder(usual, order);
+  const dndId = useId();
+  const sensors = useSensors(
+    // a few pixels of movement first, so a plain click still opens the page
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // on a phone, a long press, so the list still scrolls
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const labelOf = (id: string | number) => nav.find((e) => e.key === id)?.label ?? "page";
+  const placeOf = (id: string | number) => nav.findIndex((e) => e.key === id) + 1;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${labelOf(active.id)}, place ${placeOf(active.id)} of ${nav.length}.`,
+    onDragOver: ({ active, over }) => (over ? `${labelOf(active.id)} is at place ${placeOf(over.id)}.` : `${labelOf(active.id)} is outside the list.`),
+    onDragEnd: ({ active, over }) => (over ? `Dropped ${labelOf(active.id)} at place ${placeOf(over.id)}.` : `Dropped ${labelOf(active.id)}.`),
+    onDragCancel: ({ active }) => `${labelOf(active.id)} stays where it was.`,
+  };
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const keys = nav.map((e) => e.key);
+    onReorder(arrayMove(keys, keys.indexOf(String(active.id)), keys.indexOf(String(over.id))));
+  };
   function item(key: string): NavItem {
     return { key, href: `${base}/${key}`, label: label(key), icon: icon(key), color: sectionColor(key), count: countFor[key] };
   }
@@ -289,34 +343,57 @@ function SidebarBody({
       </div>
 
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">
-        <ul className="flex flex-col gap-1">
-          {nav.map((entry) =>
-            "items" in entry ? (
-              // the narrow rail has no room for a heading: it shows the group's own page, or its pages as icons
-              collapsed ? (
-                entry.href ? (
-                  <li key={entry.key}>
-                    <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed count={entry.count} />
-                  </li>
-                ) : (
-                  entry.items.map((sub) => (
-                    <li key={sub.href}>
-                      <NavLink href={sub.href} label={sub.label} icon={sub.icon} color={sub.color} active={isActive(sub.href, sub.exact)} collapsed />
-                    </li>
-                  ))
-                )
-              ) : (
-                <li key={entry.key}>
-                  <NavGroup group={entry} isActive={isActive} />
-                </li>
-              )
-            ) : (
-              <li key={entry.key}>
-                <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed={collapsed} count={entry.count} />
-              </li>
-            ),
-          )}
-        </ul>
+        <DndContext
+          id={dndId}
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: {
+              draggable: "To move this page in the sidebar, press Space or Enter, use the up and down arrows, then Space or Enter to drop it. Escape cancels.",
+            },
+          }}
+        >
+          <SortableContext items={nav.map((e) => e.key)} strategy={verticalListSortingStrategy}>
+            <ul className="flex flex-col gap-1">
+              {nav.map((entry) => (
+                <SortableRow key={entry.key} id={entry.key} label={entry.label} disabled={collapsed}>
+                  {"items" in entry ? (
+                    // the narrow rail has no room for a heading: it shows the group's own page, or its pages as icons
+                    collapsed ? (
+                      entry.href ? (
+                        <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed count={entry.count} />
+                      ) : (
+                        <ul className="flex flex-col gap-1">
+                          {entry.items.map((sub) => (
+                            <li key={sub.href}>
+                              <NavLink href={sub.href} label={sub.label} icon={sub.icon} color={sub.color} active={isActive(sub.href, sub.exact)} collapsed />
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    ) : (
+                      <NavGroup group={entry} isActive={isActive} />
+                    )
+                  ) : (
+                    <NavLink href={entry.href} label={entry.label} icon={entry.icon} color={entry.color} active={isActive(entry.href)} collapsed={collapsed} count={entry.count} />
+                  )}
+                </SortableRow>
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+        {order && !collapsed ? (
+          <button
+            type="button"
+            onClick={() => onReorder(null)}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-rail-ink-muted hover:bg-rail-hover hover:text-rail-ink"
+          >
+            <RotateCcw aria-hidden className="size-4" />
+            Reset order
+          </button>
+        ) : null}
       </nav>
 
       <div className="mx-3 mt-2 flex flex-col gap-1 border-t border-rule pt-3 pb-4">
@@ -328,39 +405,19 @@ function SidebarBody({
           active={isActive(`${base}/settings`)}
           collapsed={collapsed}
         />
-        <Menu
-          buttonLabel={`Account: ${user.name}`}
-          buttonClassName={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-rail-hover ${collapsed ? "justify-center px-0" : ""}`}
-          button={
-            <>
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-rule bg-canvas font-heading text-xs font-bold">
-                {user.initials}
-              </span>
-              {collapsed ? null : (
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-heading font-bold">{user.name}</span>
-                  <span className="block truncate text-sm text-rail-ink-muted">{org.name}</span>
-                </span>
-              )}
-            </>
-          }
-        >
-          {() => (
-            <>
-              <div className="px-3 py-2">
-                <p className="truncate text-sm font-semibold">{user.name}</p>
-                <p className="truncate text-sm text-ink-muted">{user.email}</p>
-              </div>
-              <div className="my-1 border-t border-rule" />
-              <form action="/auth/signout" method="post">
-                <button type="submit" role="menuitem" className={menuItemClass}>
-                  <LogOut aria-hidden className="size-4" />
-                  Sign out
-                </button>
-              </form>
-            </>
-          )}
-        </Menu>
+        <form action="/auth/signout" method="post">
+          <button
+            type="submit"
+            aria-label={collapsed ? "Sign out" : undefined}
+            title={collapsed ? `Sign out (${user.email})` : user.email}
+            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-heading text-[1.05rem] font-medium text-rail-ink transition-colors hover:bg-rail-hover ${
+              collapsed ? "justify-center px-0" : ""
+            }`}
+          >
+            <LogOut aria-hidden className="size-5 shrink-0 text-rail-ink-muted" />
+            {collapsed ? null : <span className="min-w-0 flex-1 truncate">Sign out</span>}
+          </button>
+        </form>
         {logo ? <PoweredBy collapsed={collapsed} /> : null}
       </div>
     </div>
@@ -381,6 +438,79 @@ function OrgMark({ org, logo }: { org: ShellOrg; logo: OrgLogo | null }) {
     <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink font-heading text-lg font-bold text-canvas">
       {org.name.slice(0, 1).toUpperCase()}
     </span>
+  );
+}
+
+/**
+ * The usual order with the viewer's own laid over it (D127): pages they've
+ * placed come first in their order; any page their order doesn't name (one
+ * added since, or one they've only just gained) keeps its usual place.
+ */
+function inOrder(usual: NavEntry[], order: string[] | null): NavEntry[] {
+  if (!order) return usual;
+  const byKey = new Map(usual.map((e) => [e.key, e]));
+  const placed = order.map((key) => byKey.get(key)).filter((e): e is NavEntry => Boolean(e));
+  const result = [...placed];
+  usual.forEach((entry, i) => {
+    if (!order.includes(entry.key)) result.splice(Math.min(i, result.length), 0, entry);
+  });
+  return result;
+}
+
+/**
+ * One sidebar row that can be dragged to a new place (D127). A mouse drags
+ * the whole row; a keyboard uses the grip that appears on hover or focus.
+ * A click that ends a drag doesn't also open the page.
+ */
+function SortableRow({ id, label, disabled, children }: { id: string; label: string; disabled: boolean; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
+  const dragged = useRef(false);
+  useEffect(() => {
+    if (isDragging) {
+      dragged.current = true;
+      return;
+    }
+    if (!dragged.current) return;
+    // the click that ends a drag lands just after this
+    const timer = window.setTimeout(() => (dragged.current = false), 0);
+    return () => window.clearTimeout(timer);
+  }, [isDragging]);
+  // dnd-kit types its listeners loosely; these are the React handlers it built
+  const on = (listeners ?? {}) as {
+    onMouseDown?: React.MouseEventHandler<HTMLLIElement>;
+    onTouchStart?: React.TouchEventHandler<HTMLLIElement>;
+    onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
+  };
+  return (
+    <li
+      ref={setNodeRef}
+      data-nav-key={id}
+      style={{ transform: transform ? `translate3d(0, ${Math.round(transform.y)}px, 0)` : undefined, transition, zIndex: isDragging ? 10 : undefined }}
+      className={`group/row relative ${isDragging ? "rounded-xl border border-dashed border-rail-ink-muted bg-rail" : ""}`}
+      onMouseDown={on.onMouseDown}
+      onTouchStart={on.onTouchStart}
+      onClickCapture={(e) => {
+        if (dragged.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      {children}
+      {disabled ? null : (
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          {...attributes}
+          onKeyDown={on.onKeyDown}
+          aria-label={`Move ${label}`}
+          className="absolute top-2.5 -left-3 inline-flex h-6 w-3 cursor-grab items-center justify-center rounded text-rail-ink-muted opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
+        >
+          <GripVertical aria-hidden className="size-3.5" />
+        </button>
+      )}
+    </li>
   );
 }
 
