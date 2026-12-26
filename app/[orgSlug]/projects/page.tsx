@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Archive, FolderKanban, CircleAlert, FunnelIcon } from "@/components/ui/icons";
 import { FilterPills, PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ProgressBar } from "@/components/projects/progress";
+import { WorkVsTime } from "@/components/projects/progress";
 import { NewProjectButton } from "@/components/projects/project-dialogs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ import { rankOf } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/dates";
 import { lower } from "@/lib/terminology/t";
-import { programHealth, type Health } from "@/lib/program-health";
+import { healthReason, programHealth, timeUsed, type Health } from "@/lib/program-health";
 
 export async function generateMetadata({ params }: PageProps<"/[orgSlug]/projects">): Promise<Metadata> {
   const { t } = await getOrgContext((await params).orgSlug);
@@ -70,10 +70,17 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
   const rows = (projects ?? []).map((p) => {
     const w = work.get(p.id) ?? { done: 0, total: 0, overdue: 0 };
     const closed = p.status === "archived";
-    const health: Health | null = closed
-      ? null
-      : programHealth({ today, start: p.start_date, end: p.end_date, done: w.done, total: w.total, overdueTasks: w.overdue });
-    return { ...p, ...w, closed, health, leads: leads.get(p.id) ?? [] };
+    const input = { today, start: p.start_date, end: p.end_date, done: w.done, total: w.total, overdueTasks: w.overdue };
+    const health: Health | null = closed ? null : programHealth(input);
+    return {
+      ...p,
+      ...w,
+      closed,
+      health,
+      reason: health ? healthReason(input, health, formatDate) : null,
+      timeUsed: closed ? null : timeUsed(input),
+      leads: leads.get(p.id) ?? [],
+    };
   });
   const inView = (r: (typeof rows)[number], v: View) =>
     v === "all" ? !r.closed : v === "closed" ? r.closed : v === "planning" ? r.health === "planning" : !r.closed && r.health !== "planning";
@@ -120,11 +127,11 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
           <FilterPills
             label={`Which ${lower(plural)}`}
             pills={[
-              { label: "Everyone’s", href: href({ who: "all" }), active: who === "all" },
-              { label: "I’m in charge", href: href({ who: "mine" }), active: who === "mine" },
+              // each is a toggle: choosing the one that's on turns it off (D128)
+              { label: "Mine", href: href({ who: who === "mine" ? "all" : "mine" }), active: who === "mine" },
               {
                 label: "Needs attention",
-                href: href({ who: "attention" }),
+                href: href({ who: who === "attention" ? "all" : "attention" }),
                 active: who === "attention",
                 icon: <CircleAlert aria-hidden className="size-4" />,
               },
@@ -160,7 +167,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
           <EmptyState icon={view === "closed" ? <Archive /> : <FolderKanban />} title={`No ${lower(plural)} here`}>
             {view === "closed"
               ? `When you archive a ${one}, it moves here with all of its ${lower(t("task", "other"))}, and can be restored at any time.`
-              : `Nothing matches these filters. Try Everyone’s.`}
+              : `Nothing matches these filters. Try All.`}
           </EmptyState>
         )
       ) : (
@@ -218,11 +225,20 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
                       </td>
                     ) : null}
                     <td className="py-4 pr-4">
-                      <ProgressBar done={p.done} total={p.total} label={`${p.name} progress`} />
+                      <WorkVsTime
+                        done={p.done}
+                        total={p.total}
+                        timeUsed={p.timeUsed}
+                        label={`${p.name} progress`}
+                        taskWord={lower(t("task", "other"))}
+                      />
                     </td>
                     <td className="py-4 text-right">
                       {p.health ? (
-                        <StatusBadge health={p.health} label={t(`health.${p.health}`)} />
+                        <span className="flex flex-col items-end gap-1">
+                          <StatusBadge health={p.health} label={t(`health.${p.health}`)} />
+                          <span className="text-sm text-ink-muted">{p.reason}</span>
+                        </span>
                       ) : (
                         <Badge variant="quiet" icon={<Archive aria-hidden className="size-3.5" />}>
                           {t("status.archived")}

@@ -33,7 +33,8 @@ import { activityHref, describeActivity, timeAgo } from "@/lib/activity";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { ProjectDot } from "@/components/tasks/badges";
-import { ProgressBar } from "@/components/projects/progress";
+import { WorkVsTime } from "@/components/projects/progress";
+import { timeUsed } from "@/lib/program-health";
 import {
   ArchiveProjectButton,
   DeleteProjectButton,
@@ -499,11 +500,13 @@ export default async function ProjectPage({
             <ListChecks aria-hidden className="size-5" />
             {t("task", "other")}
           </h2>
-          <div className="w-56">
-            <ProgressBar
+          <div className="w-72">
+            <WorkVsTime
               done={done}
               total={tasks.length}
+              timeUsed={timeUsed({ today: ctx.today, start: project.start_date, end: project.end_date })}
               label={`${project.name} progress`}
+              taskWord={lower(t("task", "other"))}
             />
           </div>
         </div>

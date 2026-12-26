@@ -180,16 +180,25 @@ export function BarList({
   );
 }
 
-/** One bar per row, split into parts; each part is its own link. */
+/**
+ * One bar per row, split into parts; each part is its own link. With
+ * `percent`, each part shows its share of the row (D128) and the row's total
+ * is named with `unit`.
+ */
 export function StackedBars({
   caption,
   rows,
   legend,
+  percent = false,
+  unit,
 }: {
   caption: string;
   rows: { key: string; label: string; marks: Mark[] }[];
   legend: { label: string; tone: Tone; symbol?: ReactNode }[];
+  percent?: boolean;
+  unit?: string;
 }) {
+  const share = (value: number, total: number) => (total === 0 ? 0 : Math.round((value / total) * 100));
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="sr-only">{caption}</figcaption>
@@ -209,7 +218,10 @@ export function StackedBars({
             <li key={row.key} className="flex flex-col gap-1">
               <span className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="truncate font-semibold">{row.label}</span>
-                <span className="font-heading text-xs font-bold tabular-nums text-ink-muted">{total}</span>
+                <span className="font-heading text-xs font-bold tabular-nums text-ink-muted">
+                  {total}
+                  {unit ? ` ${unit}` : null}
+                </span>
               </span>
               <span className="flex h-6 overflow-hidden rounded-sm border border-rule">
                 {row.marks
@@ -224,7 +236,7 @@ export function StackedBars({
                       {/* the value sits on a canvas chip, so it reads on any segment colour */}
                       <span aria-hidden className="inline-flex items-center gap-0.5 rounded-sm bg-canvas px-1 text-ink">
                         {m.symbol}
-                        {m.value}
+                        {percent ? `${share(m.value, total)}%` : m.value}
                       </span>
                     </MarkLink>
                   ))}
@@ -236,7 +248,16 @@ export function StackedBars({
       <DataTable
         caption={caption}
         head={["Row", ...legend.map((l) => l.label)]}
-        rows={rows.map((r) => [r.label, ...legend.map((l) => r.marks.find((m) => m.label === l.label)?.value ?? 0)])}
+        rows={rows.map((r) => {
+          const total = r.marks.reduce((s, m) => s + m.value, 0);
+          return [
+            r.label,
+            ...legend.map((l) => {
+              const value = r.marks.find((m) => m.label === l.label)?.value ?? 0;
+              return percent ? `${share(value, total)}% (${value})` : value;
+            }),
+          ];
+        })}
       />
     </figure>
   );
