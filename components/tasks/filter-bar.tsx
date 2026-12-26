@@ -51,7 +51,7 @@ export function FilterBar({
     {
       key: "priority",
       label: "Priority",
-      options: (["critical", "high", "medium", "low"] as const).map((p) => ({ value: p, label: t(`priority.${p}`) })),
+      options: (["high", "medium", "low"] as const).map((p) => ({ value: p, label: t(`priority.${p}`) })),
       allLabel: "Any",
     },
     {

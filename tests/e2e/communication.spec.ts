@@ -3,7 +3,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 // Communication (D106, D119, D122): the full-screen chat workspace (program
 // channels, the organization channel, teams, direct messages, files), typing,
 // edit and delete, mentions, muting, viewers reading only; comments on work;
-// discussion boards; and notifications when work changes. Seeded Northside: Priya leads Homework Club, Marcus is on it,
+// a program's chat on its own page (D125); and notifications when work changes. Seeded Northside: Priya leads Homework Club, Marcus is on it,
 // Sofia isn't, Jordan owns the organization.
 
 const ORG = "/northside-youth-collective";
@@ -202,36 +202,27 @@ test("comments on work notify its people; changes to it notify them too", async 
   for (const p of [marcus, priya, sofia]) await p.context().close();
 });
 
-test("discussion boards: a program's threads are for its people", async ({ browser }) => {
+test("a program's page carries its chat, the same channel as under Chat (D125)", async ({ browser }) => {
   const marcus = await signIn(browser, "Marcus Chen");
-  await marcus.goto(`${ORG}/discussions`);
-  await marcus.getByRole("link", { name: "Ideas for the winter term" }).click();
-  await expect(marcus.getByRole("heading", { level: 1, name: "Ideas for the winter term" })).toBeVisible();
-  await marcus.getByRole("combobox", { name: "Add a reply" }).fill("Chess could be the spring activity.");
-  await marcus.getByRole("button", { name: "Post" }).click();
-  await expect(marcus.getByText("Chess could be the spring activity.")).toBeVisible();
+  await marcus.goto(`${ORG}/projects`);
+  await marcus.getByRole("main").getByRole("link", { name: "Homework Club", exact: true }).first().click();
+  const onPage = marcus.getByRole("region", { name: "Chat" });
+  await expect(onPage.getByRole("log", { name: "Messages in Homework Club" }).getByText("Room 104 is booked through November.")).toBeVisible();
+  await onPage.getByRole("combobox", { name: "Message #Homework Club" }).fill("Chess sets arrived for the winter term.");
+  await onPage.getByRole("button", { name: "Send message" }).click();
+  // it posts without leaving the program
+  await expect(onPage.getByText("Chess sets arrived for the winter term.")).toBeVisible();
+  await expect(marcus).toHaveURL(/\/projects\//);
 
-  // a new thread on the organization's board
-  await marcus.goto(`${ORG}/discussions`);
-  await marcus.getByText("Start a discussion").click();
-  await marcus.getByLabel("Where").selectOption({ label: "Everyone in the organization" });
-  await marcus.getByLabel("Title").fill("Carpool for the coat drive");
-  await marcus.getByLabel("What's it about?").fill("Who can drive on Saturday?");
-  await marcus.getByRole("button", { name: "Post discussion" }).click();
-  await expect(marcus.getByRole("heading", { level: 1, name: "Carpool for the coat drive" })).toBeVisible();
+  // and it is the same conversation under Chat
+  await onPage.getByRole("link", { name: "Open in Chat" }).click();
+  await expect(panel(marcus).getByRole("log", { name: "Messages in Homework Club" }).getByText("Chess sets arrived for the winter term.")).toBeVisible();
 
-  // Priya started the winter thread: Marcus's reply notifies her
-  const priya = await signIn(browser, "Priya Shah");
-  await priya.goto(`${ORG}/notifications`);
-  // the newest first (the seed has his earlier reply too)
-  await expect(priya.getByRole("link", { name: "Marcus Chen posted in “Ideas for the winter term”." }).first()).toBeVisible();
-
-  // Sofia, off Homework Club, sees the organization's thread but not the program's
-  const sofia = await signIn(browser, "Sofia Alvarez");
-  await sofia.goto(`${ORG}/discussions`);
-  await expect(sofia.getByRole("link", { name: "Carpool for the coat drive" })).toBeVisible();
-  await expect(sofia.getByRole("link", { name: "Ideas for the winter term" })).toHaveCount(0);
-  for (const p of [marcus, priya, sofia]) await p.context().close();
+  // discussion boards are gone: no sidebar entry and no page
+  await expect(marcus.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Discussions/ })).toHaveCount(0);
+  const gone = await marcus.goto(`${ORG}/discussions`);
+  expect(gone?.status()).toBe(404);
+  await marcus.context().close();
 });
 
 test("teams are private to their people; files go along with messages", async ({ browser }) => {

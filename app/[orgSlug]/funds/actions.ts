@@ -18,13 +18,13 @@ function revalidateOrg() {
 const NOT_ALLOWED = "You can't change this, or it no longer exists.";
 const slug = z.string().regex(/^[a-z0-9-]{1,48}$/);
 
-const amount = (field: string) =>
+const amount = () =>
   z
     .string({ error: "Enter an amount." })
     .transform((v, ctx) => {
       const cents = parseCents(v);
       if (cents === null) {
-        ctx.addIssue({ code: "custom", message: `Enter ${field} like 10000 or 2,500.50.` });
+        ctx.addIssue({ code: "custom", message: "Enter a valid number." });
         return z.NEVER;
       }
       return cents;
@@ -34,7 +34,7 @@ const fundInput = z.object({
   organizationId: id,
   name: z.string({ error: "Add a name." }).trim().min(1, "Add a name.").max(120, "Use 120 characters or fewer."),
   description: z.string().trim().max(2000, "Use 2,000 characters or fewer.").optional(),
-  total: amount("the total"),
+  total: amount(),
   currency: z.enum(CURRENCIES, { error: "Pick a currency." }),
   projectId: id.optional(),
   spendBy: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.")]).optional(),
@@ -97,7 +97,7 @@ const allocationInput = z.object({
   organizationId: id,
   fundId: id,
   label: z.string({ error: "Say what it's for." }).trim().min(1, "Say what it's for.").max(120, "Use 120 characters or fewer."),
-  amount: amount("the amount").refine((c) => c > 0, "Enter more than zero."),
+  amount: amount().refine((c) => c > 0, "Enter a number above zero."),
   projectId: id.optional(),
 });
 

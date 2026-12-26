@@ -75,13 +75,12 @@ export function ProjectDot({ color }: { color: string | null }) {
 
 /**
  * Priority as a flag plus its label, kept apart from status badges (D83):
- * critical is a filled red flag, high an outlined red-orange one, medium a
- * yellow flag with a dark outline, low an outlined blue one. The label is
+ * high is a filled red flag, medium a yellow flag with a dark outline, low an
+ * outlined blue one (D124). The label is
  * always there, so it never rests on colour.
  */
 const FLAG: Record<TaskPriority, { className: string; filled: boolean }> = {
-  critical: { className: "text-prio-critical", filled: true },
-  high: { className: "text-prio-high", filled: false },
+  high: { className: "text-prio-high", filled: true },
   medium: { className: "text-prio-medium-ink", filled: true },
   low: { className: "text-prio-low", filled: false },
 };
@@ -90,7 +89,7 @@ export function PriorityFlag({ priority, label, compact = false }: { priority: T
   const flag = FLAG[priority];
   return (
     <span
-      className={`inline-flex items-center gap-1 font-heading text-xs text-ink ${priority === "critical" ? "font-bold" : "font-semibold"}`}
+      className={`inline-flex items-center gap-1 font-heading text-xs text-ink ${priority === "high" ? "font-bold" : "font-semibold"}`}
       data-priority={priority}
     >
       {priority === "medium" ? (

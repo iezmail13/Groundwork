@@ -80,7 +80,8 @@ describe("tokens", () => {
   it("uses the fixed meaning, priority and cursor colours (D119)", () => {
     const light = deriveTokens("light");
     expect([light.good, light.warn, light.bad, light.risk]).toEqual(["#1F7A4D", "#C2410C", "#DC2626", "#FF922B"]);
-    expect([light.prioCritical, light.prioHigh, light.prioMedium, light.prioLow]).toEqual(["#DC2626", "#EA580C", "#CA8A04", "#2563EB"]);
+    // three priorities (D124): high is the red, medium yellow, low blue
+    expect([light.prioHigh, light.prioMedium, light.prioLow]).toEqual(["#DC2626", "#CA8A04", "#2563EB"]);
     const dark = deriveTokens("dark");
     expect([dark.good, dark.warn, dark.bad, dark.risk]).toEqual(["#4CC38A", "#FFA94D", "#FF6B6B", "#FFA94D"]);
     expect([light.cursor1, light.cursor2, light.cursor3, light.cursor4, light.cursor5, light.cursor6]).toEqual([...CURSOR_COLORS.light]);
@@ -124,7 +125,7 @@ describe("tokens", () => {
   it("never lets an org or person theme status or priority colours", () => {
     const a = deriveTokens("light", "#7C3AED");
     const b = deriveTokens("light");
-    for (const key of ["good", "goodInk", "warn", "bad", "onBad", "risk", "onRisk", "prioCritical", "prioHigh", "prioMedium", "prioLow", "cursor1", "cursor6"] as const) {
+    for (const key of ["good", "goodInk", "warn", "bad", "onBad", "risk", "onRisk", "prioHigh", "prioMedium", "prioLow", "cursor1", "cursor6"] as const) {
       expect(a[key]).toBe(b[key]);
     }
     expect(accentStyleSheet("#7C3AED")).not.toMatch(/--(good|warn|bad|risk|on-bad|on-risk|prio|cursor)/);

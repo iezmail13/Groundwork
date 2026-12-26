@@ -22,7 +22,7 @@ import { ChatProvider } from "@/components/chat/chat";
 import { getChatUnread } from "@/lib/chat";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { SearchButton } from "@/components/shell/search-dialog";
-import { AccountMenu, HelpButton, QuickAdd } from "@/components/shell/top-bar-controls";
+import { AccountMenu, QuickAdd } from "@/components/shell/top-bar-controls";
 import { getShellCounts } from "@/lib/shell-counts";
 
 export async function generateMetadata({ params }: LayoutProps<"/[orgSlug]">): Promise<Metadata> {
@@ -44,7 +44,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
       .select("organization:organizations(name, slug)")
       .eq("user_id", ctx.userId)
       .order("created_at"),
-    supabase.from("profiles").select("full_name, email, presence_mode").eq("id", ctx.userId).maybeSingle(),
+    supabase.from("profiles").select("full_name, email, presence_mode, sidebar_order").eq("id", ctx.userId).maybeSingle(),
     // the active programs the viewer can see (RLS), for the sidebar
     getProjectOptions(ctx.org.id),
     cookies(),
@@ -65,7 +65,6 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
   const actions = (
     <>
       <QuickAdd base={ctx.base} canCreateProject={rankOf(ctx.role) >= rankOf("admin")} canWrite={rankOf(ctx.role) >= rankOf("staff")} />
-      <HelpButton base={ctx.base} />
       <ActivityMenu orgSlug={ctx.org.slug} />
       <NotificationBell orgSlug={ctx.org.slug} initialUnread={unread} />
       <ThemeToggle initial={branding.themeMode} />
@@ -109,6 +108,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
             roleLabel={roleLabel}
             counts={{ projects: programs.length, ...counts }}
             initialCollapsed={cookieStore.get("sidebar")?.value === "collapsed"}
+            sidebarOrder={profile?.sidebar_order ?? null}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             {ctx.org.demo_expires_at ? <DemoBanner expiresAt={ctx.org.demo_expires_at} /> : null}

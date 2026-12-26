@@ -75,7 +75,6 @@ export type StatusTokens = {
 };
 
 export type PriorityTokens = {
-  prioCritical: string;
   prioHigh: string;
   prioMedium: string;
   prioLow: string;
@@ -132,8 +131,7 @@ const FIXED: Record<Mode, StatusTokens & PriorityTokens> = {
     risk: "#FF922B",
     riskInk: "#C2410C",
     onRisk: LIGHT.ink,
-    prioCritical: "#DC2626",
-    prioHigh: "#EA580C",
+    prioHigh: "#DC2626",
     prioMedium: "#CA8A04",
     prioLow: "#2563EB",
     prioMediumInk: LIGHT.ink,
@@ -152,8 +150,7 @@ const FIXED: Record<Mode, StatusTokens & PriorityTokens> = {
     risk: "#FFA94D",
     riskInk: "#FFA94D",
     onRisk: DARK.bg,
-    prioCritical: "#FF6B6B",
-    prioHigh: "#FB923C",
+    prioHigh: "#FF6B6B",
     prioMedium: "#FACC15",
     prioLow: "#60A5FA",
     prioMediumInk: DARK.ink,
@@ -324,7 +321,6 @@ const MARKS: { pair: string; fg: Key; bg: Key }[] = [
   { pair: "Good mark", fg: "good", bg: "canvas" },
   { pair: "Warning mark", fg: "warn", bg: "canvas" },
   { pair: "Bad mark", fg: "bad", bg: "canvas" },
-  { pair: "Critical priority flag", fg: "prioCritical", bg: "canvas" },
   { pair: "High priority flag", fg: "prioHigh", bg: "canvas" },
   // yellow always carries a dark outline, which is what has to stand out
   { pair: "Medium priority flag outline", fg: "prioMediumInk", bg: "canvas" },
@@ -384,7 +380,6 @@ export const CSS_NAMES: Record<Key, string> = {
   risk: "risk",
   riskInk: "risk-ink",
   onRisk: "on-risk",
-  prioCritical: "prio-critical",
   prioHigh: "prio-high",
   prioMedium: "prio-medium",
   prioLow: "prio-low",

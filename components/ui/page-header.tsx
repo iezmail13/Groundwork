@@ -1,5 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { FilterPills } from "@/components/ui/filter-pills";
+
+export { FilterPills };
 
 export type Tab = { label: string; href: string; active: boolean; count?: number };
 
@@ -57,29 +59,5 @@ export function PageHeader({
         </div>
       ) : null}
     </header>
-  );
-}
-
-/**
- * Pill filters (D119): the chosen one is filled ink, the rest
- * outlined. They are links, so the filter lives in the address.
- */
-export function FilterPills({ label, pills }: { label: string; pills: { label: string; href: string; active: boolean; icon?: ReactNode }[] }) {
-  return (
-    <nav aria-label={label} className="flex flex-wrap gap-2.5">
-      {pills.map((pill) => (
-        <Link
-          key={pill.href}
-          href={pill.href}
-          aria-current={pill.active ? "true" : undefined}
-          className={`inline-flex h-11 items-center gap-2 rounded-full border px-5 font-heading font-bold transition-[transform,border-color] hover:-translate-y-px ${
-            pill.active ? "border-ink bg-ink text-canvas" : "border-rule text-ink-muted hover:border-ink-muted hover:text-ink"
-          }`}
-        >
-          {pill.icon}
-          {pill.label}
-        </Link>
-      ))}
-    </nav>
   );
 }

@@ -12,9 +12,9 @@ import type { CommentItem } from "@/lib/comments";
 import { addComment, deleteComment, editComment } from "@/app/[orgSlug]/comments/actions";
 
 /**
- * A thread of comments (on work) or replies (in a discussion), D106. Each
- * shows the author's photo or initials, name, text and a timestamp on the
- * side; authors edit ("(edited)") or delete ("… deleted") their own.
+ * A thread of comments on work, D106. Each shows the author's photo or
+ * initials, name, text and a timestamp on the side; authors edit
+ * ("(edited)") or delete ("… deleted") their own.
  */
 export function CommentThread({
   orgSlug,
@@ -29,7 +29,7 @@ export function CommentThread({
   canPost = true,
 }: {
   orgSlug: string;
-  kind: "task" | "discussion";
+  kind: "task";
   targetId: string;
   items: CommentItem[];
   people: Record<string, ChatPerson>;

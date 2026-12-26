@@ -157,12 +157,8 @@ function Prop({ kind }: { kind: IllustrationKind }) {
         </g>
       );
     case "documents":
-      return (
-        <g>
-          <path d="M55 34C55 32.3 56.3 31 58 31H66L69.5 34.5H84C85.7 34.5 87 35.8 87 37.5V56C87 57.7 85.7 59 84 59H58C56.3 59 55 57.7 55 56Z" fill="#E09F1F" />
-          <path d="M57 39.5C57 38.1 58.1 37 59.5 37H87.5C88.9 37 89.6 38.4 89 39.6L85.2 57.3C84.9 58.3 84 59 83 59H57Z" fill={YELLOW} />
-        </g>
-      );
+      // documents have their own drawing, Papers()
+      return null;
     case "team":
       return (
         <g fill={NAVY}>
@@ -194,11 +190,50 @@ function Prop({ kind }: { kind: IllustrationKind }) {
 export function Illustration({ kind, size = 96, className }: { kind: IllustrationKind; size?: number; className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" width={size} height={Math.round((size * 64) / 96)} className={className} aria-hidden="true" focusable="false">
-      <ellipse cx="44" cy="60.8" rx="38" ry="2.2" fill={NAVY} opacity="0.1" />
-      <Figure dark={false} />
-      <Helmet />
-      {kind === "projects" ? <Briefcase /> : <Prop kind={kind} />}
+      <ellipse cx={kind === "documents" ? 48 : 44} cy="60.8" rx="38" ry="2.2" fill={NAVY} opacity="0.1" />
+      {kind === "documents" ? (
+        <Papers />
+      ) : (
+        <>
+          <Figure dark={false} />
+          <Helmet />
+          {kind === "projects" ? <Briefcase /> : <Prop kind={kind} />}
+        </>
+      )}
     </svg>
+  );
+}
+
+/**
+ * Documents' own drawing (D129): an open folder with pages standing in it and
+ * one page lying beside it, in the logo's blues.
+ */
+function Papers() {
+  const lines = (x: number, y: number, widths: number[]) =>
+    widths.map((w, i) => <rect key={i} x={x} y={y + i * 4.6} width={w} height="1.9" rx="0.9" fill={BRAND.layers[1]} opacity="0.55" />);
+  return (
+    <g>
+      {/* the folder's back */}
+      <path d="M22 22C22 20.3 23.3 19 25 19H36L40 23H62C63.7 23 65 24.3 65 26V58C65 59.7 63.7 61 62 61H25C23.3 61 22 59.7 22 58Z" fill={BRAND.layers[2]} />
+      {/* two pages standing in it */}
+      <g transform="rotate(-6 36 36)">
+        <rect x="27" y="14" width="24" height="31" rx="2" fill={WHITE} stroke={NAVY} strokeWidth="1.6" />
+        {lines(31, 20, [15, 12, 16, 9])}
+      </g>
+      <g transform="rotate(5 48 36)">
+        <rect x="36" y="12" width="24" height="31" rx="2" fill={BRAND.paper} stroke={NAVY} strokeWidth="1.6" />
+        {lines(40, 18, [16, 13, 15, 10])}
+      </g>
+      {/* the folder's front */}
+      <path d="M20 33.5C20 31.8 21.3 30.5 23 30.5H64C65.8 30.5 67 32.2 66.6 34L62.8 58.6C62.5 60 61.3 61 59.9 61H24.1C22.6 61 21.4 59.9 21.2 58.4Z" fill={BRAND.top} />
+      <rect x="37" y="40" width="13" height="3.2" rx="1.6" fill={WHITE} opacity="0.9" />
+      {/* a page lying beside it, its corner folded */}
+      <g transform="rotate(10 80 44)">
+        <path d="M70 29H83L89 35V58C89 59.1 88.1 60 87 60H70C68.9 60 68 59.1 68 58V31C68 29.9 68.9 29 70 29Z" fill={WHITE} stroke={NAVY} strokeWidth="1.6" />
+        <path d="M83 29V35H89" fill={BRAND.paper} stroke={NAVY} strokeWidth="1.6" strokeLinejoin="round" />
+        {lines(72, 40, [12, 9, 13])}
+      </g>
+    </g>
   );
 }
 

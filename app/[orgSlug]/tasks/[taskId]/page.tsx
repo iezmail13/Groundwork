@@ -133,6 +133,8 @@ export default async function TaskPage({ params }: PageProps<"/[orgSlug]/tasks/[
                 ? ` (${task.assignees.filter((a) => a.done_at).length} of ${people.length} done)`
                 : ""}
             </>
+          ) : task.status === "done" ? (
+            <span className="text-ink-muted">Completed</span>
           ) : (
             <span className="text-ink-muted">Nobody is on it yet.</span>
           )}

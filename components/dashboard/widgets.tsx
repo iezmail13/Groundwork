@@ -57,7 +57,9 @@ export function DeadlinesWidget({ model, t }: { model: DashboardModel["deadlines
         <Empty>No open {lower(t("task", "other"))} with due dates.</Empty>
       ) : (
         <StackedBars
-          caption={`Due dates by ${lower(t("project"))}: overdue, due within 3 days, on track`}
+          percent
+          unit="open"
+          caption={`Share of open work by ${lower(t("project"))}: overdue, due within 3 days, on track`}
           rows={model.rows.map((r) => ({
             ...r,
             marks: r.marks.map((m) => ({ ...m, symbol: BUCKET_SYMBOL[m.key.split(":")[2] as keyof typeof BUCKET_SYMBOL] })),
@@ -74,12 +76,17 @@ export function DeadlinesWidget({ model, t }: { model: DashboardModel["deadlines
 }
 
 export function DeadlineBuckets({ model }: { model: ProjectDashboardModel["deadlines"] }) {
+  // each bucket as a share of the open work with due dates (D128)
+  const total = model.rows.reduce((s, m) => s + m.value, 0);
   return (
     <div className="flex flex-col gap-3">
       <BigNumber value={model.overdue} label="overdue" />
       <BarList
-        caption="Open work by due date"
-        rows={model.rows.map((m) => ({ ...m, symbol: BUCKET_SYMBOL[m.key.split(":")[1] as keyof typeof BUCKET_SYMBOL] }))}
+        caption="Share of open work by due date"
+        valueHead="Share"
+        max={Math.max(1, total)}
+        format={(v) => `${total === 0 ? 0 : Math.round((v / total) * 100)}%`}
+        rows={model.rows.map((m) => ({ ...m, note: `${m.value} open`, symbol: BUCKET_SYMBOL[m.key.split(":")[1] as keyof typeof BUCKET_SYMBOL] }))}
       />
     </div>
   );
@@ -88,7 +95,7 @@ export function DeadlineBuckets({ model }: { model: ProjectDashboardModel["deadl
 export function PriorityWidget({ model, t }: { model: DashboardModel["priority"]; t: Translate }) {
   return (
     <div className="flex flex-col gap-3">
-      <BigNumber value={model.urgent} label={`${lower(t("priority.critical"))} or ${lower(t("priority.high"))}`} />
+      <BigNumber value={model.urgent} label={`${lower(t("priority.high"))} priority`} />
       <BarList
         caption={`Open ${lower(t("task", "other"))} by priority`}
         rows={model.rows.map((r) => ({
@@ -97,7 +104,7 @@ export function PriorityWidget({ model, t }: { model: DashboardModel["priority"]
             <Flag
               aria-hidden
               className="size-3.5 shrink-0"
-              style={{ color: `var(--${r.tone})`, fill: r.key.endsWith("critical") || r.key.endsWith("medium") ? `var(--${r.tone})` : "none" }}
+              style={{ color: `var(--${r.tone})`, fill: r.key.endsWith("high") || r.key.endsWith("medium") ? `var(--${r.tone})` : "none" }}
             />
           ),
         }))}

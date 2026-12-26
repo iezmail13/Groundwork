@@ -890,3 +890,49 @@ The owner asked that the colour scheme follow the cube logo (D121).
   - Text is the logo's ink, #15191C, with muted text #5A6470.
 - **Dark surfaces.** The canvas is the logo's near-black face, #15191C, replacing the warm charcoal. Panels are #1B2024, the alt surface #1F2428, hairlines #30363C, text #F2F4F6, and muted text #A3ABB3. It is still never navy. The unit test now checks that by channel spread (under 13 of 255 levels; a navy like #163260 spreads 74), because HSL saturation overstates colour in shades this dark.
 - **What stays.** Meaning, priority and other cursor colours are unchanged, and the sidebar remains the quiet alt surface. Orgs and people can still choose their own accent; the "Cobalt" preset becomes "Groundwork blue".
+
+## D124: Priority has three levels
+
+The owner asked that priority be just High, Medium and Low wherever it appears, in the same colours everywhere.
+
+- **Critical is gone.** A migration moves every critical task to high, then rebuilds the `task_priority` enum as high, medium and low (Postgres can't drop an enum value). The demo seed makes high tasks instead of critical ones.
+- **Colours.** High takes the red, with a filled flag, which was Critical's. Medium stays yellow with a dark outline, and Low stays blue. The old orange for High is gone. Each level still pairs its flag with its word, so it never rests on colour alone.
+- The dashboard's Priority widget counts "high priority" open work.
+
+## D125: Discussion boards are retired; each program's chat sits on its page
+
+The owner asked to remove the discussion board and keep only chat.
+
+- **Hidden, not deleted.** The discussion pages, their sidebar item, the "New discussion" shortcut, the program page section, the notification setting and the comment actions that wrote replies are all gone. The `discussions` and `discussion_replies` tables, their policies and their data stay, so nothing is lost and the choice can be reversed. Older discussion notifications still read, but no longer link anywhere.
+- **A program's chat on its page.** The program page shows the program's own chat channel where Discussions used to be. It is the same conversation as under Chat, so people can post without leaving the program, and "Open in Chat" goes to the full workspace. It uses the same visibility rule, `can_view_channel()`.
+- The Chat sidebar item takes the speech-bubble icon that Discussions had.
+
+## D126: The shell, simplified
+
+- **Search in place.** The top bar's field is the search box itself. Results drop down under it as you type, and Ctrl K focuses it. Previously the field was a button that opened a second search box in a dialog. Phones keep one search field behind the icon.
+- **No help button.** It is gone from the top bar. Its shortcuts still work.
+- **Sign out at the foot.** The sidebar's foot is a plain Sign out button instead of a name and avatar menu. The avatar menu in the top bar still has the profile link and the email. Signing out ends the session on this device only. Before, it ended the person's sessions everywhere, so signing out on a laptop also signed them out on their phone. A demo still ends completely when its visitor signs out (D115).
+
+## D127: Each person's own sidebar order
+
+- People can drag the sidebar's pages into their own order. A mouse drags the whole row once it has moved a few pixels, so a plain click still opens the page. A phone uses a long press, so the list still scrolls. A keyboard uses a grip that appears on hover or focus (Space, the arrows, Space). "Reset order" brings the usual order back.
+- **Where it's kept.** The order is saved on the person's profile (`profiles.sidebar_order`), so it follows them across organizations and devices. It is a short list of page keys, checked by the database. Pages the list doesn't name keep their usual place, and names that no longer exist are ignored. The existing profiles policies already limit writes to the person's own row. Settings stays pinned at the foot.
+- Drag-and-drop uses @dnd-kit, which is already pre-approved.
+
+## D128: Programs show work against time
+
+The owner found the progress bars and status badges hard to read at a glance, and "Everyone's" and "I'm in charge" awkward.
+
+- **The bar.** It fills with the share of work done. A dark tick marks how much of the program's time has gone by, from its start and end dates. The words under it say the same thing: "3 of 12 done · 40% of time used". A program without dates says "no dates set". The program page uses the same bar.
+- **The status says why.** Each badge has a short reason beside it: "Starts 3 Mar", "2 overdue", "Behind: 20% done, 60% of time used", "Ended 5 Jan, 4 still open", "Keeping pace", "All done" or "No work yet". The rules for the four statuses themselves are unchanged (D119).
+- **Filters.** The views stay All, Active, Planning and Closed. The second row is two plain toggles, Mine and Needs attention. "Everyone's" duplicated All and is gone, and "I'm in charge" is now Mine.
+- **Deadlines.** The dashboard's Deadlines bars show each part as a percentage of that program's open work, with the count beside it, and the program dashboard's buckets do the same.
+
+## D129: Smaller fixes from the owner's audit
+
+- A finished task with nobody on it says "Completed".
+- Finished work leaves the in-app calendar, as it already left the calendar feed.
+- Documents has its own empty-state drawing, a folder of pages in the logo's blues, instead of the figure.
+- Error messages are plain ("Enter a valid number", "Enter a valid date"), with no worked examples. Field errors show the warning icon instead of a bare "!".
+- A whiteboard can go full screen: the browser's own where it has one, otherwise the board fills the window.
+- View pills fill as soon as they are clicked, before the server answers. Attendance views stream in behind a skeleton, so switching between Participants and Take attendance doesn't look stuck.

@@ -28,7 +28,7 @@ type NewTask = {
   title: string;
   kind?: "Open to claim" | "Appointed" | "Personal";
   program?: string;
-  priority?: "Critical" | "High" | "Medium" | "Low";
+  priority?: "High" | "Medium" | "Low";
   people?: string[];
   claimLimit?: number;
   everyone?: boolean;
@@ -203,13 +203,13 @@ test("filtering and sorting by priority", async ({ browser }) => {
   await expect(quickAdd.getByLabel("in program")).toBeVisible();
   await quickAdd.getByLabel("New task title").fill("");
   await priya.getByRole("button", { name: /^Filters/ }).click();
-  await priya.getByLabel("Priority", { exact: true }).selectOption({ label: "Critical" });
-  await expect(priya).toHaveURL(/priority=critical/);
+  await priya.getByLabel("Priority", { exact: true }).selectOption({ label: "High" });
+  await expect(priya).toHaveURL(/priority=high/);
   await expect(priya.getByRole("link", { name: "Review volunteer police checks" })).toBeVisible();
   await expect(priya.getByRole("link", { name: "Restock snack cupboard" })).toHaveCount(0);
   const flags = await priya.locator("li[data-task-id] [data-priority]").evaluateAll((els) => els.map((el) => el.getAttribute("data-priority")));
   expect(flags.length).toBeGreaterThan(0);
-  expect(new Set(flags)).toEqual(new Set(["critical"]));
+  expect(new Set(flags)).toEqual(new Set(["high"]));
 
   // the board can put the most urgent first
   // a toggle beside Filters, not a filter (D112)
@@ -220,7 +220,7 @@ test("filtering and sorting by priority", async ({ browser }) => {
   const order = await board(priya, "in_progress")
     .locator("li[data-task-id] [data-priority]")
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-priority")));
-  const rank: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
   const ranks = order.map((p) => rank[p ?? ""] ?? 99);
   expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
 
@@ -228,6 +228,6 @@ test("filtering and sorting by priority", async ({ browser }) => {
   await visit(priya, `${ORG}/tasks?view=list`);
   await priya.getByRole("link", { name: /^Priority/ }).click();
   await expect(priya).toHaveURL(/sort=priority/);
-  await expect(priya.locator("tbody tr").first().locator("[data-priority]")).toHaveAttribute("data-priority", "critical");
+  await expect(priya.locator("tbody tr").first().locator("[data-priority]")).toHaveAttribute("data-priority", "high");
   await priya.context().close();
 });

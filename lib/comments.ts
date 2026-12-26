@@ -3,8 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { OrgContext } from "@/lib/org";
 import { formatChatTime } from "@/lib/chat";
 
-// Comments on work and replies in discussions (D106). RLS decides every row:
-// can_view_task() for comments, can_view_discussion() for replies.
+// Comments on work (D106). RLS decides every row through can_view_task().
 
 export type CommentItem = {
   id: string;

@@ -114,3 +114,18 @@ export async function setPersonMuted(input: { organizationId: string; userId: st
   revalidatePath("/[orgSlug]/members/[userId]", "page");
   return { ok: !error || error.code === "23505" };
 }
+
+/**
+ * The sidebar's pages in the viewer's own order (D127), or null for the usual
+ * one. It's saved on their profile, so it follows them across organizations.
+ */
+export async function saveSidebarOrder(input: { order: string[] | null }): Promise<{ ok: boolean }> {
+  const parsed = z
+    .object({ order: z.array(z.string().regex(/^[a-z]{1,20}$/)).min(1).max(20).nullable() })
+    .safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const { supabase, user } = await me();
+  if (!user) return { ok: false };
+  const { error } = await supabase.from("profiles").update({ sidebar_order: parsed.data.order }).eq("id", user.id);
+  return { ok: !error };
+}

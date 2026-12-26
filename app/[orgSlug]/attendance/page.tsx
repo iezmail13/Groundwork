@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CalendarX, CircleCheck, Download, Lock, Search, UsersRound } from "@/components/ui/icons";
 import { FilterMenu } from "@/components/ui/filter-menu";
@@ -10,6 +11,7 @@ import { AddParticipantButton } from "@/components/attendance/add-participant";
 import { ParticipantList } from "@/components/attendance/participant-list";
 import { TakeAttendance } from "@/components/attendance/take-attendance";
 import { RateBars } from "@/components/attendance/rate-bars";
+import { TableSkeleton } from "@/components/ui/skeletons";
 import { getOrgContext, type OrgContext } from "@/lib/org";
 import {
   getAttendancePrograms,
@@ -88,9 +90,12 @@ export default async function AttendancePage({ params, searchParams }: PageProps
           Added {sp.count} {lower(Number(sp.count) === 1 ? t("participant") : t("participant", "other"))}. Add private details on each profile.
         </p>
       ) : null}
-      {view === "participants" ? <ParticipantsView ctx={ctx} programs={programs} sp={sp} /> : null}
-      {view === "take" ? <TakeView ctx={ctx} programs={programs} sp={sp} /> : null}
-      {view === "reports" ? <ReportsView ctx={ctx} programs={programs} sp={sp} /> : null}
+      {/* a fresh boundary per view: the tabs switch at once and the view streams in behind a skeleton (D129) */}
+      <Suspense key={view} fallback={<TableSkeleton withTabs={false} />}>
+        {view === "participants" ? <ParticipantsView ctx={ctx} programs={programs} sp={sp} /> : null}
+        {view === "take" ? <TakeView ctx={ctx} programs={programs} sp={sp} /> : null}
+        {view === "reports" ? <ReportsView ctx={ctx} programs={programs} sp={sp} /> : null}
+      </Suspense>
     </div>
   );
 }

@@ -6,8 +6,8 @@ import { PROJECT_COLOR_VALUES } from "@/lib/palette";
 // before touching the database; RLS is the second line of defence.
 
 export const id = z.guid("Invalid reference.");
-export const isoDate = z.string().refine(isIsoDate, "Use a valid date.");
-export const time = z.string().refine(isTime, "Use a valid time (HH:MM).");
+export const isoDate = z.string().refine(isIsoDate, "Enter a valid date.");
+export const time = z.string().refine(isTime, "Enter a valid time.");
 export const timeZone = z.string().max(64).refine(isValidTimeZone, "Unknown time zone.");
 const optionalText = (max: number, message: string) => z.string().max(max, message).optional();
 
@@ -35,7 +35,7 @@ export const taskCreateInput = z.object({
   title: z.string({ error: "Add a title." }).min(1, "Add a title.").max(200, "Use 200 characters or fewer."),
   status: taskStatus.optional(),
   dueDate: isoDate.optional(),
-  priority: z.enum(["critical", "high", "medium", "low"], { error: "Choose a priority." }).optional(),
+  priority: z.enum(["high", "medium", "low"], { error: "Choose a priority." }).optional(),
   assigneeMembershipId: id.optional(),
 });
 
@@ -60,10 +60,10 @@ export const taskFormInput = z
       .string()
       .trim()
       .max(500, "Use 500 characters or fewer.")
-      .refine((v) => v === "" || /^https?:\/\/[^\s]+$/.test(v), "Use a full web address starting https://.")
+      .refine((v) => v === "" || /^https?:\/\/[^\s]+$/.test(v), "Enter a valid web address.")
       .optional(),
     kind: z.enum(["general", "appointed", "personal"], { error: "Choose what kind of work this is." }),
-    priority: z.enum(["critical", "high", "medium", "low"], { error: "Choose a priority." }),
+    priority: z.enum(["high", "medium", "low"], { error: "Choose a priority." }),
     dueDate: isoDate.optional(),
     hidden: z.boolean(),
     claimLimit: z.coerce
@@ -272,7 +272,7 @@ export const slugInput = z
   .string()
   .min(1, "Add a slug.")
   .max(48, "Use 48 characters or fewer.")
-  .regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/, "Use lowercase letters, digits and dashes, not at the start or end.")
+  .regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/, "Use only lowercase letters, numbers and dashes.")
   .refine(
     (s) => !["login", "auth", "invite", "create-organization", "api", "logo", "favicon", "settings"].includes(s),
     "That slug is reserved.",
@@ -309,7 +309,7 @@ export const accentInput = z
   .trim()
   .optional()
   .transform((v) => (!v ? null : v.startsWith("#") ? v.toUpperCase() : `#${v.toUpperCase()}`))
-  .refine((v) => v === null || /^#[0-9A-F]{6}$/.test(v), "Use a colour like #0006BF.");
+  .refine((v) => v === null || /^#[0-9A-F]{6}$/.test(v), "Enter a valid colour.");
 
 // Member profiles (D104) ------------------------------------------------------------------
 

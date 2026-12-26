@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
+  CornersInIcon,
+  CornersOutIcon,
   CursorIcon,
   Circle,
   LineSegmentIcon,
@@ -100,6 +102,34 @@ export function WhiteboardCanvas({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const svgRef = useRef<SVGSVGElement>(null);
+  // Full screen (D129): the browser's own where it has one, else the board
+  // fills the window. Escape leaves either way.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === rootRef.current && rootRef.current !== null);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  useEffect(() => {
+    if (!full || document.fullscreenElement) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setFull(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [full]);
+  const toggleFull = () => {
+    const root = rootRef.current;
+    if (full) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else setFull(false);
+    } else if (root && document.fullscreenEnabled) {
+      root.requestFullscreen().catch(() => setFull(true));
+    } else {
+      setFull(true);
+    }
+  };
   const liveRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const [objects, setObjects] = useState<Map<string, BoardObject>>(() => new Map(initialObjects.map((o) => [o.id, o])));
   const [tool, setTool] = useState<Tool>("select");
@@ -430,8 +460,24 @@ export function WhiteboardCanvas({
 
   const sel = selected ? objects.get(selected) : undefined;
 
+  const fullscreenButton = (
+    <button
+      type="button"
+      aria-pressed={full}
+      onClick={toggleFull}
+      className="ml-auto inline-flex h-11 items-center gap-2 rounded-xl border border-rule px-4 font-heading font-bold hover:border-ink-muted"
+    >
+      {full ? <CornersInIcon aria-hidden className="size-5" /> : <CornersOutIcon aria-hidden className="size-5" />}
+      {full ? "Exit full screen" : "Full screen"}
+    </button>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      ref={rootRef}
+      className={`flex flex-col gap-3 ${full ? "fixed inset-0 z-50 overflow-auto bg-canvas p-4 sm:p-6" : ""}`}
+      // the browser's own full screen paints this element; the fixed overlay is for browsers without it
+    >
       {canEdit ? (
         <div className="flex flex-wrap items-center gap-3">
           <div role="toolbar" aria-label="Tools" onKeyDown={onToolbarKey} className="flex flex-wrap gap-1 rounded-xl border border-rule bg-panel p-1">
@@ -487,9 +533,13 @@ export function WhiteboardCanvas({
               Delete {KIND_LABEL[sel.kind as Kind].toLowerCase()}
             </button>
           ) : null}
+          {fullscreenButton}
         </div>
       ) : (
-        <p className="text-ink-muted">You can watch this board live. Only people who can edit can change it.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-ink-muted">You can watch this board live. Only people who can edit can change it.</p>
+          {fullscreenButton}
+        </div>
       )}
 
       <p role="status" aria-live="polite" className="min-h-6 text-sm text-ink-muted">
@@ -497,7 +547,7 @@ export function WhiteboardCanvas({
       </p>
 
       <div className="flex flex-col gap-4 xl:flex-row">
-        <div className="min-w-0 flex-1 overflow-auto rounded-xl border border-rule bg-panel" style={{ maxHeight: "70vh" }}>
+        <div className="min-w-0 flex-1 overflow-auto rounded-xl border border-rule bg-panel" style={{ maxHeight: full ? "calc(100dvh - 9rem)" : "70vh" }}>
           <svg
             ref={svgRef}
             role="group"

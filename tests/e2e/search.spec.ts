@@ -11,20 +11,23 @@ async function signIn(browser: Browser, name: string): Promise<Page> {
   return page;
 }
 
-test("Ctrl K searches what the viewer can see", async ({ browser }) => {
+test("the top bar's field searches what the viewer can see, in place (D126)", async ({ browser }) => {
   const page = await signIn(browser, "Jordan Ellis");
+  // Ctrl K goes straight to the field: no second search box opens
   await page.keyboard.press("Control+k");
-  const dialog = page.getByRole("dialog", { name: "Search" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("combobox").fill("homework");
-  await expect(dialog.getByRole("option", { name: /Homework Club/ }).first()).toBeVisible();
+  const field = page.getByRole("combobox", { name: /^Search programs/ });
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0);
+  await page.keyboard.type("homework");
+  await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option", { name: /Homework Club/ }).first()).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Homework Club" })).toBeVisible();
 
   // Sofia isn't on Homework Club, so it doesn't come back for her
   const sofia = await signIn(browser, "Sofia Alvarez");
-  await sofia.getByRole("button", { name: /Search/ }).first().click();
-  const hers = sofia.getByRole("dialog", { name: "Search" });
-  await hers.getByRole("combobox").fill("homework");
-  await expect(hers.getByRole("status").first()).toContainText("Nothing matches");
+  const hers = sofia.getByRole("combobox", { name: /^Search programs/ });
+  await hers.click();
+  await hers.fill("homework");
+  await expect(sofia.getByRole("status").filter({ hasText: "Nothing matches" })).toBeVisible();
+  for (const p of [page, sofia]) await p.context().close();
 });

@@ -25,7 +25,7 @@ import { useViewer } from "@/lib/viewer";
 export type PersonOption = { value: string; name: string; userId?: string };
 
 const KINDS: TaskKind[] = ["general", "appointed", "personal"];
-const PRIORITIES: TaskPriority[] = ["critical", "high", "medium", "low"];
+const PRIORITIES: TaskPriority[] = ["high", "medium", "low"];
 
 /**
  * The full task form (D101), for a new task or an existing one: where it

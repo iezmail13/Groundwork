@@ -48,6 +48,8 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
       .from("tasks")
       .select("id, title, status, due_date")
       .eq("organization_id", org.id)
+      // finished work leaves the calendar, as it leaves the calendar feed (D129)
+      .neq("status", "done")
       .gte("due_date", first)
       .lte("due_date", last),
     getProjectOptions(org.id),
