@@ -55,7 +55,6 @@
   --color-risk: var(--risk);
   --color-risk-ink: var(--risk-ink);
   --color-on-risk: var(--on-risk);
-  --color-prio-critical: var(--prio-critical);
   --color-prio-high: var(--prio-high);
   --color-prio-medium: var(--prio-medium);
   --color-prio-low: var(--prio-low);
@@ -106,8 +105,7 @@
   --risk: #FF922B;
   --risk-ink: #C2410C;
   --on-risk: #15191C;
-  --prio-critical: #DC2626;
-  --prio-high: #EA580C;
+  --prio-high: #DC2626;
   --prio-medium: #CA8A04;
   --prio-low: #2563EB;
   --prio-medium-ink: #15191C;
@@ -159,8 +157,7 @@
   --risk: #FFA94D;
   --risk-ink: #FFA94D;
   --on-risk: #15191C;
-  --prio-critical: #FF6B6B;
-  --prio-high: #FB923C;
+  --prio-high: #FF6B6B;
   --prio-medium: #FACC15;
   --prio-low: #60A5FA;
   --prio-medium-ink: #F2F4F6;
@@ -210,8 +207,7 @@
     --risk: #FFA94D;
     --risk-ink: #FFA94D;
     --on-risk: #15191C;
-    --prio-critical: #FF6B6B;
-    --prio-high: #FB923C;
+    --prio-high: #FF6B6B;
     --prio-medium: #FACC15;
     --prio-low: #60A5FA;
     --prio-medium-ink: #F2F4F6;

@@ -98,16 +98,16 @@ describe("task filters", () => {
 describe("priority and completed work", () => {
   const ranked = [
     task("low", { priority: "low", due_date: "2026-10-08" }),
-    task("critical-later", { priority: "critical", due_date: "2026-10-20" }),
-    task("critical-sooner", { priority: "critical", due_date: "2026-10-09" }),
+    task("high-later", { priority: "high", due_date: "2026-10-20" }),
+    task("high-sooner", { priority: "high", due_date: "2026-10-09" }),
     task("medium", {}),
   ];
   it("filters by priority", () => {
-    expect(ids(filterTasks(ranked, { priority: "critical" }, today, ME))).toEqual(["critical-later", "critical-sooner"]);
+    expect(ids(filterTasks(ranked, { priority: "high" }, today, ME))).toEqual(["high-later", "high-sooner"]);
   });
   it("sorts most urgent first, then soonest due", () => {
-    expect(ids([...ranked].sort(byPriority))).toEqual(["critical-sooner", "critical-later", "medium", "low"]);
-    expect(ids(sortTasks(ranked, { key: "priority", dir: "asc" }, new Map()))[0]).toMatch(/^critical/);
+    expect(ids([...ranked].sort(byPriority))).toEqual(["high-sooner", "high-later", "medium", "low"]);
+    expect(ids(sortTasks(ranked, { key: "priority", dir: "asc" }, new Map()))[0]).toMatch(/^high/);
   });
   it("shows open work by default and finished work only under Completed", () => {
     expect(ids(forStatusView(tasks, undefined))).not.toContain("late-but-done");

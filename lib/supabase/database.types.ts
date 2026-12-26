@@ -807,14 +807,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "accent": string | null,"bio": string | null,"calendar_feed_created_at": string | null,"calendar_feed_token_hash": string | null,"created_at": string,"email": string,"full_name": string | null,"id": string,"presence_mode": Database["public"]['Enums']["presence_mode"],"theme_mode": string,"title": string | null
+                    "accent": string | null,"bio": string | null,"calendar_feed_created_at": string | null,"calendar_feed_token_hash": string | null,"created_at": string,"email": string,"full_name": string | null,"id": string,"presence_mode": Database["public"]['Enums']["presence_mode"],"sidebar_order": (string)[] | null,"theme_mode": string,"title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string | null,"bio"?: string | null,"calendar_feed_created_at"?: string | null,"calendar_feed_token_hash"?: string | null,"created_at"?: string,"email": string,"full_name"?: string | null,"id": string,"presence_mode"?: Database["public"]['Enums']["presence_mode"],"theme_mode"?: string,"title"?: string | null
+                    "accent"?: string | null,"bio"?: string | null,"calendar_feed_created_at"?: string | null,"calendar_feed_token_hash"?: string | null,"created_at"?: string,"email": string,"full_name"?: string | null,"id": string,"presence_mode"?: Database["public"]['Enums']["presence_mode"],"sidebar_order"?: (string)[] | null,"theme_mode"?: string,"title"?: string | null
                   }
                   Update: {
-                    "accent"?: string | null,"bio"?: string | null,"calendar_feed_created_at"?: string | null,"calendar_feed_token_hash"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"presence_mode"?: Database["public"]['Enums']["presence_mode"],"theme_mode"?: string,"title"?: string | null
+                    "accent"?: string | null,"bio"?: string | null,"calendar_feed_created_at"?: string | null,"calendar_feed_token_hash"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"presence_mode"?: Database["public"]['Enums']["presence_mode"],"sidebar_order"?: (string)[] | null,"theme_mode"?: string,"title"?: string | null
                   }
                   Relationships: [
                     
@@ -1705,7 +1705,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "attendance_status": "present"|"late"|"absent"|"excused","chat_channel_kind": "org"|"project"|"direct"|"team","member_role": "owner"|"manager"|"admin"|"staff"|"viewer","notification_type": "assigned"|"claimed"|"completed"|"due_soon"|"overdue"|"invitation_accepted"|"low_attendance"|"direct_message"|"channel_message"|"mention"|"task_comment"|"task_changed"|"discussion","participant_file_action": "uploaded"|"viewed"|"downloaded"|"deleted","participant_file_kind": "waiver"|"medical"|"consent"|"id"|"other","presence_mode": "auto"|"dnd"|"invisible","project_role": "lead"|"admin"|"staff","project_status": "active"|"archived","report_template": "progress"|"resources"|"costs"|"attendance","spending_status": "pending"|"approved"|"rejected","step_kind": "open"|"done","task_assignee_kind": "claimed"|"appointed","task_completion": "any"|"all","task_kind": "general"|"appointed"|"personal","task_priority": "critical"|"high"|"medium"|"low","task_status": "todo"|"in_progress"|"done"
+            "attendance_status": "present"|"late"|"absent"|"excused","chat_channel_kind": "org"|"project"|"direct"|"team","member_role": "owner"|"manager"|"admin"|"staff"|"viewer","notification_type": "assigned"|"claimed"|"completed"|"due_soon"|"overdue"|"invitation_accepted"|"low_attendance"|"direct_message"|"channel_message"|"mention"|"task_comment"|"task_changed"|"discussion","participant_file_action": "uploaded"|"viewed"|"downloaded"|"deleted","participant_file_kind": "waiver"|"medical"|"consent"|"id"|"other","presence_mode": "auto"|"dnd"|"invisible","project_role": "lead"|"admin"|"staff","project_status": "active"|"archived","report_template": "progress"|"resources"|"costs"|"attendance","spending_status": "pending"|"approved"|"rejected","step_kind": "open"|"done","task_assignee_kind": "claimed"|"appointed","task_completion": "any"|"all","task_kind": "general"|"appointed"|"personal","task_priority": "high"|"medium"|"low","task_status": "todo"|"in_progress"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1825,7 +1825,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "attendance_status": ["present", "late", "absent", "excused"],"chat_channel_kind": ["org", "project", "direct", "team"],"member_role": ["owner", "manager", "admin", "staff", "viewer"],"notification_type": ["assigned", "claimed", "completed", "due_soon", "overdue", "invitation_accepted", "low_attendance", "direct_message", "channel_message", "mention", "task_comment", "task_changed", "discussion"],"participant_file_action": ["uploaded", "viewed", "downloaded", "deleted"],"participant_file_kind": ["waiver", "medical", "consent", "id", "other"],"presence_mode": ["auto", "dnd", "invisible"],"project_role": ["lead", "admin", "staff"],"project_status": ["active", "archived"],"report_template": ["progress", "resources", "costs", "attendance"],"spending_status": ["pending", "approved", "rejected"],"step_kind": ["open", "done"],"task_assignee_kind": ["claimed", "appointed"],"task_completion": ["any", "all"],"task_kind": ["general", "appointed", "personal"],"task_priority": ["critical", "high", "medium", "low"],"task_status": ["todo", "in_progress", "done"]
+            "attendance_status": ["present", "late", "absent", "excused"],"chat_channel_kind": ["org", "project", "direct", "team"],"member_role": ["owner", "manager", "admin", "staff", "viewer"],"notification_type": ["assigned", "claimed", "completed", "due_soon", "overdue", "invitation_accepted", "low_attendance", "direct_message", "channel_message", "mention", "task_comment", "task_changed", "discussion"],"participant_file_action": ["uploaded", "viewed", "downloaded", "deleted"],"participant_file_kind": ["waiver", "medical", "consent", "id", "other"],"presence_mode": ["auto", "dnd", "invisible"],"project_role": ["lead", "admin", "staff"],"project_status": ["active", "archived"],"report_template": ["progress", "resources", "costs", "attendance"],"spending_status": ["pending", "approved", "rejected"],"step_kind": ["open", "done"],"task_assignee_kind": ["claimed", "appointed"],"task_completion": ["any", "all"],"task_kind": ["general", "appointed", "personal"],"task_priority": ["high", "medium", "low"],"task_status": ["todo", "in_progress", "done"]
           }
         }
 } as const

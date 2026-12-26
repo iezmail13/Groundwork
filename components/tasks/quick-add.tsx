@@ -108,7 +108,7 @@ export function QuickAddTask({
               Priority
             </label>
             <select id={`quick-add-priority-${idSuffix}`} name="priority" defaultValue="medium" className={`${inputClass} w-auto flex-1`}>
-              {(["critical", "high", "medium", "low"] as const).map((p) => (
+              {(["high", "medium", "low"] as const).map((p) => (
                 <option key={p} value={p}>
                   {t(`priority.${p}`)}
                 </option>

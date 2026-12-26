@@ -1,3 +1,4 @@
+import { CircleAlert } from "@/components/ui/icons";
 import type { ComponentProps, ReactNode } from "react";
 
 // A ruled control. Focus draws a 2px ring set off from the border; disabled
@@ -38,8 +39,8 @@ export function Field({
         </p>
       ) : null}
       {message ? (
-        <p id={`${htmlFor}-error`} className="text-sm font-semibold text-bad-ink" role="alert">
-          <span aria-hidden>! </span>
+        <p id={`${htmlFor}-error`} className="flex items-start gap-1.5 text-sm font-semibold text-bad-ink" role="alert">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {message}
         </p>
       ) : null}

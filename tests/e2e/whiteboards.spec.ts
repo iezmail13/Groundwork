@@ -84,3 +84,19 @@ test("boards open by join code only for people who can see them, and new ones st
   await priya.goto(`${ORG}/whiteboards`);
   await expect(priya.getByRole("link", { name: "Volunteer ideas" })).toBeVisible();
 });
+
+test("a board opens full screen and comes back (D129)", async ({ browser }) => {
+  const priya = await signIn(browser, "Priya Shah");
+  await priya.getByRole("link", { name: "Winter term planning" }).click();
+  await expect(priya.getByRole("heading", { level: 1, name: "Winter term planning" })).toBeVisible();
+  const open = priya.getByRole("button", { name: "Full screen" });
+  await open.click();
+  const close = priya.getByRole("button", { name: "Exit full screen" });
+  await expect(close).toHaveAttribute("aria-pressed", "true");
+  // the board fills the window
+  const board = priya.getByRole("group", { name: "Board" });
+  await expect(board).toBeVisible();
+  await close.click();
+  await expect(priya.getByRole("button", { name: "Full screen" })).toHaveAttribute("aria-pressed", "false");
+  await priya.context().close();
+});

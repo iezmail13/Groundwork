@@ -24,7 +24,6 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   "mention",
   "direct_message",
   "channel_message",
-  "discussion",
 ];
 
 /** One notification, ready to show (serialisable, for the bell's panel). */
@@ -157,10 +156,10 @@ function describe(
     return { sentence: `${names.actor} wrote in #${names.channel ?? "a conversation"}.`, href };
   }
   if (r.subject_type === "discussion") {
+    // discussion boards are retired (D125): older notifications stay readable but lead nowhere
     if (names.discussion === undefined) return { sentence: "A discussion you can no longer see had news.", href: null };
-    const href = `${base}/discussions/${r.subject_id}`;
-    if (r.type === "mention") return { sentence: `${names.actor} mentioned you in “${names.discussion}”.`, href };
-    return { sentence: `${names.actor} posted in “${names.discussion}”.`, href };
+    if (r.type === "mention") return { sentence: `${names.actor} mentioned you in “${names.discussion}”.`, href: null };
+    return { sentence: `${names.actor} posted in “${names.discussion}”.`, href: null };
   }
   if (r.subject_type === "task" && names.title === undefined) {
     // they can't see it any more: don't name it
@@ -235,7 +234,7 @@ export function notificationTypeLabel(type: NotificationType, t: Translate): str
     case "task_changed":
       return `Someone changes the title, due date, priority or status of a ${task} you're on`;
     case "mention":
-      return "Someone mentions you in a comment, chat or discussion";
+      return "Someone mentions you in a comment or chat";
     case "direct_message":
       return "Someone sends you a direct message";
     case "channel_message":

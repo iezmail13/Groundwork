@@ -150,9 +150,9 @@ async function main() {
   );
 
   // done, in progress, due soon and overdue work across the three programs
-  type Seed = [project: string, title: string, due: number | null, status: "todo" | "in_progress" | "done", assignee: string | null, by: string, priority?: "critical" | "high" | "low"];
+  type Seed = [project: string, title: string, due: number | null, status: "todo" | "in_progress" | "done", assignee: string | null, by: string, priority?: "high" | "high" | "low"];
   const tasks: Seed[] = [
-    [CAMP, "Collect signed permission forms", -2, "in_progress", sam, leo, "critical"],
+    [CAMP, "Collect signed permission forms", -2, "in_progress", sam, leo, "high"],
     [CAMP, "Book buses for the science centre trip", 1, "todo", leo, leo, "high"],
     [CAMP, "Order camp T-shirts", -9, "done", ines, leo],
     [CAMP, "Plan week 3 art projects", 4, "in_progress", ines, leo],
@@ -161,7 +161,7 @@ async function main() {
     [TUTOR, "Match new tutors with students", -1, "in_progress", ines, ines, "high"],
     [TUTOR, "Print reading logs for October", 3, "todo", sam, ines],
     [TUTOR, "Order grade 6 math workbooks", 9, "todo", null, ines, "low"],
-    [TUTOR, "Review tutor police checks", -4, "todo", dana, ines, "critical"],
+    [TUTOR, "Review tutor police checks", -4, "todo", dana, ines, "high"],
     [TUTOR, "Share term progress notes with families", -15, "done", ines, ines],
     [FOOD, "Place collection bins at the library", 0, "in_progress", sam, dana],
     [FOOD, "Recruit sorting-day volunteers", 5, "todo", leo, dana],

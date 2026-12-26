@@ -180,7 +180,7 @@ export async function buildMainDashboard(ctx: Ctx, scope: Scope, detailKey: stri
     .slice(0, 8);
 
   // Priority of open work
-  const prioTone: Record<TaskPriority, Tone> = { critical: "prio-critical", high: "prio-high", medium: "prio-medium", low: "prio-low" };
+  const prioTone: Record<TaskPriority, Tone> = { high: "prio-high", medium: "prio-medium", low: "prio-low" };
   const priorityRows: Mark[] = PRIORITIES.map((p) => {
     const n = open.filter((x) => x.priority === p).length;
     return {
@@ -265,7 +265,7 @@ export async function buildMainDashboard(ctx: Ctx, scope: Scope, detailKey: stri
     canOversee,
     tasks: { open: open.length, marks: taskMarks },
     deadlines: { overdue: dated.filter((x) => x.due_date! < today).length, rows: deadlineRows },
-    priority: { urgent: open.filter((x) => x.priority === "critical" || x.priority === "high").length, rows: priorityRows },
+    priority: { urgent: open.filter((x) => x.priority === "high").length, rows: priorityRows },
     progress: { onTrack: progressRows.filter((r) => r.onPace).length, rows: progressRows },
     comingUp: { count: days.reduce((s, d) => s + d.items.length, 0), overdue: overdueItems, days },
     attendance,
@@ -433,7 +433,7 @@ export async function buildProjectDashboard(
     ariaLabel: `${g.items.length} ${taskWord(g.items.length)} ${lower(g.label)}, ${verb}`,
   }));
 
-  const prioTone: Record<TaskPriority, Tone> = { critical: "prio-critical", high: "prio-high", medium: "prio-medium", low: "prio-low" };
+  const prioTone: Record<TaskPriority, Tone> = { high: "prio-high", medium: "prio-medium", low: "prio-low" };
   const priorityRows: Mark[] = PRIORITIES.map((p) => {
     const items = open.filter((x) => x.priority === p);
     return {
@@ -463,7 +463,7 @@ export async function buildProjectDashboard(
 
   return {
     tasks: { open: open.length, marks: taskMarks },
-    priority: { urgent: open.filter((x) => x.priority === "critical" || x.priority === "high").length, rows: priorityRows },
+    priority: { urgent: open.filter((x) => x.priority === "high").length, rows: priorityRows },
     deadlines: { overdue: dated.filter((x) => x.due_date! < today).length, rows: deadlineRows },
     attendance,
     detail: detailKey && details[detailKey] ? details[detailKey]!() : null,

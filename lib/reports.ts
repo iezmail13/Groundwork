@@ -18,7 +18,7 @@ import type { Report, ReportSection, ReportTemplate, ReportTone } from "@/lib/re
 
 export type ReportParams = { template: ReportTemplate; projectId: string | null; from: string; to: string };
 
-const PRIORITIES = ["critical", "high", "medium", "low"] as const;
+const PRIORITIES = ["high", "medium", "low"] as const;
 
 /** The templates this person may generate. */
 export async function availableTemplates(ctx: OrgContext): Promise<ReportTemplate[]> {
