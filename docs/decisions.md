@@ -890,3 +890,11 @@ The owner asked that the colour scheme follow the cube logo (D121).
   - Text is the logo's ink, #15191C, with muted text #5A6470.
 - **Dark surfaces.** The canvas is the logo's near-black face, #15191C, replacing the warm charcoal. Panels are #1B2024, the alt surface #1F2428, hairlines #30363C, text #F2F4F6, and muted text #A3ABB3. It is still never navy. The unit test now checks that by channel spread (under 13 of 255 levels; a navy like #163260 spreads 74), because HSL saturation overstates colour in shades this dark.
 - **What stays.** Meaning, priority and other cursor colours are unchanged, and the sidebar remains the quiet alt surface. Orgs and people can still choose their own accent; the "Cobalt" preset becomes "Groundwork blue".
+
+## D124: A profile card follows its name when the page scrolls
+
+The D112 profile card closed on any scroll event. A scroll that brings the name into view just before the click delivers its event just after the card opens, so the card closed itself at once. That is what a browser does when it scrolls a name into view to click it, and why the e2e test found no card. Measuring where the name stood when the card opened (92413ca) still closed it after any later move of more than 2px.
+
+- While the card is open, a scroll (of the page or of the table around the name) or a resize moves the card with the name, on the same side it opened on.
+- It closes once the name has left the screen, as well as on Escape or a click outside it.
+- The e2e test checks both: the card stays 8px from the name after a scroll, and goes once the name is scrolled away.

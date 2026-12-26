@@ -93,9 +93,12 @@ test("the people on a program open a profile card where they're listed", async (
   const priya = await signIn(browser, "Priya Shah");
   await visit(priya, `${ORG}/projects`);
   await priya.getByRole("main").getByRole("link", { name: "Homework Club" }).first().click();
+  // the list page is hydrated already, so wait for the program page itself
+  await priya.waitForURL(/\/projects\/[^/?]+$/);
   await priya.locator("html[data-hydrated]").waitFor({ state: "attached" });
   const people = priya.locator('section[aria-labelledby="project-people"]');
-  await people.getByRole("button", { name: /^Marcus Chen/ }).click();
+  const name = people.getByRole("button", { name: /^Marcus Chen/ });
+  await name.click();
   const card = priya.getByRole("dialog", { name: "Marcus Chen" });
   await expect(card.getByText(/^Role here:/)).toBeVisible();
   await expect(card.getByRole("link", { name: "marcus@northside.example.org" })).toHaveAttribute("href", "mailto:marcus@northside.example.org");
@@ -103,9 +106,25 @@ test("the people on a program open a profile card where they're listed", async (
   // Escape closes it and returns focus to the name
   await priya.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
-  await expect(people.getByRole("button", { name: /^Marcus Chen/ })).toBeFocused();
+  await expect(name).toBeFocused();
+  // a scroll takes the card along with the name, and it closes once the name has left the screen
+  await name.click();
+  await expect(card).toBeVisible();
+  const gap = async () => {
+    const [n, c] = [await name.boundingBox(), await card.boundingBox()];
+    // the card sits 8px from the name, above it or below it
+    return Math.round(Math.min(Math.abs(n!.y - (c!.y + c!.height)), Math.abs(c!.y - (n!.y + n!.height))));
+  };
+  expect(await gap()).toBe(8);
+  const before = (await name.boundingBox())!.y;
+  await priya.evaluate(() => window.scrollBy(0, -60));
+  await expect.poll(async () => (await name.boundingBox())!.y).not.toBe(before);
+  await expect(card).toBeVisible();
+  await expect.poll(gap).toBe(8);
+  await priya.evaluate(() => window.scrollTo(0, 0));
+  await expect(card).toHaveCount(0);
   // and the full profile is a click away
-  await people.getByRole("button", { name: /^Marcus Chen/ }).click();
+  await name.click();
   await priya.getByRole("dialog", { name: "Marcus Chen" }).getByRole("link", { name: "Full profile" }).click();
   await expect(priya.getByRole("heading", { level: 1, name: "Marcus Chen" })).toBeVisible();
   await priya.context().close();
