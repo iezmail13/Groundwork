@@ -88,7 +88,7 @@ export function DeadlineBuckets({ model }: { model: ProjectDashboardModel["deadl
 export function PriorityWidget({ model, t }: { model: DashboardModel["priority"]; t: Translate }) {
   return (
     <div className="flex flex-col gap-3">
-      <BigNumber value={model.urgent} label={`${lower(t("priority.critical"))} or ${lower(t("priority.high"))}`} />
+      <BigNumber value={model.urgent} label={`${lower(t("priority.high"))} priority`} />
       <BarList
         caption={`Open ${lower(t("task", "other"))} by priority`}
         rows={model.rows.map((r) => ({
@@ -97,7 +97,7 @@ export function PriorityWidget({ model, t }: { model: DashboardModel["priority"]
             <Flag
               aria-hidden
               className="size-3.5 shrink-0"
-              style={{ color: `var(--${r.tone})`, fill: r.key.endsWith("critical") || r.key.endsWith("medium") ? `var(--${r.tone})` : "none" }}
+              style={{ color: `var(--${r.tone})`, fill: r.key.endsWith("high") || r.key.endsWith("medium") ? `var(--${r.tone})` : "none" }}
             />
           ),
         }))}

@@ -35,7 +35,7 @@ export const taskCreateInput = z.object({
   title: z.string({ error: "Add a title." }).min(1, "Add a title.").max(200, "Use 200 characters or fewer."),
   status: taskStatus.optional(),
   dueDate: isoDate.optional(),
-  priority: z.enum(["critical", "high", "medium", "low"], { error: "Choose a priority." }).optional(),
+  priority: z.enum(["high", "medium", "low"], { error: "Choose a priority." }).optional(),
   assigneeMembershipId: id.optional(),
 });
 
@@ -63,7 +63,7 @@ export const taskFormInput = z
       .refine((v) => v === "" || /^https?:\/\/[^\s]+$/.test(v), "Use a full web address starting https://.")
       .optional(),
     kind: z.enum(["general", "appointed", "personal"], { error: "Choose what kind of work this is." }),
-    priority: z.enum(["critical", "high", "medium", "low"], { error: "Choose a priority." }),
+    priority: z.enum(["high", "medium", "low"], { error: "Choose a priority." }),
     dueDate: isoDate.optional(),
     hidden: z.boolean(),
     claimLimit: z.coerce

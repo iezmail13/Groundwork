@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 // their new size on live updates (CSS transitions), except under reduced motion.
 
 /** A colour from the fixed status palette or the neutral chart series (D83). */
-export type Tone = "good" | "warn" | "bad" | "accent" | "neutral" | "chart2" | "chart3" | "chart4" | "chart5" | "prio-critical" | "prio-high" | "prio-medium" | "prio-low";
+export type Tone = "good" | "warn" | "bad" | "accent" | "neutral" | "chart2" | "chart3" | "chart4" | "chart5" | "prio-high" | "prio-medium" | "prio-low";
 
 const TONE_VAR: Record<Tone, string> = {
   good: "var(--good)",
@@ -19,7 +19,6 @@ const TONE_VAR: Record<Tone, string> = {
   chart3: "var(--chart-3)",
   chart4: "var(--chart-4)",
   chart5: "var(--chart-5)",
-  "prio-critical": "var(--prio-critical)",
   "prio-high": "var(--prio-high)",
   "prio-medium": "var(--prio-medium)",
   "prio-low": "var(--prio-low)",

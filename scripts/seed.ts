@@ -300,8 +300,8 @@ async function main() {
   }
 
   // priorities (D100): a few urgent ones, a few that can wait; the rest stay medium
-  const priorities: [string, "critical" | "high" | "low"][] = [
-    ["Review volunteer police checks", "critical"],
+  const priorities: [string, "high" | "low"][] = [
+    ["Review volunteer police checks", "high"],
     ["Confirm room booking for November", "high"],
     ["Book the van for collection days", "high"],
     ["Match new mentors with students", "high"],
@@ -334,7 +334,7 @@ async function main() {
       .from("tasks")
       .insert([
         extra({ project_id: null, kind: "personal", title: "Draft my notes for the mentor check-ins", due_date: day(2), priority: "medium", created_by: sofia! }),
-        extra({ project_id: null, kind: "general", title: "Renew the liability insurance", due_date: day(10), priority: "critical", claim_limit: 1, created_by: jordan! }),
+        extra({ project_id: null, kind: "general", title: "Renew the liability insurance", due_date: day(10), priority: "high", claim_limit: 1, created_by: jordan! }),
         extra({ project_id: null, kind: "appointed", completion: "all", title: "Sign the updated volunteer code of conduct", due_date: day(6), priority: "high", created_by: jordan! }),
         extra({ project_id: HC, kind: "appointed", hidden: true, title: "Follow up on a family's fee waiver", due_date: day(3), priority: "high", created_by: priya! }),
       ])

@@ -14,8 +14,8 @@ export type TaskFilters = {
   due?: "overdue" | "today" | "soon" | "week" | "ontrack" | "later" | "none";
 };
 
-export const PRIORITIES: TaskPriority[] = ["critical", "high", "medium", "low"];
-const PRIORITY_ORDER: Record<TaskPriority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+export const PRIORITIES: TaskPriority[] = ["high", "medium", "low"];
+const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
