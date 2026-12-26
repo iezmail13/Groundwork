@@ -910,7 +910,7 @@ test("funds: owners and managers split a fund, see it on its project and the das
   await expect(page).toHaveURL(/dashboard$/);
   // Funds sits under Finances in the sidebar (D110)
   await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
-  await page.getByRole("button", { name: "Finances" }).click();
+  await page.getByRole("button", { name: /^Finances/ }).click();
   await page.getByRole("link", { name: "Funds", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Funds" })).toBeVisible();
   await expect(page.getByRole("table").getByRole("link", { name: "Fall community grant", exact: true })).toBeVisible();

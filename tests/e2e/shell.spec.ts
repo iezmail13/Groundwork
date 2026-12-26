@@ -21,18 +21,19 @@ test("the sidebar's pages move by keyboard and stay in the new order", async ({ 
   const before = await order(page);
   expect(before.indexOf("calendar")).toBeGreaterThan(before.indexOf("tasks"));
 
-  // pick Calendar up, move it one place up, drop it
-  await rail(page).getByRole("button", { name: "Move Calendar" }).focus();
+  // pick Calendar up, move it one place up, drop it, following what a
+  // screen reader hears at each step
+  const at = before.indexOf("calendar") + 1;
   const grip = rail(page).getByRole("button", { name: "Move Calendar" });
+  await grip.focus();
   await page.keyboard.press("Space");
+  // the live region says it's picked up, then where it is
+  await expect(page.getByText(`Calendar is at place ${at}.`)).toBeAttached();
   await expect(grip).toHaveAttribute("aria-pressed", "true");
-  // the row moves up a place before it's dropped
-  const row = rail(page).locator('[data-nav-key="calendar"]');
-  await expect(async () => {
-    await page.keyboard.press("ArrowUp");
-    expect(await row.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translate3d\(0px, -\d+px/);
-  }).toPass({ intervals: [300, 500, 1000] });
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByText(`Calendar is at place ${at - 1}.`)).toBeAttached();
   await page.keyboard.press("Space");
+  await expect(page.getByText(`Dropped Calendar at place ${at - 1}.`)).toBeAttached();
   await expect(grip).not.toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => order(page)).toEqual(
     (() => {

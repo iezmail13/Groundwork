@@ -911,7 +911,7 @@ The owner asked to remove the discussion board and keep only chat.
 
 - **Search in place.** The top bar's field is the search box itself. Results drop down under it as you type, and Ctrl K focuses it. Previously the field was a button that opened a second search box in a dialog. Phones keep one search field behind the icon.
 - **No help button.** It is gone from the top bar. Its shortcuts still work.
-- **Sign out at the foot.** The sidebar's foot is a plain Sign out button instead of a name and avatar menu. The avatar menu in the top bar still has the profile link and the email.
+- **Sign out at the foot.** The sidebar's foot is a plain Sign out button instead of a name and avatar menu. The avatar menu in the top bar still has the profile link and the email. Signing out ends the session on this device only. Before, it ended the person's sessions everywhere, so signing out on a laptop also signed them out on their phone. A demo still ends completely when its visitor signs out (D115).
 
 ## D127: Each person's own sidebar order
 

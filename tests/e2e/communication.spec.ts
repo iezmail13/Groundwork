@@ -204,8 +204,8 @@ test("comments on work notify its people; changes to it notify them too", async 
 
 test("a program's page carries its chat, the same channel as under Chat (D125)", async ({ browser }) => {
   const marcus = await signIn(browser, "Marcus Chen");
-  await marcus.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Programs/ }).click();
-  await marcus.getByRole("link", { name: "Homework Club", exact: true }).first().click();
+  await marcus.goto(`${ORG}/projects`);
+  await marcus.getByRole("main").getByRole("link", { name: "Homework Club", exact: true }).first().click();
   const onPage = marcus.getByRole("region", { name: "Chat" });
   await expect(onPage.getByRole("log", { name: "Messages in Homework Club" }).getByText("Room 104 is booked through November.")).toBeVisible();
   await onPage.getByRole("combobox", { name: "Message #Homework Club" }).fill("Chess sets arrived for the winter term.");
