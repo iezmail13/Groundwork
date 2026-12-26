@@ -34,8 +34,18 @@ const column = (page: Page, step: string) => page.locator(`section[data-step="${
 // waitForLoadState("networkidle") can't do this: it returns at once on a page
 // that was already idle. Next answers an action only once it has run, so its
 // response (not the body it streams after) means the move is stored.
+// The page also refreshes its unread counts in the background (chat news from
+// other tests reaches these people too). Those calls send only the org's slug,
+// so they are skipped: this waits for the action the step itself sent.
+const backgroundRefresh = /^\[\{"orgSlug":"[^"]*"\}\]$/;
+
 async function saved(page: Page, act: () => Promise<unknown>) {
-  const response = page.waitForResponse((r) => r.request().method() === "POST" && r.request().headers()["next-action"] !== undefined);
+  const response = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.request().headers()["next-action"] !== undefined &&
+      !backgroundRefresh.test(r.request().postData() ?? ""),
+  );
   await act();
   await response;
 }
