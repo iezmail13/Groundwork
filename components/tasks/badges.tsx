@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Circle, CircleCheck, CircleDot, Clock, Flag, TriangleAlert, UserRoundX } from "@/components/ui/icons";
+import { CalendarClock, Circle, CircleCheck, CircleDot, Clock, Flag, OctagonAlert, UserRoundX } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/people/avatar";
 import { dueState, formatRelativeDate } from "@/lib/dates";
@@ -24,8 +24,8 @@ export function TaskStatusIcon({ status, className = "size-4" }: { status: TaskS
 }
 
 /**
- * Due-date badge. Overdue is red with a dot, an icon and the word "Overdue"
- * (D83); due soon is amber with a clock; later dates are quiet.
+ * Due-date badge. Overdue is filled red with an octagon and the word
+ * "Overdue" (D119); due soon is amber with a clock; later dates are quiet.
  */
 export function DueBadge({ dueDate, status, today }: { dueDate: string | null; status: TaskStatus; today: string }) {
   if (!dueDate) return null;
@@ -33,7 +33,7 @@ export function DueBadge({ dueDate, status, today }: { dueDate: string | null; s
   const when = formatRelativeDate(dueDate, today);
   if (state === "overdue") {
     return (
-      <Badge variant="bad" dot icon={<TriangleAlert aria-hidden className="size-3.5" />}>
+      <Badge variant="bad" icon={<OctagonAlert aria-hidden className="size-3.5" />}>
         Overdue<span className="font-normal">· {when}</span>
       </Badge>
     );
@@ -85,22 +85,26 @@ const FLAG: Record<TaskPriority, { className: string; filled: boolean }> = {
   low: { className: "text-prio-low", filled: false },
 };
 
-export function PriorityFlag({ priority, label, compact = false }: { priority: TaskPriority; label: string; compact?: boolean }) {
+/** The flag alone, for places that show the label themselves. */
+export function PriorityMark({ priority }: { priority: TaskPriority }) {
   const flag = FLAG[priority];
+  if (priority !== "medium") return <Flag aria-hidden weight={flag.filled ? "fill" : "bold"} className={`size-3.5 shrink-0 ${flag.className}`} />;
+  // yellow fill under a dark outline, so the flag stands out on any surface
+  return (
+    <span aria-hidden className="relative inline-flex size-3.5 shrink-0">
+      <Flag weight="fill" className="absolute inset-0 size-3.5 text-prio-medium" />
+      <Flag weight="bold" className={`absolute inset-0 size-3.5 ${flag.className}`} />
+    </span>
+  );
+}
+
+export function PriorityFlag({ priority, label, compact = false }: { priority: TaskPriority; label: string; compact?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1 font-heading text-xs text-ink ${priority === "high" ? "font-bold" : "font-semibold"}`}
       data-priority={priority}
     >
-      {priority === "medium" ? (
-        // yellow fill under a dark outline, so the flag stands out on any surface
-        <span aria-hidden className="relative inline-flex size-3.5 shrink-0">
-          <Flag weight="fill" className="absolute inset-0 size-3.5 text-prio-medium" />
-          <Flag weight="bold" className={`absolute inset-0 size-3.5 ${flag.className}`} />
-        </span>
-      ) : (
-        <Flag aria-hidden weight={flag.filled ? "fill" : "bold"} className={`size-3.5 shrink-0 ${flag.className}`} />
-      )}
+      <PriorityMark priority={priority} />
       <span className={compact ? "sr-only" : undefined}>{label}</span>
       <span className="sr-only"> priority</span>
     </span>

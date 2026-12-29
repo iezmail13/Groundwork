@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, route: RouteContext<"/[orgSlug]/
   if (!/^[0-9a-f-]{36}$/.test(fundId)) return new NextResponse("Pick a fund", { status: 400 });
   const from = isIsoDate(sp.get("from") ?? "") ? sp.get("from")! : addDays(ctx.today, -89);
   const to = isIsoDate(sp.get("to") ?? "") && sp.get("to")! >= from ? sp.get("to")! : ctx.today;
-  const [entries, members] = await Promise.all([getSpending(ctx, { fundId, status: "approved", from, to, limit: 10000 }), getMembers(ctx.org.id)]);
+  const [entries, members] = await Promise.all([getSpending(ctx, { fundId, status: "approved", from, to, limit: "all" }), getMembers(ctx.org.id)]);
   const nameOf = new Map(members.map((m) => [m.userId, m.name]));
   const fundName = entries[0]?.fundName ?? "fund";
   const rows: (string | number | null)[][] = [

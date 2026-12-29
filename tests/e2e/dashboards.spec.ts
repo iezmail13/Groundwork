@@ -118,3 +118,25 @@ test("a change refreshes dashboards live for people on the program, and not for 
   expect(await sofia.locator("main").innerText()).toBe(sofiaBefore);
   for (const p of [priya, sofia, jordan]) await p.context().close();
 });
+
+test("every priority flag shows, and an overdue task is red with the word on the calendar", async ({ browser }) => {
+  const jordan = await signIn(browser, "Jordan Ellis");
+  const flags = jordan.locator('li[data-widget="priority"] a[data-mark^="priority:"]');
+  await expect(flags).toHaveCount(3);
+  // the icons are drawn with fill, so "none" would make a flag invisible
+  for (const fill of await flags.locator("svg").evaluateAll((els) => els.map((el) => getComputedStyle(el).fill))) {
+    expect(fill).not.toBe("none");
+  }
+
+  await jordan.goto(`${ORG}/calendar?view=agenda`);
+  const { bad, badge } = await jordan.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.background = "var(--bad)";
+    const el = [...document.querySelectorAll("main li a span")].find((x) => x.textContent?.trim() === "Overdue");
+    const out = { bad: getComputedStyle(probe).backgroundColor, badge: el ? getComputedStyle(el).backgroundColor : "" };
+    probe.remove();
+    return out;
+  });
+  expect(badge).toBe(bad);
+  await jordan.context().close();
+});

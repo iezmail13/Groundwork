@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { ProgramLeadFilter } from "@/components/projects/lead-filter";
 import { getMembers, getOrgContext, initials } from "@/lib/org";
 import { rankOf } from "@/lib/roles";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/dates";
 import { lower } from "@/lib/terminology/t";
@@ -34,24 +35,40 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
   const leadFilter = typeof sp.lead === "string" ? sp.lead : null;
   const supabase = await createClient();
 
-  const [{ data: projects, error }, { data: tasks }, { data: leadRows }, members, { data: rosters }] = await Promise.all([
+  const [{ data: projects, error }, tasks, { data: leadRows }, members, rosters] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, description, status, start_date, end_date, tracks_participants")
       .eq("organization_id", org.id)
       .order("name"),
-    supabase.from("tasks").select("project_id, status, due_date").eq("organization_id", org.id).not("project_id", "is", null),
+    allRows((from, to) =>
+      supabase
+        .from("tasks")
+        .select("project_id, status, due_date")
+        .eq("organization_id", org.id)
+        .not("project_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("project_members").select("project_id, membership_id").eq("organization_id", org.id).eq("role", "lead"),
     getMembers(org.id),
     // participant rows are only readable by those who may see rosters (RLS)
     ctx.canManage
-      ? supabase.from("participant_programs").select("project_id").eq("organization_id", org.id)
-      : Promise.resolve({ data: null }),
+      ? allRows((from, to) =>
+          supabase
+            .from("participant_programs")
+            .select("project_id")
+            .eq("organization_id", org.id)
+            .order("project_id")
+            .order("participant_id")
+            .range(from, to),
+        )
+      : Promise.resolve([]),
   ]);
   if (error) throw error;
 
   const work = new Map<string, { done: number; total: number; overdue: number }>();
-  for (const task of tasks ?? []) {
+  for (const task of tasks) {
     const entry = work.get(task.project_id!) ?? { done: 0, total: 0, overdue: 0 };
     entry.total += 1;
     if (task.status === "done") entry.done += 1;
@@ -65,7 +82,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
     if (m) leads.set(row.project_id, [...(leads.get(row.project_id) ?? []), { membershipId: m.id, name: m.name }]);
   }
   const participants = new Map<string, number>();
-  for (const row of rosters ?? []) participants.set(row.project_id, (participants.get(row.project_id) ?? 0) + 1);
+  for (const row of rosters) participants.set(row.project_id, (participants.get(row.project_id) ?? 0) + 1);
 
   const rows = (projects ?? []).map((p) => {
     const w = work.get(p.id) ?? { done: 0, total: 0, overdue: 0 };

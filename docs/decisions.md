@@ -936,3 +936,17 @@ The owner found the progress bars and status badges hard to read at a glance, an
 - Error messages are plain ("Enter a valid number", "Enter a valid date"), with no worked examples. Field errors show the warning icon instead of a bare "!".
 - A whiteboard can go full screen: the browser's own where it has one, otherwise the board fills the window.
 - View pills fill as soon as they are clicked, before the server answers. Attendance views stream in behind a skeleton, so switching between Participants and Take attendance doesn't look stuck.
+
+## D130: Audit follow-up
+
+A second pass over the platform after D124 to D129, looking for what they left behind.
+
+- **Totals count everything.** The API returns at most 1,000 rows for one request, whatever limit is asked for, and doesn't say when it cuts a list short. An organization with more than 1,000 tasks, attendance marks or participants would have seen wrong totals on its dashboards, program progress, reports and exports. `lib/all-rows.ts` now reads those page by page. Anything that is counted, totalled or listed in full must use it. The Spending and Documents pages still list the latest 500.
+- **Overdue looks the same everywhere.** Filled red, an octagon and the word, as D119 says. The shared badge was still a tint with a triangle, and the calendar used the accent colour, so overdue work there was blue.
+- **Priority flags.** The dashboard drew its own flags and Low was invisible. It now uses the same flag as the rest of the app.
+- **Progress starts at nothing.** A bar at 0% is empty; it used to show a sliver.
+- **Calendar.** A session's chip has an even outline instead of a curved bar on its left edge. The agenda no longer prints the same date twice; only "Tomorrow" and "Yesterday" are added under a date.
+- **Charts.** Clicking a ring or trend mark no longer reloads the whole page. Trend dots stay round at any width.
+- **Whiteboards on a phone.** A finger scrolls the board, and still moves a note or draws. Before, the board could not be scrolled by touch at all. In full screen the board takes the room left under the tools, and on narrower screens the side panel steps aside.
+- **Speed.** The shell that wraps every page made its database requests in several rounds, one after another. They now go together.
+- **Next.js 16.4.6.** `npm audit` reported seven moderate advisories in 16.4.4 and earlier, among them an HttpOnly cookie exposure on Edge routes and an SVG bypass in image optimization. Next.js and `eslint-config-next` move to 16.4.6, a patch release, and `npm audit fix` updated `cross-spawn` and `minimatch`, which only the tooling uses. No package is added.

@@ -5,7 +5,8 @@ export type BadgeVariant = "filled" | "outline" | "quiet" | "accent" | "good" | 
 /**
  * A label with an icon. Neutral badges are filled (strong), outlined
  * (informational) or quiet; status badges use the fixed status colours as a
- * tint with readable text and a solid dot (D83). Status is always text plus
+ * tint with readable text and a solid dot (D83), except a problem, which is
+ * filled red (D119). Status is always text plus
  * an icon, never colour alone.
  */
 export function Badge({
@@ -29,7 +30,7 @@ export function Badge({
     accent: "bg-accent-tint text-accent border border-accent font-semibold",
     good: "bg-good-tint text-good-ink border border-good font-semibold",
     warn: "bg-warn-tint text-warn-ink border border-warn font-semibold",
-    bad: "bg-bad-tint text-bad-ink border border-bad font-semibold",
+    bad: "bg-bad text-on-bad border border-bad font-semibold",
   }[variant];
   const dotColor = { good: "bg-good", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent" }[variant as "good"];
   return (

@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -65,10 +66,11 @@ export type ProjectProgress = { total: number; done: number };
 /** Task counts per project, for progress bars. */
 export async function getProjectProgress(orgId: string): Promise<Map<string, ProjectProgress>> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tasks").select("project_id, status").eq("organization_id", orgId);
-  if (error) throw error;
+  const data = await allRows((from, to) =>
+    supabase.from("tasks").select("project_id, status").eq("organization_id", orgId).order("id").range(from, to),
+  );
   const map = new Map<string, ProjectProgress>();
-  for (const row of data ?? []) {
+  for (const row of data) {
     // personal and org-level tasks belong to no project
     if (!row.project_id) continue;
     const entry = map.get(row.project_id) ?? { total: 0, done: 0 };

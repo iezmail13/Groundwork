@@ -78,6 +78,7 @@ import {
   sortTasks,
 } from "@/lib/task-filters";
 import { FilterBar } from "@/components/tasks/filter-bar";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import {
   formatDate,
@@ -129,7 +130,7 @@ export default async function ProjectPage({
 
   const supabase = await createClient();
   const [
-    { data: taskData },
+    taskData,
     { data: eventData },
     { data: docData },
     members,
@@ -139,11 +140,15 @@ export default async function ProjectPage({
     assigneeNames,
     funding,
   ] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select(TASK_SELECT)
-      .eq("project_id", project.id)
-      .order("position"),
+    allRows((from, to) =>
+      supabase
+        .from("tasks")
+        .select(TASK_SELECT)
+        .eq("project_id", project.id)
+        .order("position")
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("events")
       .select(EVENT_SELECT)
@@ -165,7 +170,7 @@ export default async function ProjectPage({
       ? getProjectFunding(org.id, project.id)
       : Promise.resolve([]),
   ]);
-  const tasks = (taskData ?? []) as TaskRow[];
+  const tasks = taskData as TaskRow[];
   // the project dashboard reuses the tasks this page already loaded (D105)
   const detailKey = typeof sp.detail === "string" ? sp.detail : null;
   const [pd, chatPeople, channels, steps, { data: latest }, photos, { data: peopleProfiles }] = await Promise.all([

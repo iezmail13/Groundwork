@@ -8,7 +8,7 @@ import { PROJECT_COLOR_VALUES } from "@/lib/palette";
 export const id = z.guid("Invalid reference.");
 export const isoDate = z.string().refine(isIsoDate, "Enter a valid date.");
 export const time = z.string().refine(isTime, "Enter a valid time.");
-export const timeZone = z.string().max(64).refine(isValidTimeZone, "Unknown time zone.");
+export const timeZone = z.string().max(64).refine(isValidTimeZone, "Pick a time zone from the list.");
 const optionalText = (max: number, message: string) => z.string().max(max, message).optional();
 
 export const projectInput = z

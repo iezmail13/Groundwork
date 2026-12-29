@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useActionState, useCallback, useState } from "react";
-import { CalendarClock, CalendarPlus, CheckSquare, ListChecks, Lock, MapPin, Plus, Square, Trash2, TriangleAlert } from "@/components/ui/icons";
+import { CalendarClock, CalendarPlus, CheckSquare, ListChecks, Lock, MapPin, Plus, Square, Trash2, OctagonAlert } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/terminology/context";
 import { lower } from "@/lib/terminology/t";
-import { WEEKDAYS, formatDate, formatRelativeDate, monthKey } from "@/lib/dates";
+import { WEEKDAYS, daysBetween, formatDate, formatRelativeDate, monthKey } from "@/lib/dates";
 import { newEventValues } from "@/lib/event-values";
 import type { ProjectOption } from "@/lib/queries";
 import { EventForm, type EventFormValues } from "./event-form";
@@ -400,13 +400,13 @@ function ItemChip({ item, onOpen, selection }: { item: CalendarItem; onOpen: (it
     return (
       <Link
         href={item.href}
-        className={`flex items-center gap-1 truncate rounded px-1 py-0.5 text-xs hover:bg-alt ${
-          item.overdue ? "bg-accent font-semibold text-on-accent hover:bg-accent" : ""
+        className={`flex items-center gap-1 truncate rounded px-1 py-0.5 text-xs ${
+          item.overdue ? "bg-bad font-semibold text-on-bad hover:bg-bad hover:underline" : "hover:bg-alt"
         } ${item.done ? "text-ink-muted line-through" : ""}`}
         title={item.title}
       >
         {item.overdue ? (
-          <TriangleAlert aria-hidden className="size-3 shrink-0" />
+          <OctagonAlert aria-hidden className="size-3 shrink-0" />
         ) : item.done ? (
           <CheckSquare aria-hidden className="size-3 shrink-0" />
         ) : (
@@ -421,7 +421,7 @@ function ItemChip({ item, onOpen, selection }: { item: CalendarItem; onOpen: (it
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="flex w-full items-center gap-1 truncate rounded border-l-2 border-ink bg-alt px-1 py-0.5 text-left text-xs hover:border-l-4"
+      className="flex w-full items-center gap-1 truncate rounded border border-rule bg-alt px-1 py-0.5 text-left text-xs hover:border-ink"
       title={`${item.timeLabel} ${item.title}`}
     >
       <span className="shrink-0 font-semibold tabular-nums">{item.timeLabel}</span>
@@ -470,7 +470,10 @@ function Agenda({
               <span className="mr-2 rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent">Today</span>
             ) : null}
             {formatDate(day, { weekday: "short", month: "short", day: "numeric" })}
-            {day !== today ? <span className="block text-sm font-normal text-ink-muted">{formatRelativeDate(day, today)}</span> : null}
+            {/* only "Tomorrow" and "Yesterday" add anything to the date above */}
+            {Math.abs(daysBetween(today, day)) === 1 ? (
+              <span className="block text-sm font-normal text-ink-muted">{formatRelativeDate(day, today)}</span>
+            ) : null}
           </h2>
           <ItemList items={items} onOpen={onOpen} selection={selection} />
         </li>
@@ -519,8 +522,8 @@ function ItemList({ items, onOpen, selection }: { items: CalendarItem[]; onOpen:
               </span>
               <span className={item.done ? "text-ink-muted line-through" : "font-semibold"}>{item.title}</span>
               {item.overdue ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 font-heading text-xs font-semibold text-on-accent">
-                  <TriangleAlert aria-hidden className="size-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-bad px-2 py-0.5 font-heading text-xs font-semibold text-on-bad">
+                  <OctagonAlert aria-hidden className="size-3" />
                   Overdue
                 </span>
               ) : null}
