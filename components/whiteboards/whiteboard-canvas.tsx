@@ -718,7 +718,7 @@ export function WhiteboardCanvas({
           </svg>
         </div>
 
-        <aside aria-labelledby="wb-here" className={`shrink-0 xl:w-64 ${full ? "max-xl:hidden xl:overflow-auto" : ""}`}>
+        <aside aria-labelledby="wb-here" className={`shrink-0 xl:w-64 ${full ? "max-xl:hidden xl:overflow-auto xl:pl-1" : ""}`}>
           <h2 id="wb-here" className="mb-2 font-heading text-lg font-bold">
             Here now <span className="font-normal text-ink-muted">({people.length})</span>
           </h2>
