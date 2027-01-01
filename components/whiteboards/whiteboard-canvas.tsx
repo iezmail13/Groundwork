@@ -297,6 +297,19 @@ export function WhiteboardCanvas({
     };
   };
 
+  // A finger scrolls the board, except while it moves something. touch-action
+  // on the things themselves isn't honoured inside an SVG, so the scroll is
+  // refused as it starts; React's own touch listeners are passive and can't.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if (drag.current && e.cancelable) e.preventDefault();
+    };
+    svg.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => svg.removeEventListener("touchmove", onTouchMove);
+  }, []);
+
   // Pointer handling -----------------------------------------------------------------------------
   const toBoard = (e: { clientX: number; clientY: number }): [number, number] => {
     const svg = svgRef.current;
@@ -475,7 +488,7 @@ export function WhiteboardCanvas({
   return (
     <div
       ref={rootRef}
-      className={`flex flex-col gap-3 ${full ? "fixed inset-0 z-50 overflow-auto bg-canvas p-4 sm:p-6" : ""}`}
+      className={`flex flex-col gap-3 ${full ? "fixed inset-0 z-50 h-dvh bg-canvas p-4 sm:p-6" : ""}`}
       // the browser's own full screen paints this element; the fixed overlay is for browsers without it
     >
       {canEdit ? (
@@ -546,8 +559,8 @@ export function WhiteboardCanvas({
         {status}
       </p>
 
-      <div className="flex flex-col gap-4 xl:flex-row">
-        <div className="min-w-0 flex-1 overflow-auto rounded-xl border border-rule bg-panel" style={{ maxHeight: full ? "calc(100dvh - 9rem)" : "70vh" }}>
+      <div className={`flex flex-col gap-4 xl:flex-row ${full ? "min-h-0 flex-1" : ""}`}>
+        <div className={`min-w-0 flex-1 overflow-auto rounded-xl border border-rule bg-panel ${full ? "min-h-0" : "max-h-[70vh]"}`}>
           <svg
             ref={svgRef}
             role="group"
@@ -555,7 +568,7 @@ export function WhiteboardCanvas({
             width={WIDTH}
             height={HEIGHT}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className={`block touch-none select-none ${canEdit && tool !== "select" ? "cursor-crosshair" : ""}`}
+            className={`block select-none ${canEdit && tool === "path" ? "touch-none" : ""} ${canEdit && tool !== "select" ? "cursor-crosshair" : ""}`}
             onPointerDown={onBoardPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -705,7 +718,7 @@ export function WhiteboardCanvas({
           </svg>
         </div>
 
-        <aside aria-labelledby="wb-here" className="shrink-0 xl:w-64">
+        <aside aria-labelledby="wb-here" className={`shrink-0 xl:w-64 ${full ? "max-xl:hidden xl:overflow-auto xl:pl-1" : ""}`}>
           <h2 id="wb-here" className="mb-2 font-heading text-lg font-bold">
             Here now <span className="font-normal text-ink-muted">({people.length})</span>
           </h2>

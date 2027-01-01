@@ -93,7 +93,7 @@ export function Donut({ caption, marks, centre, centreLabel }: { caption: string
           ? marks.map((m) => {
               const pct = (m.value / total) * 100;
               const seg = (
-                <a key={m.key} href={m.href} aria-label={m.ariaLabel} data-mark={m.key} className="focus:outline-none [&:focus-visible>circle]:stroke-[8]">
+                <Link key={m.key} href={m.href} aria-label={m.ariaLabel} data-mark={m.key} className="focus:outline-none [&:focus-visible>circle]:stroke-[8]">
                   <circle
                     cx="21"
                     cy="21"
@@ -105,13 +105,13 @@ export function Donut({ caption, marks, centre, centreLabel }: { caption: string
                     className={TRANSITION}
                     style={{ stroke: toneColor(m.tone) }}
                   />
-                </a>
+                </Link>
               );
               offset -= pct;
               return m.value > 0 ? seg : null;
             })
           : null}
-        <text x="21" y="21" textAnchor="middle" dominantBaseline="central" className="fill-ink font-heading text-[0.55rem] font-bold" aria-hidden>
+        <text x="21" y="19.5" textAnchor="middle" dominantBaseline="central" className="fill-ink font-heading text-[0.55rem] font-bold" aria-hidden>
           {centre}
         </text>
         <text x="21" y="27.5" textAnchor="middle" className="fill-ink-muted text-[0.22rem]" aria-hidden>
@@ -297,9 +297,11 @@ export function TrendLine({
           vectorEffect="non-scaling-stroke"
         />
         {points.map((p, i) => (
-          <a key={p.key} href={p.href} aria-label={p.ariaLabel} data-mark={p.key} className="[&:focus-visible>circle]:stroke-ink [&:focus-visible>circle]:stroke-2">
-            <circle cx={x(i)} cy={y(p.value)} r="5" className={TRANSITION} style={{ fill: toneColor(p.tone) }} vectorEffect="non-scaling-stroke" />
-          </a>
+          <Link key={p.key} href={p.href} aria-label={p.ariaLabel} data-mark={p.key} className="outline-none [&:focus-visible>path:first-child]:stroke-ink">
+            {/* the chart stretches to its box, so each dot is a round line end, which never does; the first is its focus ring */}
+            <path d={`M${x(i)} ${y(p.value)}h0.01`} strokeWidth="16" strokeLinecap="round" className="stroke-transparent" vectorEffect="non-scaling-stroke" />
+            <path d={`M${x(i)} ${y(p.value)}h0.01`} strokeWidth="10" strokeLinecap="round" style={{ stroke: toneColor(p.tone) }} vectorEffect="non-scaling-stroke" />
+          </Link>
         ))}
       </svg>
       <DataTable caption={caption} head={[pointHead, "Rate"]} rows={points.map((p) => [p.label, `${Math.round(p.value * 100)}%`])} />

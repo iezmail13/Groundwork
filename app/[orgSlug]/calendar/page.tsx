@@ -6,6 +6,7 @@ import { CalendarView, type CalendarItem } from "@/components/calendar/calendar-
 import { buttonClass } from "@/components/ui/button";
 import { getOrgContext } from "@/lib/org";
 import { getEvents, getProjectOptions } from "@/lib/queries";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import {
   addDays,
@@ -58,12 +59,13 @@ export default async function CalendarPage({ params, searchParams }: PageProps<"
 
   // every time of the series shown this month, so "this and later times" opens on the series as it runs now (D118)
   const seriesIds = [...new Set(events.map((e) => e.series_id).filter((s): s is string => Boolean(s)))];
-  const { data: seriesTimes, error: seriesError } = seriesIds.length
-    ? await supabase.from("events").select("series_id, starts_at, all_day").in("series_id", seriesIds).order("starts_at")
-    : { data: [], error: null };
-  if (seriesError) throw seriesError;
+  const seriesTimes = seriesIds.length
+    ? await allRows((from, to) =>
+        supabase.from("events").select("series_id, starts_at, all_day").in("series_id", seriesIds).order("starts_at").order("id").range(from, to),
+      )
+    : [];
   const laterTimes = (seriesId: string, from: string): SeriesPattern | null => {
-    const later = (seriesTimes ?? []).filter((x) => x.series_id === seriesId && x.starts_at >= from);
+    const later = seriesTimes.filter((x) => x.series_id === seriesId && x.starts_at >= from);
     if (!later.length) return null;
     const dates = later.map((x) => eventStartDate(x.starts_at, x.all_day, tz));
     const first = dates[0]!;

@@ -100,3 +100,48 @@ test("a board opens full screen and comes back (D129)", async ({ browser }) => {
   await expect(priya.getByRole("button", { name: "Full screen" })).toHaveAttribute("aria-pressed", "false");
   await priya.context().close();
 });
+
+test("on a phone a finger scrolls the board, moves a note, and full screen fits the window", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 412, height: 840 }, hasTouch: true, isMobile: true })).newPage();
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Sign in as Jordan Ellis" }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await page.getByRole("link", { name: "Winter term planning" }).click();
+  const board = page.getByRole("group", { name: "Board" });
+  const note = page.getByRole("button", { name: "Sticky note: Chess club on Tuesdays" });
+  await expect(note).toBeVisible();
+  const frame = board.locator("..");
+  const scrollLeft = () => frame.evaluate((el) => el.scrollLeft);
+
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (x: number, y: number, dx: number) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / 8, y }] });
+      await page.waitForTimeout(20);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+
+  // full screen: nothing runs past the window
+  await page.getByRole("button", { name: "Full screen" }).click();
+  await expect(page.getByRole("button", { name: "Exit full screen" })).toBeVisible();
+  const height = await page.evaluate(() => window.innerHeight);
+  await expect.poll(async () => { const b = (await frame.boundingBox())!; return b.y + b.height; }).toBeLessThanOrEqual(height);
+
+  // a finger on a note moves the note, not the board
+  const before = (await note.boundingBox())!;
+  const middle = before.y + before.height / 2;
+  await swipe(before.x + 40, middle, 40);
+  await expect.poll(async () => Math.round((await note.boundingBox())!.x - before.x)).toBe(40);
+  expect(await scrollLeft()).toBe(0);
+  await swipe(before.x + 80, middle, -40);
+  await expect.poll(async () => Math.round((await note.boundingBox())!.x - before.x)).toBe(0);
+
+  // a finger on the empty board scrolls it
+  const b = (await frame.boundingBox())!;
+  await swipe(b.x + b.width - 30, b.y + 15, -200);
+  await expect.poll(scrollLeft).toBeGreaterThan(100);
+  await page.context().close();
+});

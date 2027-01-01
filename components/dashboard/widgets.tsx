@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { CalendarDays, Check, Clock, Flag, ListChecks, TriangleAlert } from "@/components/ui/icons";
+import { PriorityMark } from "@/components/tasks/badges";
+import type { TaskPriority } from "@/lib/queries";
+import { CalendarDays, Check, Clock, ListChecks, OctagonAlert } from "@/components/ui/icons";
 import { BarList, BigNumber, Donut, StackedBars, TrendLine } from "@/components/charts/charts";
 import { SplitBar } from "@/components/funds/split-bar";
 import { formatMoney, formatShare } from "@/lib/money";
@@ -30,7 +32,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 const BUCKET_SYMBOL = {
-  overdue: <TriangleAlert aria-hidden className="size-3" />,
+  overdue: <OctagonAlert aria-hidden className="size-3" />,
   soon: <Clock aria-hidden className="size-3" />,
   ontrack: <Check aria-hidden className="size-3" />,
 };
@@ -100,13 +102,7 @@ export function PriorityWidget({ model, t }: { model: DashboardModel["priority"]
         caption={`Open ${lower(t("task", "other"))} by priority`}
         rows={model.rows.map((r) => ({
           ...r,
-          symbol: (
-            <Flag
-              aria-hidden
-              className="size-3.5 shrink-0"
-              style={{ color: `var(--${r.tone})`, fill: r.key.endsWith("high") || r.key.endsWith("medium") ? `var(--${r.tone})` : "none" }}
-            />
-          ),
+          symbol: <PriorityMark priority={r.key.split(":")[1] as TaskPriority} />,
         }))}
       />
     </div>
@@ -136,7 +132,7 @@ export function ComingUpWidget({ model, t }: { model: DashboardModel["comingUp"]
           {columns.map((d) => (
             <li key={d.date} className={`flex min-w-0 flex-col gap-1 border-t-2 pt-1 ${d.date === "overdue" ? "border-bad" : "border-rule"}`}>
               <span className={`flex items-center gap-1 font-heading text-xs font-bold ${d.date === "overdue" ? "text-bad-ink" : "text-ink-muted"}`}>
-                {d.date === "overdue" ? <TriangleAlert aria-hidden className="size-3" /> : null}
+                {d.date === "overdue" ? <OctagonAlert aria-hidden className="size-3" /> : null}
                 {d.label}
                 <span className="font-normal">({d.items.length})</span>
               </span>

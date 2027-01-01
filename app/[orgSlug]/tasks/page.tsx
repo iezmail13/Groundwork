@@ -12,6 +12,7 @@ import { getAvatars } from "@/lib/members";
 import { getAssigneeNames } from "@/lib/projects";
 import { getProjectOptions, TASK_SELECT, type TaskRow } from "@/lib/queries";
 import { byPriority, filterTasks, forStatusView, readFilters, readSort, sortTasks } from "@/lib/task-filters";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { WorkflowBoard } from "@/components/tasks/workflow-board";
 import { getWorkflow } from "@/lib/workflows";
@@ -30,15 +31,14 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/[o
   const { t, org, base, today } = ctx;
   const supabase = await createClient();
 
-  const [{ data, error }, members, projects, memberName, avatars] = await Promise.all([
-    supabase.from("tasks").select(TASK_SELECT).eq("organization_id", org.id).order("position").limit(2000),
+  const [data, members, projects, memberName, avatars] = await Promise.all([
+    allRows((from, to) => supabase.from("tasks").select(TASK_SELECT).eq("organization_id", org.id).order("position").order("id").range(from, to)),
     getMembers(org.id),
     getProjectOptions(org.id),
     getAssigneeNames(org.id),
     getAvatars(org.id, base),
   ]);
-  if (error) throw error;
-  const all = (data ?? []) as TaskRow[];
+  const all = data as TaskRow[];
   const filters = readFilters(sp);
   const sort = readSort(sp);
   // finished work is hidden unless the Completed filter asks for it (D101)

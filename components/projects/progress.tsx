@@ -15,7 +15,7 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
         aria-label={label}
         className="h-3 flex-1 overflow-hidden rounded-full border border-accent bg-accent-tint"
       >
-        <div className="progress-fill h-full rounded-full bg-accent" style={{ width: `${Math.max(pct, total ? 3 : 0)}%` }} />
+        <div className="progress-fill h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
       <span className="w-11 text-right font-heading font-bold tabular-nums">{pct}%</span>
     </div>
@@ -59,7 +59,7 @@ export function WorkVsTime({
           aria-label={label}
           className="relative h-3 flex-1 rounded-full border border-accent bg-accent-tint"
         >
-          <div className="progress-fill h-full rounded-full bg-accent" style={{ width: `${Math.max(pct, total ? 3 : 0)}%` }} />
+          <div className="progress-fill h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
           {time === null ? null : (
             <span
               aria-hidden

@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { getMembers, type OrgContext } from "@/lib/org";
 import { TASK_SELECT, type TaskRow } from "@/lib/queries";
@@ -43,11 +44,11 @@ export function templateName(template: ReportTemplate, t: OrgContext["t"]): stri
 
 async function visibleTasks(ctx: OrgContext, projectId: string | null): Promise<TaskRow[]> {
   const supabase = await createClient();
-  let q = supabase.from("tasks").select(TASK_SELECT).eq("organization_id", ctx.org.id).limit(5000);
-  if (projectId) q = q.eq("project_id", projectId);
-  const { data, error } = await q;
-  if (error) throw error;
-  return (data ?? []) as TaskRow[];
+  const rows = await allRows((from, to) => {
+    const q = supabase.from("tasks").select(TASK_SELECT).eq("organization_id", ctx.org.id).order("id").range(from, to);
+    return projectId ? q.eq("project_id", projectId) : q;
+  });
+  return rows as TaskRow[];
 }
 
 /** A timestamp's date in the organization's time zone, within [from, to]. */
@@ -214,7 +215,7 @@ async function resourceSections(ctx: OrgContext, { projectId, from, to }: Report
 }
 
 async function costSections(ctx: OrgContext, { projectId, from, to }: ReportParams): Promise<ReportSection[]> {
-  const [budgets, spending] = await Promise.all([getBudgets(ctx), getSpending(ctx, { status: "approved", from, to, limit: 5000 })]);
+  const [budgets, spending] = await Promise.all([getBudgets(ctx), getSpending(ctx, { status: "approved", from, to, limit: "all" })]);
   const entries = projectId ? spending.filter((e) => e.projectId === projectId) : spending;
   const sameCurrency = budgets.every((b) => b.currency === budgets[0]?.currency);
   const cur = budgets[0]?.currency ?? "CAD";

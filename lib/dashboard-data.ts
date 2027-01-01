@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { getMembers, type getOrgContext } from "@/lib/org";
 import { getEvents, TASK_SELECT, type EventRow, type TaskPriority, type TaskRow } from "@/lib/queries";
@@ -85,22 +86,21 @@ export function rateWord(rate: number | null, low: number, high: number): string
 export async function loadDashboardInputs(ctx: Ctx) {
   const supabase = await createClient();
   const now = new Date();
-  const [{ data: tasks, error }, { data: projects }, { data: ranks }, { data: mine }, events, members] = await Promise.all([
-    supabase.from("tasks").select(TASK_SELECT).eq("organization_id", ctx.org.id).limit(5000),
+  const [tasks, { data: projects }, { data: ranks }, { data: mine }, events, members] = await Promise.all([
+    allRows((from, to) => supabase.from("tasks").select(TASK_SELECT).eq("organization_id", ctx.org.id).order("id").range(from, to)),
     supabase.from("projects").select("id, name, color, status").eq("organization_id", ctx.org.id).order("name"),
     supabase.rpc("my_project_ranks", { org_id: ctx.org.id }),
     supabase.from("project_members").select("project_id").eq("membership_id", ctx.membershipId),
     getEvents(ctx.org.id, now.toISOString(), new Date(now.getTime() + 8 * 86400000).toISOString()),
     getMembers(ctx.org.id),
   ]);
-  if (error) throw error;
   const projectRanks = new Map((ranks ?? []).map((r) => [r.project_id, r.rank]));
   const viewer: Viewer = { role: ctx.role, projectRanks };
   const owner = ctx.role === "owner";
   const myProjects = new Set(
     owner ? (projects ?? []).filter((p) => p.status === "active").map((p) => p.id) : (mine ?? []).map((m) => m.project_id),
   );
-  return { tasks: (tasks ?? []) as TaskRow[], projects: projects ?? [], viewer, myProjects, events, members, projectRanks };
+  return { tasks: tasks as TaskRow[], projects: projects ?? [], viewer, myProjects, events, members, projectRanks };
 }
 
 type Inputs = Awaited<ReturnType<typeof loadDashboardInputs>>;

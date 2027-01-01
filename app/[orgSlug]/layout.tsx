@@ -35,10 +35,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
   const { orgSlug } = await params;
   const ctx = await getOrgContext(orgSlug);
   const { supabase } = await requireUser();
-  // work due tomorrow or overdue becomes a notification when they next open the app (D103)
-  await queueDueNotifications(ctx.org.id, ctx.today);
-
-  const [{ data: memberships }, { data: profile }, programs, cookieStore, attendancePrograms, maintenance, branding] = await Promise.all([
+  const [{ data: memberships }, { data: profile }, programs, cookieStore, attendancePrograms, maintenance, branding, unread, chatUnread, counts] = await Promise.all([
     supabase
       .from("memberships")
       .select("organization:organizations(name, slug)")
@@ -51,8 +48,12 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/[org
     getAttendancePrograms(ctx.org.id),
     getMaintenance(),
     getBranding(ctx.org, ctx.userId),
+    // work due tomorrow or overdue becomes a notification when they next open
+    // the app (D103), so it is queued before the unread ones are counted
+    queueDueNotifications(ctx.org.id, ctx.today).then(() => getUnreadCount(ctx.org.id)),
+    getChatUnread(ctx),
+    getShellCounts(ctx),
   ]);
-  const [unread, chatUnread, counts] = await Promise.all([getUnreadCount(ctx.org.id), getChatUnread(ctx), getShellCounts(ctx)]);
 
   const orgs = (memberships ?? [])
     .map((m) => m.organization)

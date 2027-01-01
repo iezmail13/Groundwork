@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import type { OrgContext } from "@/lib/org";
 import { budgetStatus, type BudgetStatus } from "@/lib/budget";
@@ -31,25 +32,33 @@ export const SPENDING_CATEGORIES = ["Supplies", "Food", "Transport", "Venue", "P
 
 export async function getSpending(
   ctx: OrgContext,
-  opts: { fundId?: string; status?: SpendingStatus; from?: string; to?: string; limit?: number } = {},
+  opts: { fundId?: string; status?: SpendingStatus; from?: string; to?: string; limit?: number | "all" } = {},
 ): Promise<SpendingEntry[]> {
   const supabase = await createClient();
-  let q = supabase
-    .from("spending_entries")
-    .select(
-      "id, fund_id, project_id, amount_cents, category, spent_on, note, receipt_path, submitted_by, status, decided_by, decided_at, decision_note, project:projects(name)",
-    )
-    .eq("organization_id", ctx.org.id)
-    .order("spent_on", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(opts.limit ?? 500);
-  if (opts.fundId) q = q.eq("fund_id", opts.fundId);
-  if (opts.status) q = q.eq("status", opts.status);
-  if (opts.from) q = q.gte("spent_on", opts.from);
-  if (opts.to) q = q.lte("spent_on", opts.to);
-  const { data, error } = await q;
-  if (error) throw error;
-  const rows = data ?? [];
+  const page = (first: number, last: number) => {
+    let q = supabase
+      .from("spending_entries")
+      .select(
+        "id, fund_id, project_id, amount_cents, category, spent_on, note, receipt_path, submitted_by, status, decided_by, decided_at, decision_note, project:projects(name)",
+      )
+      .eq("organization_id", ctx.org.id)
+      .order("spent_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(first, last);
+    if (opts.fundId) q = q.eq("fund_id", opts.fundId);
+    if (opts.status) q = q.eq("status", opts.status);
+    if (opts.from) q = q.gte("spent_on", opts.from);
+    if (opts.to) q = q.lte("spent_on", opts.to);
+    return q;
+  };
+  const readSome = async (limit: number) => {
+    const { data, error } = await page(0, limit - 1);
+    if (error) throw error;
+    return data ?? [];
+  };
+  // totals and exports need every entry; lists show the latest few
+  const rows = opts.limit === "all" ? await allRows(page) : await readSome(opts.limit ?? 500);
   // fund names: managers read the funds; everyone else reads the names they may spend against
   const fundIds = [...new Set(rows.map((r) => r.fund_id))];
   const { data: funds } = fundIds.length

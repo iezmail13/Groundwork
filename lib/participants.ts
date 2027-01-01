@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, eventStartDate } from "@/lib/dates";
 import type { Database } from "@/lib/supabase/database.types";
@@ -46,12 +47,12 @@ export async function listParticipants(
   filters: { q?: string; programId?: string; archived?: boolean },
 ): Promise<ParticipantRow[]> {
   const supabase = await createClient();
-  let query = supabase.from("participants").select(PARTICIPANT_SELECT).eq("organization_id", orgId).order("name").limit(1000);
-  query = filters.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
-  if (filters.q) query = query.ilike("name", `%${escapeLike(filters.q)}%`);
-  const { data, error } = await query;
-  if (error) throw error;
-  const rows = (data ?? []) as ParticipantRow[];
+  const rows = (await allRows((from, to) => {
+    let query = supabase.from("participants").select(PARTICIPANT_SELECT).eq("organization_id", orgId).order("name").order("id").range(from, to);
+    query = filters.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+    if (filters.q) query = query.ilike("name", `%${escapeLike(filters.q)}%`);
+    return query;
+  })) as ParticipantRow[];
   return filters.programId ? rows.filter((p) => p.programs.some((g) => g.project_id === filters.programId)) : rows;
 }
 
@@ -108,7 +109,6 @@ export async function getMarksForParticipant(orgId: string, participantId: strin
   return ((data ?? []) as Mark[]).sort((a, b) => (b.event?.starts_at ?? "").localeCompare(a.event?.starts_at ?? ""));
 }
 
-/** Every mark at sessions starting in [fromIso, toIso), optionally for one program. */
 /**
  * Marks at sessions held from `fromDate` to `toDate` (calendar dates, both
  * included), judged by each session's own date: an all-day session by its
@@ -117,17 +117,18 @@ export async function getMarksForParticipant(orgId: string, participantId: strin
  */
 export async function getMarksInRange(orgId: string, fromDate: string, toDate: string, tz: string, programId?: string): Promise<Mark[]> {
   const supabase = await createClient();
-  let query = supabase
-    .from("attendance")
-    .select(MARK_SELECT)
-    .eq("organization_id", orgId)
-    .gte("event.starts_at", `${addDays(fromDate, -1)}T00:00:00Z`)
-    .lt("event.starts_at", `${addDays(toDate, 2)}T00:00:00Z`)
-    .limit(20000);
-  if (programId) query = query.eq("event.project_id", programId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return ((data ?? []) as Mark[]).filter((m) => {
+  const marks = await allRows((from, to) => {
+    const query = supabase
+      .from("attendance")
+      .select(MARK_SELECT)
+      .eq("organization_id", orgId)
+      .gte("event.starts_at", `${addDays(fromDate, -1)}T00:00:00Z`)
+      .lt("event.starts_at", `${addDays(toDate, 2)}T00:00:00Z`)
+      .order("id")
+      .range(from, to);
+    return programId ? query.eq("event.project_id", programId) : query;
+  });
+  return (marks as Mark[]).filter((m) => {
     if (!m.event) return false;
     const day = eventStartDate(m.event.starts_at, m.event.all_day, tz);
     return day >= fromDate && day <= toDate;
@@ -137,9 +138,8 @@ export async function getMarksInRange(orgId: string, fromDate: string, toDate: s
 /** Names for every participant the viewer can see, archived ones included (reports count them). */
 export async function getParticipantNames(orgId: string): Promise<Map<string, string>> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("participants").select("id, name").eq("organization_id", orgId).limit(5000);
-  if (error) throw error;
-  return new Map((data ?? []).map((p) => [p.id, p.name]));
+  const people = await allRows((from, to) => supabase.from("participants").select("id, name").eq("organization_id", orgId).order("id").range(from, to));
+  return new Map(people.map((p) => [p.id, p.name]));
 }
 
 function escapeLike(value: string): string {

@@ -8,15 +8,14 @@ import type { OrgContext } from "@/lib/org";
  */
 export async function getShellCounts(ctx: OrgContext): Promise<{ tasks: number; whiteboards: number }> {
   const supabase = await createClient();
-  const { count: tasks } = await supabase
-    .from("tasks")
-    .select("id, task_assignees!inner(membership_id)", { count: "exact", head: true })
-    .eq("organization_id", ctx.org.id)
-    .neq("status", "done")
-    .eq("task_assignees.membership_id", ctx.membershipId);
-  const { count: whiteboards } = await supabase
-    .from("whiteboards")
-    .select("id", { count: "exact", head: true })
-    .eq("organization_id", ctx.org.id);
+  const [{ count: tasks }, { count: whiteboards }] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("id, task_assignees!inner(membership_id)", { count: "exact", head: true })
+      .eq("organization_id", ctx.org.id)
+      .neq("status", "done")
+      .eq("task_assignees.membership_id", ctx.membershipId),
+    supabase.from("whiteboards").select("id", { count: "exact", head: true }).eq("organization_id", ctx.org.id),
+  ]);
   return { tasks: tasks ?? 0, whiteboards: whiteboards ?? 0 };
 }
